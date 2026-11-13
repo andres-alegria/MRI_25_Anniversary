@@ -33,7 +33,7 @@ P = R.PAL
 
 # --- the block — adjust here ---------------------------------------------------
 CANVAS = (1800, 1200)          # px — adjust canvas size here
-MARGIN = (90, 170, 90, 70)     # l, t, r, b: air around the block, px — adjust here
+MARGIN = (240, 170, 70, 70)     # l, t, r, b: air around the block, px — adjust here
 SPAN_M = 60000.0               # ground span of the block, m (Amboseli to the summit is ~45 km)
 VE = 4.2                       # vertical exaggeration — adjust the mountain's height here
 FLOOR = -450.0                 # the block's floor, m above sea level — adjust the depth of the cut here
@@ -52,7 +52,7 @@ SWAMPS = [(0.06, 0.130, 0.10, 0.042, -8),
           (0.71, 0.225, 0.048, 0.024, 15)]
 AIRSTRIP = (0.79, 0.40, 0.20, 0.014, 8)      # centre, length, width, turn — adjust here
 LODGE = [(0.875, 0.455), (0.905, 0.445), (0.89, 0.475)]
-BOMAS = [(0.87, 0.16, 0.036), (0.935, 0.29, 0.030)]   # centre and radius of each Maasai boma
+BOMAS = [(0.88, 0.15, 0.044), (0.94, 0.30, 0.037)]   # centre and radius of each Maasai boma
 
 # heights, m — the bands of the mountain. Rain comes from the east (left, seen
 # from Amboseli), so every belt is wider and reaches lower on the left than on
@@ -458,32 +458,64 @@ def cloud_belt(doc, H, G, rng):
 
 
 def rain_arrows(doc, G, clouds):
-    """Moist air from the Indian Ocean, arriving from the east (left): bold
-    horizontal arrows running in to the mountain's wet flank. Returns the top
-    arrow's start, for the label."""
+    """Moist air from the Indian Ocean, arriving from the east (left): soft
+    streams of air that run in low over the plain and rise up the wet flank
+    into the cloud bank, swelling and darkening as they go, the way the
+    figure's clouds and water are drawn rather than as diagram arrows.
+    Returns a point above the top stream, for the label."""
     lay = doc.layer('Water-cycle')
-    left = sorted([c for c in clouds if c[0] < V.W * 0.45], key=lambda c: c[1])
-    rows = [left[0][1] - 10, (left[0][1] + left[-1][1]) / 2, left[-1][1] + 8] if left else [V.H_PX * 0.3]
-    heads, start = [], None
-    for y in rows:                                                    # one arrow per row — adjust count/weight here
-        row = G.mask[int(np.clip(y, 0, G.h - 1))]
-        edge = np.argmax(row) if row.any() else V.W * 0.25
-        # stop short of the first cloud or the slope on that row, whichever comes first
-        near = [c[0] - c[2] * 0.75 for c in clouds if abs(c[1] - y) < c[2] * 0.5]
-        x1 = min([edge - 14] + near) - 6
-        x0 = max(18, x1 - 250)
-        if x1 - x0 < 60:
-            continue
-        lay.append(f'<path d="M{f1(x0)} {f1(y)}L{f1(x1 - 16)} {f1(y)}" stroke="{P["flow"]}" stroke-width="7" '
-                   f'stroke-linecap="round"/>')
-        heads.append(arrowhead((x0, y), np.array([x1 + 4, y]), 26))
-        start = start or (x0, y)
-    lay.append(f'<path d="{"".join(heads)}" fill="{P["flow"]}"/>')
-    return start
+    corner = V.project(0.0, 1.0, 0.0)[1] - 30 * 0 + 0.0                # (unused) kept for reference
+    cols = np.nonzero(G.mask.any(0))[0]
+    x_left = cols.min() if len(cols) else 0                            # the block's left edge on screen
+    edge_y = np.argmax(G.mask[:, x_left]) if len(cols) else V.H_PX       # top of the block at that edge
+    left = sorted([c for c in clouds if c[0] < V.W * 0.45 and c[1] + c[2] * 0.12 < edge_y - 8],
+                  key=lambda c: c[0])
+    if not left:
+        return None
+    # three streams into the windward side of the cloud bank, at three heights
+    lead = left[0]
+    targets = []
+    for off in (-0.55, -0.05, 0.45):
+        y = lead[1] + off * lead[2]
+        near = [c for c in clouds if abs(c[1] - y) < c[2] * 0.45] or [lead]
+        c = min(near, key=lambda c: c[0])
+        targets.append((c[0], y, c[2]))
+    if not targets:
+        return None
+    x_end = max(t[0] for t in targets)
+    doc.defs.append(f'<linearGradient id="moist" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="{f1(x_end)}" y2="0">'
+                    f'<stop offset="0" stop-color="{P["flow"]}" stop-opacity="0"/>'
+                    f'<stop offset="0.45" stop-color="{P["flow"]}" stop-opacity="0.45"/>'
+                    f'<stop offset="1" stop-color="{P["flow"]}" stop-opacity="0.9"/></linearGradient>')
+    top = None
+    for k, (tx, ty, tw) in enumerate(sorted(targets, key=lambda t: t[1])):
+        end = np.array([tx - tw * 0.45, ty])                          # into the cloud's windward side
+        p0 = np.array([14.0, end[1] + 120 + 30 * k])                   # low from the east, then rising — adjust here
+        c1 = np.array([x_left * 0.55, p0[1] - 10]); c2 = np.array([x_left - 30, end[1] + 6])
+        t = np.linspace(0, 1, 60)[:, None]
+        pts = (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * c1 + 3 * (1 - t) * t ** 2 * c2 + t ** 3 * end
+        tang = np.gradient(pts, axis=0); tang /= np.hypot(tang[:, 0], tang[:, 1])[:, None]
+        nrm = np.stack([-tang[:, 1], tang[:, 0]], 1)
+        half = (1.0 + 8.0 * t[:, 0] ** 0.8)[:, None]                  # the stream swells as it rises — adjust width here
+        body = pts[:-6]
+        ribbon = np.concatenate([body + nrm[:-6] * half[:-6], (body - nrm[:-6] * half[:-6])[::-1]])
+        lay.append(f'<path d="{K.d_smooth(ribbon, True, 1.0)}" fill="url(#moist)"/>')
+        # a soft open head, like the clouds' own curves rather than a hard triangle
+        a, b = pts[-7], pts[-1]
+        dvec = (b - a) / np.hypot(*(b - a)); n_ = np.array([-dvec[1], dvec[0]])
+        hw = half[-7, 0] * 2.1
+        tip = b + dvec * 6
+        l_ = a - dvec * 4 + n_ * hw; r_ = a - dvec * 4 - n_ * hw
+        lay.append(f'<path d="M{f1(l_[0])} {f1(l_[1])}Q{f1(a[0] + dvec[0] * 6)} {f1(a[1] + dvec[1] * 6)} {f1(tip[0])} {f1(tip[1])}'
+                   f'Q{f1(a[0] + dvec[0] * 6)} {f1(a[1] + dvec[1] * 6)} {f1(r_[0])} {f1(r_[1])}Q{f1(a[0] + dvec[0] * 3)} '
+                   f'{f1(a[1] + dvec[1] * 3)} {f1(l_[0])} {f1(l_[1])}Z" fill="{P["flow"]}" fill-opacity="0.9"/>')
+        if top is None:                                               # the label rides above the top stream
+            top = (24.0, float(np.interp(60, pts[:, 0], pts[:, 1])) - 22)
+    return top
 
 
 # --- life on the plain: Noun Project marks --------------------------------------
-PERSON = 31.0        # height of a standing person on this figure, px (exaggerated, as on the clips) — adjust here
+PERSON = 46.5        # height of a standing person on this figure, px (exaggerated, as on the clips) — adjust here
 ICON_HALO = 0.35     # px of halo around each icon — adjust outline weight here
 BOXES = []           # screen boxes of everything placed so far: icons, then labels
 
@@ -503,6 +535,12 @@ def box_of(role, H, x, y, scale=1.0, pick=0):
 def put(doc, role, H, x, y, flip=False, scale=1.0, pick=None, layer='People-animals', halo=None, solid=True):
     """A Noun Project mark standing on (x, y), drawn as a plain silhouette with
     a thin halo, and its box remembered so nothing else lands on it."""
+    # step aside, a little at a time, until it stands clear of everything placed
+    for dx, dy in [(0, 0), (0.012, 0), (-0.012, 0), (0, -0.01), (0.024, 0), (-0.024, 0), (0.012, -0.012),
+                   (-0.012, -0.012), (0.036, 0), (-0.036, 0), (0, -0.022), (0.024, -0.02), (-0.024, -0.02)]:
+        if not _hits(box_of(role, H, x + dx, y + dy, scale, pick or 0), pad=2):
+            x, y = x + dx, y + dy
+            break
     sx, sy = at(H, x, y)
     m = MK.mark(role, sx, sy, P, PERSON, flip=flip, scale=scale, pick=pick, exag=1.0,
                 halo=ICON_HALO if halo is None else halo, solid=solid)
@@ -575,17 +613,17 @@ def life(doc, H, C, G, rng):
         put(doc, 'hippo', H, x, y, flip=x > 0.07)
     for x, y in [(sw[1][0] - 0.02, sw[1][1] + 0.004), (sw[1][0] + 0.022, sw[1][1] - 0.006), (sw[3][0] + 0.012, sw[3][1] - 0.004)]:
         put(doc, 'egret', H, x, y, flip=x > 0.3, scale=1.3)
-    for i, x in enumerate((sw[2][0] - 0.035, sw[2][0] + 0.015, sw[2][0] + 0.065)):
+    for i, x in enumerate((sw[2][0] - 0.05, sw[2][0] + 0.02, sw[2][0] + 0.09)):
         put(doc, 'elephant', H, x, sw[2][1] + 0.042 - 0.004 * i, flip=True, scale=1.0 - 0.15 * (i == 2))
     # wildlife on the open plain
-    for x, y in [(0.58, 0.30), (0.625, 0.285), (0.60, 0.34)]:
+    for x, y in [(0.44, 0.30), (0.49, 0.285), (0.465, 0.345)]:
         put(doc, 'zebra', H, x, y, flip=x > 0.6, solid=False)       # the stripes are the zebra: kept
-    for x, y in [(0.67, 0.285), (0.715, 0.27), (0.69, 0.325)]:
+    for x, y in [(0.60, 0.29), (0.655, 0.275), (0.625, 0.335)]:
         put(doc, 'wildebeest', H, x, y, flip=True)
     # a herder walking cattle from the boma to the last swamp
-    for x, y, k in [(0.755, 0.185, 0), (0.79, 0.17, 1), (0.77, 0.205, 0)]:
+    for x, y, k in [(0.745, 0.18, 0), (0.795, 0.165, 1), (0.765, 0.21, 0)]:
         put(doc, 'cattle', H, x, y, flip=True, pick=k)
-    put(doc, 'walker', H, 0.815, 0.175, flip=True, pick=0)
+    put(doc, 'walker', H, 0.83, 0.17, flip=True, pick=0)
     # engineering: a borehole pump among the fields at the foot of the wet side
     ys = np.linspace(0.30, 0.70, 200)
     fy = [y for y in ys if V.nearest(C, 0.035, y) == FARM]
@@ -606,7 +644,7 @@ def life(doc, H, C, G, rng):
     for x, y in cand:
         if not ok(x, y):
             continue
-        k = rng.uniform(0.40, 0.55)                          # acacia size — adjust here
+        k = rng.uniform(0.40, 0.55) / 1.5                    # acacia size (kept as before the icons grew) — adjust here
         bx = box_of('acacia', H, x, y, k)
         trunk = ((bx[0] + bx[2]) / 2 - 4, bx[3] - 6, (bx[0] + bx[2]) / 2 + 4, bx[3])
         if _hits(bx, pad=3) or any(abs(trunk[0] - t[0]) < 9 and abs(trunk[3] - t[3]) < 5 for t in mine):
@@ -729,7 +767,7 @@ def figure(out):
     if TEXT:
         # only two labels: what the picture cannot say by itself
         if rain:
-            plain_label(doc, rain[0], rain[1] - 26, 'Rainfall')
+            plain_label(doc, rain[0], rain[1], 'Rainfall')
         w = F_['west']
         face_label(doc, w, 'Hydrogeology')
     open(out, 'w').write(doc.svg())
