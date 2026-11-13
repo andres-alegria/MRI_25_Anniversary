@@ -65,6 +65,8 @@ ROLES = {
     'acacia':  (('acacia/1', 'acacia/2'), 2.6, 'treeBody'),
     'pump':    (('pump',), 0.95, 'ink'),
     'hut':     (('hut',), 1.15, 'wallLit'),
+    'manyatta': (('manyatta',), 0.62, 'thatch'),
+    'plane':   (('plane',), 0.75, 'ink'),
 }
 # How much larger than true scale the library marks are drawn. At true scale a
 # person on a clip is 38 px of an 1800 px drawing, which the page shows at a

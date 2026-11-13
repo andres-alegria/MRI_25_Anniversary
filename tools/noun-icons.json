@@ -173,7 +173,7 @@
   "creator": "Amethyst Studio",
   "id": "5369039",
   "license": "creative-commons-attribution",
-  "note": "figure 6 (story 23): herders' boma",
+  "note": "figure 6 (story 23): the tourist lodge by the airstrip",
   "permalink": "/icon/safari-house-5369039/",
   "term": "safari house"
  },
@@ -186,6 +186,15 @@
   "permalink": "/icon/llama-8416662/",
   "term": "Llama"
  },
+ "manyatta": {
+  "attribution": "Hut by Flowicon from Noun Project",
+  "creator": "Flowicon",
+  "id": "5240786",
+  "license": "creative-commons-attribution",
+  "note": "figure 6 (story 23): Maasai houses inside the bomas",
+  "permalink": "/icon/hut-5240786/",
+  "term": "Hut"
+ },
  "painter": {
   "attribution": "painter by Gan Khoon Lay from Noun Project",
   "creator": "Gan Khoon Lay",
@@ -194,6 +203,15 @@
   "note": "clips: story 22, the painter at the easel",
   "permalink": "/icon/painter-974074/",
   "term": "painter"
+ },
+ "plane": {
+  "attribution": "small plane by Yu luck from Noun Project",
+  "creator": "Yu luck",
+  "id": "417645",
+  "license": "creative-commons-attribution",
+  "note": "figure 6 (story 23): light aircraft on the airstrip",
+  "permalink": "/icon/small-plane-417645/",
+  "term": "small plane"
  },
  "planter": {
   "attribution": "Planting Plant by Gan Khoon Lay from Noun Project",

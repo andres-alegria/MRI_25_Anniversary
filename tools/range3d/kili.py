@@ -7,9 +7,11 @@ Redrawn from the authors' hand sketch: Kilimanjaro behind, the savanna below
 it, the swamps in front, and the water that links them. Cloud caught by the
 montane forest becomes rain, the rain sinks into the porous lava, travels
 underground beneath the plain and rises again as the springs that feed the
-swamps. The authors' four labels — climate, human and wildlife, engineering
-and management, hydrogeology — name the four forces the story says steer that
-water.
+swamps. Revised after the authors' feedback (Nov 2026): rain arrives from
+the east (left), so the vegetation belts and the cloud are thicker on that
+side; the forest is cut into by square fields; the swamps are separate
+patches; Maasai bomas, a lodge and its airstrip stand on the plain; and only
+two labels remain, Rainfall and Hydrogeology.
 
 The ground is designed, not measured: Kibo's flat summit with its last ice,
 Mawenzi's jagged peak to the east, the Shira plateau to the west, a shield
@@ -42,30 +44,53 @@ TEXT = '--no-text' not in sys.argv     # the authors' four labels — False draw
 KIBO = (0.30, 0.80)            # Kibo's summit
 MAWENZI = (0.11, 0.87)         # Mawenzi, to the east (left, seen from Amboseli)
 SHIRA = (0.56, 0.80)           # the Shira plateau, to the west
-SWAMP_Y = 0.135                # centre line of the swamp, at its west end — adjust here
+# the swamps: patches on the plain, (cx, cy, rx, ry, turn in degrees); the
+# first reaches the west face, where its spring shows in section — adjust here
+SWAMPS = [(0.06, 0.130, 0.10, 0.042, -8),
+          (0.30, 0.170, 0.080, 0.034, 10),
+          (0.50, 0.105, 0.066, 0.030, -6),
+          (0.71, 0.225, 0.048, 0.024, 15)]
+AIRSTRIP = (0.79, 0.40, 0.20, 0.014, 8)      # centre, length, width, turn — adjust here
+LODGE = [(0.875, 0.455), (0.905, 0.445), (0.89, 0.475)]
+BOMAS = [(0.87, 0.16, 0.036), (0.935, 0.29, 0.030)]   # centre and radius of each Maasai boma
 
-# heights, m — the bands of the mountain (north side) — adjust here
+# heights, m — the bands of the mountain. Rain comes from the east (left, seen
+# from Amboseli), so every belt is wider and reaches lower on the left than on
+# the dry right: (wet side, dry side) — adjust here
 PLAIN = 1120                   # Amboseli
-FARM_TOP = 1950                # cultivation on the lower slopes (the drier north side: forest starts higher)
-FOREST_TOP = 2800              # montane forest; Erica heath above it to ~4,000 m
-HEATH_TOP = 4000               # heath and moorland
+FARM_TOP = (1650, 2250)        # cultivation below the forest
+FOREST_TOP = (3250, 2650)      # montane forest
+HEATH_TOP = (3700, 3300)       # Erica heath (the first light-green band)
+MOOR_TOP = (4250, 3850)        # moorland (the second, paler green band), alpine desert above
 ICE_FROM = 5650                # the summit icefields
 CLOUD_AT = 2700                # the cloud belt sits on the forest at this height
+
+
+def wet(X):
+    """1 on the wet, east side (left), falling to 0 on the dry west (right)."""
+    return np.clip(1 - np.asarray(X, float) / 0.8, 0, 1)
+
+
+def band(pair, X):
+    w = wet(X)
+    return pair[1] + (pair[0] - pair[1]) * w
 
 # extra colours for this figure, dark and light printing — adjust colours here
 EXTRA = dict(
     dark=dict(swamp='#2F5A48', papyrus='#4F7A52', savanna='#5E5A3E', heath='#4A5A44', desert='#4B4F55',
+              moor='#5E6C52', fence='#8A7458', bomaGround='#6A6048', strip='#9C9480',
               lava='#4A4650', tuff='#5C5242', base='#303A48', flow='#5FB4E8', cloud='#DCE8F1',
               labelInk='#DCE8F1', labelRule='#8AA2B2'),
     light=dict(swamp='#9CC4A0', papyrus='#6E9B6A', savanna='#D6C894', heath='#B4BF98', desert='#CBC8C2',
+               moor='#CDD5AE', fence='#8C6E4A', bomaGround='#C9B98A', strip='#B9AE95',
                lava='#B3AAB4', tuff='#D9CBA6', base='#9AA3AE', flow='#2E7EB5', cloud='#FFFFFF',
                labelInk='#26333C', labelRule='#64798A'),
 )
 
 # land cover codes
-SAV, SWAMP, WATER, FARM, FOREST, HEATH, DESERT, ICE, ROCK = range(9)
+SAV, SWAMP, WATER, FARM, FOREST, HEATH, DESERT, ICE, ROCK, MOOR = range(10)
 COVER = {SAV: 'savanna', SWAMP: 'swamp', WATER: 'water', FARM: 'field', FOREST: 'forest',
-         HEATH: 'heath', DESERT: 'desert', ICE: 'glacier', ROCK: 'rock'}
+         HEATH: 'heath', MOOR: 'moor', DESERT: 'desert', ICE: 'glacier', ROCK: 'rock'}
 
 
 def smooth(a, b, t):
@@ -73,17 +98,19 @@ def smooth(a, b, t):
 
 
 # --- the ground ----------------------------------------------------------------
-def swamp_line(x):
-    """y of the swamp's centre line along x: it snakes across the plain."""
-    return SWAMP_Y + 0.025 * np.sin(x * 5.2 + 0.4) + 0.06 * x
-
-
-def swamp_field(X, Y):
-    """0..1: how far inside the swamp a point is (1 on its centre line)."""
-    half = 0.040 * (1 - smooth(0.45, 0.78, X)) + 0.004       # wide at the west, tapering east
-    d = np.abs(Y - swamp_line(X))
-    wob = 0.010 * T.fbm(X * 9, Y * 9, 3, seed=41)
-    return np.clip(1 - (d + wob) / half, 0, 1) * (X < 0.80)
+def swamp_field(X, Y, pad=0.0):
+    """0..1: how far inside a swamp a point is (1 at a patch's centre). pad
+    widens every patch, for keeping trees and animals off its edge."""
+    X = np.asarray(X, float); Y = np.asarray(Y, float)
+    wob = 0.28 * T.fbm(X * 13, Y * 13, 3, seed=41)                 # lobed, uneven edges
+    out = np.zeros(np.broadcast(X, Y).shape)
+    for cx, cy, rx, ry, rot in SWAMPS:
+        a = np.radians(rot)
+        dx, dy = X - cx, Y - cy
+        u = dx * np.cos(a) + dy * np.sin(a); v = -dx * np.sin(a) + dy * np.cos(a)
+        d = np.sqrt((u / (rx + pad)) ** 2 + (v / (ry + pad)) ** 2)
+        out = np.maximum(out, np.clip(1 - d - wob, 0, 1))
+    return out
 
 
 def build():
@@ -120,22 +147,31 @@ def build():
 
 def classify(X, Y, H, S):
     rng_ = T.fbm(X * 11, Y * 11, 3, seed=21) * 160                   # band edges wander
+    farm, forest, heath, moor = (band(b, X) for b in (FARM_TOP, FOREST_TOP, HEATH_TOP, MOOR_TOP))
     C = np.full(H.shape, SAV)
-    C[H > FARM_TOP + rng_ - 450] = FARM
+    C[H > farm + rng_ - (150 + 350 * wet(X))] = FARM                 # a wide farm belt only on the wet side
     # farms only where the mountain's soils are: a patchy band, not a belt
     patchy = T.fbm(X * 16, Y * 16, 3, seed=31) > -0.15
-    C[(C == FARM) & ~patchy & (H < FARM_TOP - 150)] = SAV
-    C[H > FARM_TOP + rng_] = FOREST
-    C[H > FOREST_TOP + rng_] = HEATH
-    C[H > HEATH_TOP + rng_] = DESERT
+    C[(C == FARM) & ~patchy & (H < farm - 150)] = SAV
+    C[H > farm + rng_] = FOREST
+    C[H > forest + rng_] = HEATH
+    C[H > heath + rng_] = MOOR
+    C[H > moor + rng_] = DESERT
+    # forest conversion: square blocks of farmland cut into the lower forest,
+    # most of them on the wet side where the forest is richest — adjust here
+    cell = 0.024
+    ci, cj = np.floor(X / cell), np.floor(Y / cell)
+    lot = (np.sin(ci * 12.9898 + cj * 78.233) * 43758.5453) % 1.0      # one draw per block
+    cut = (C == FOREST) & (H < farm + 700) & (lot < 0.15 + 0.45 * wet(X))
+    C[cut] = FARM
     ys, xs = np.gradient(H, SPAN_M / (N - 1))
     slope = np.degrees(np.arctan(np.hypot(xs, ys)))
     C[(H > 3900) & (slope > 22)] = ROCK                              # Mawenzi's and Kibo's bare walls
-    # the last ice: two fragments on Kibo's summit plateau
+    # the last ice: fragments on Kibo's summit plateau
     for cx, cy, rad in [(KIBO[0] - 0.012, KIBO[1] - 0.034, 0.022), (KIBO[0] + 0.03, KIBO[1] + 0.02, 0.012), (KIBO[0] - 0.035, KIBO[1] + 0.012, 0.008)]:
         C[(np.hypot(X - cx, (Y - cy) * 1.4) < rad + 0.004 * T.fbm(X * 80, Y * 80, 2, seed=3)) & (H > ICE_FROM)] = ICE
     C[S > 0.02] = SWAMP
-    C[S > 0.62] = WATER
+    C[S > 0.55] = WATER
     return C
 
 
@@ -188,7 +224,7 @@ def ground(doc, H, C, G):
 def swamp_detail(doc, H, C, G, rng):
     """Papyrus tussocks across the swamp, and a pale sheen on its open water."""
     out = []
-    for _ in range(2600):
+    for _ in range(4000):
         x, y = rng.uniform(0, 0.82), rng.uniform(0.05, 0.30)
         if V.nearest(C, x, y) != SWAMP:
             continue
@@ -210,7 +246,8 @@ def trees(doc, H, C, G, rng):
     # the north side's forest is drier and more open than the south's, and cut
     # into by clearings — adjust its density here
     gaps = T.fbm(X * 22, Y * 22, 3, seed=61) < -0.25
-    keep = (V.nearest(C, X, Y) == FOREST) & (rng.random(X.shape) > 0.35) & ~gaps
+    dens = np.clip(0.55 + 0.25 * wet(X) + 0.9 * T.fbm(X * 7, Y * 7, 3, seed=62), 0.15, 1.0)   # thick and thin stands
+    keep = (V.nearest(C, X, Y) == FOREST) & (rng.random(X.shape) < dens) & ~gaps
     X, Y = X[keep], Y[keep]
     Z = V.sample(H, X, Y)
     vis = G.visible(X, Y, Z + 2)
@@ -219,7 +256,7 @@ def trees(doc, H, C, G, rng):
     order = np.argsort(sy)
     lit, body = [], []
     for k in order:
-        thin_ = np.clip((Z[k] - (FOREST_TOP - 500)) / 500, 0, 1)        # smaller toward the heath
+        thin_ = np.clip((Z[k] - (band(FOREST_TOP, X[k]) - 500)) / 500, 0, 1)        # smaller toward the heath
         r = (3.2 + rng.random() * 1.6) * (1 - 0.4 * thin_)             # crown radius, px — adjust here
         cx, cy = sx[k], sy[k] - r * 1.1
         body.append(f'M{f1(cx - r)} {f1(cy)}a{f1(r)} {f1(r * 0.9)} 0 1 1 {f1(2 * r)} 0a{f1(r)} {f1(r * 0.9)} 0 1 1 {f1(-2 * r)} 0Z')
@@ -230,22 +267,22 @@ def trees(doc, H, C, G, rng):
 
 
 def fields(doc, H, C, G, rng):
-    """Small parcels on the lower slopes, set radially around the mountain."""
+    """Farmland as a mosaic of small square parcels, set square to the block,
+    so the forest cut back for it reads as fields."""
     out = {k: [] for k in ('fieldGreen', 'fieldOchre', 'fieldFallow', 'field')}
-    for _ in range(5200):
-        x, y = rng.uniform(0, 1), rng.uniform(0.25, 1)
-        if V.nearest(C, x, y) != FARM:
-            continue
-        a = np.arctan2(y - KIBO[1], x - KIBO[0])
-        u = np.array([np.cos(a), np.sin(a)]); v = np.array([-u[1], u[0]])
-        du, dv = rng.uniform(0.006, 0.011), rng.uniform(0.004, 0.008)   # parcel size — adjust here
-        pts = np.array([[x, y], [x, y] + u * du, [x, y] + u * du + v * dv, [x, y] + v * dv])
-        z = V.sample(H, pts[:, 0], pts[:, 1]) + 1
-        if not G.visible(pts[:, 0], pts[:, 1], z).all():
-            continue
-        sx, sy = V.project(pts[:, 0], pts[:, 1], z)
-        out[['fieldGreen', 'fieldOchre', 'fieldFallow', 'field'][int(rng.integers(4))]].append(
-            'M' + 'L'.join(f'{f1(a_)} {f1(b_)}' for a_, b_ in zip(sx, sy)) + 'Z')
+    step = 0.0075                                                     # parcel size — adjust here
+    for x in np.arange(step / 2, 1, step):
+        for y in np.arange(0.2, 1, step):
+            if V.nearest(C, x, y) != FARM or rng.random() < 0.12:
+                continue
+            g = step * 0.42
+            pts = np.array([[x - g, y - g], [x + g, y - g], [x + g, y + g], [x - g, y + g]])
+            z = V.sample(H, pts[:, 0], pts[:, 1]) + 1
+            if not G.visible(pts[:, 0], pts[:, 1], z).all():
+                continue
+            sx, sy = V.project(pts[:, 0], pts[:, 1], z)
+            out[['fieldGreen', 'fieldOchre', 'fieldFallow', 'field'][int(rng.integers(4))]].append(
+                'M' + 'L'.join(f'{f1(a_)} {f1(b_)}' for a_, b_ in zip(sx, sy)) + 'Z')
     for k, ds in out.items():
         if ds:
             doc.layer('Fields').append(f'<path d="{"".join(ds)}" fill="{P[k]}" stroke="{P["shade"]}" '
@@ -353,9 +390,9 @@ def groundwater(doc, H, F_, rng):
     fl = doc.layer('Groundwater')
     col = P['flow']
     i_sw = int(np.argmax(swamp_field(x, y)))                      # the swamp's centre on the face
-    forest = (ztop > FARM_TOP + 50) & (ztop < FOREST_TOP)
+    forest = (ztop > band(FARM_TOP, 0.0) + 50) & (ztop < band(FOREST_TOP, 0.0))
     heads = []
-    for f_mid, start_f, w in [(0.71, 0.92, 2.6), (0.52, 0.80, 2.2), (0.35, 0.70, 1.8)]:   # one line per aquifer — adjust here
+    for f_mid, start_f, w in [(0.71, 0.92, 5.0), (0.52, 0.80, 4.4), (0.35, 0.70, 3.8)]:   # one line per aquifer — adjust here
         # start under the forest, follow the aquifer toward the reader, rise at the swamp
         i0 = int(np.nonzero(forest)[0][int(len(np.nonzero(forest)[0]) * start_f) - 1])
         idx = np.arange(i0, i_sw - 1, -1)
@@ -371,65 +408,78 @@ def groundwater(doc, H, F_, rng):
         pts = np.concatenate([down, path])
         fl.append(f'<path d="{K.d_smooth(pts, False, 2.0)}" fill="none" stroke="{col}" stroke-width="{w}" '
                   f'stroke-linecap="round" stroke-linejoin="round"/>')
-        heads.append(arrowhead(pts[-4], pts[-1], 8 + w * 1.5))
+        heads.append(arrowhead(pts[-6], pts[-1], 9 + w * 2.0))
         mid = len(path) // 2                                          # an arrow midway, so the direction reads
-        heads.append(arrowhead(path[mid - 3], path[mid], 7 + w * 1.5))
+        heads.append(arrowhead(path[mid - 4], path[mid], 8 + w * 2.0))
     fl.append(f'<path d="{"".join(heads)}" fill="{col}"/>')
     # the spring: rings where the water reaches the swamp on the face
     sx, sy = V.project(x[i_sw], y[i_sw], ztop[i_sw])
     fl.append(f'<path d="M{f1(sx - 10)} {f1(sy - 2)}q10 -9 20 0M{f1(sx - 17)} {f1(sy + 1)}q17 -15 34 0" fill="none" '
-              f'stroke="{col}" stroke-width="1.6" stroke-linecap="round"/>')
+              f'stroke="{col}" stroke-width="2.4" stroke-linecap="round"/>')
 
 
 def cloud_belt(doc, H, G, rng):
-    """Cloud caught on the forest, with rain falling into it: the mountain's
-    water starts here, not on the ice. Returns the cloud centres, screen px."""
+    """Cloud caught on the forest, banked up on the wet, east side (left) where
+    the rain arrives and thinning out over the dry west. Returns the cloud
+    centres, screen px."""
     lay = doc.layer('Clouds')
     puffs, rain, centres = [], [], []
-    for a in np.radians(np.linspace(-165, -15, 7)):               # the near half of the ring — adjust count here
-        # walk out from the summit until the ground falls to the cloud's level
-        for rr in np.linspace(0.05, 0.7, 260):
-            x, y = KIBO[0] + rr * np.cos(a) / 0.85, KIBO[1] + rr * np.sin(a) / 1.1
-            if not (0.01 < x < 0.99 and 0.01 < y < 0.99):
+    # more clouds, and bigger, toward the left — adjust angles (degrees from east) here
+    rings = [(a, CLOUD_AT) for a in (-176, -166, -156, -146, -136, -124, -110, -92, -66, -34)] + \
+            [(a, CLOUD_AT + 600) for a in (-170, -150)]
+    for deg, level in rings:
+        a = np.radians(deg)
+        x = y = None
+        for rr in np.linspace(0.05, 0.7, 260):                     # walk out until the ground drops to the cloud
+            xx, yy = KIBO[0] + rr * np.cos(a) / 0.85, KIBO[1] + rr * np.sin(a) / 1.1
+            if not (0.005 < xx < 0.99 and 0.01 < yy < 0.99):
                 break
-            if V.sample(H, x, y) < CLOUD_AT:
+            x, y = xx, yy
+            if V.sample(H, xx, yy) < level:
                 break
-        else:
+        if x is None:
             continue
-        if not (0.01 < x < 0.99 and 0.01 < y < 0.99):
-            continue
+        w_ = float(wet(x))
         z = V.sample(H, x, y)
-        sx, sy = V.project(x, y, z + 700 + rng.uniform(-150, 250))                           # the cloud hangs over the canopy
-        w = rng.uniform(44, 78)                                      # puff size, px — adjust here
-        centres.append((sx, sy))
+        sx, sy = V.project(x, y, z + 650 + rng.uniform(-120, 200))
+        w = (40 + 42 * w_) * rng.uniform(0.9, 1.15)                 # puff size, px — adjust here
+        centres.append((sx, sy, w))
         for dx, dy, k in [(-0.55, 0.12, 0.55), (0, -0.05, 0.75), (0.5, 0.1, 0.6), (0.2, 0.25, 0.5), (-0.25, 0.25, 0.5)]:
             rx = w * k * 0.75
             puffs.append(f'<ellipse cx="{f1(sx + dx * w)}" cy="{f1(sy + dy * w)}" rx="{f1(rx)}" ry="{f1(rx * 0.62)}"/>')
-        for j in range(2):                                           # a little drizzle: most of the water is cloud caught by the canopy
+        for j in range(int(round(1 + 3 * w_))):                      # rain falls mostly on the wet side
             qx = sx + rng.uniform(-0.55, 0.55) * w; qy = sy + 0.38 * w + rng.uniform(0, 8)
-            ln = rng.uniform(10, 18)
+            ln = rng.uniform(12, 22)
             rain.append(f'M{f1(qx)} {f1(qy)}l{f1(-ln * 0.25)} {f1(ln)}')
-    lay.append(f'<path d="{"".join(rain)}" fill="none" stroke="{P["flow"]}" stroke-width="1.1" stroke-opacity="0.55" '
+    lay.append(f'<path d="{"".join(rain)}" fill="none" stroke="{P["flow"]}" stroke-width="1.2" stroke-opacity="0.6" '
                f'stroke-linecap="round"/>')
-    lay.append(f'<g fill="{P["cloud"]}" fill-opacity="0.62">{"".join(puffs)}</g>')
+    lay.append(f'<g fill="{P["cloud"]}" fill-opacity="0.66">{"".join(puffs)}</g>')
     return centres
 
 
-def moisture_loop(doc, H, clouds):
-    """The loop in the authors' sketch: water rising from the swamps and the
-    plain returns to the mountain as cloud."""
-    # moist air from the Indian Ocean, arriving from the east (left, seen from Amboseli)
-    b = np.array(min(clouds, key=lambda c: c[0])) + np.array([-62, -6])   # the cloud furthest left
-    a = np.array([40.0, b[1] - 300])
-    c1 = a + np.array([160, -60]); c2 = b + np.array([-160, -140])
-    d = f'M{f1(a[0])} {f1(a[1])}C{f1(c1[0])} {f1(c1[1])} {f1(c2[0])} {f1(c2[1])} {f1(b[0])} {f1(b[1])}'
-    t = 0.96
-    q = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * c1 + 3 * (1 - t) * t ** 2 * c2 + t ** 3 * b
+def rain_arrows(doc, G, clouds):
+    """Moist air from the Indian Ocean, arriving from the east (left): bold
+    horizontal arrows running in to the mountain's wet flank. Returns the top
+    arrow's start, for the label."""
     lay = doc.layer('Water-cycle')
-    lay.append(f'<path d="{d}" fill="none" stroke="{P["flow"]}" stroke-width="2.4" stroke-dasharray="1 8" '
-               f'stroke-linecap="round" stroke-opacity="0.95"/>')
-    lay.append(f'<path d="{arrowhead(q, b, 14)}" fill="{P["flow"]}"/>')
-    return 0.125 * a + 0.375 * c1 + 0.375 * c2 + 0.125 * b      # the curve's midpoint
+    left = sorted([c for c in clouds if c[0] < V.W * 0.45], key=lambda c: c[1])
+    rows = [left[0][1] - 10, (left[0][1] + left[-1][1]) / 2, left[-1][1] + 8] if left else [V.H_PX * 0.3]
+    heads, start = [], None
+    for y in rows:                                                    # one arrow per row — adjust count/weight here
+        row = G.mask[int(np.clip(y, 0, G.h - 1))]
+        edge = np.argmax(row) if row.any() else V.W * 0.25
+        # stop short of the first cloud or the slope on that row, whichever comes first
+        near = [c[0] - c[2] * 0.75 for c in clouds if abs(c[1] - y) < c[2] * 0.5]
+        x1 = min([edge - 14] + near) - 6
+        x0 = max(18, x1 - 250)
+        if x1 - x0 < 60:
+            continue
+        lay.append(f'<path d="M{f1(x0)} {f1(y)}L{f1(x1 - 16)} {f1(y)}" stroke="{P["flow"]}" stroke-width="7" '
+                   f'stroke-linecap="round"/>')
+        heads.append(arrowhead((x0, y), np.array([x1 + 4, y]), 26))
+        start = start or (x0, y)
+    lay.append(f'<path d="{"".join(heads)}" fill="{P["flow"]}"/>')
+    return start
 
 
 # --- life on the plain: Noun Project marks --------------------------------------
@@ -462,46 +512,107 @@ def put(doc, role, H, x, y, flip=False, scale=1.0, pick=None, layer='People-anim
     return sx, sy
 
 
+def ring(H, cx, cy, r, n=72, lift=1.0):
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    x, y = cx + r * np.cos(t), cy + r * np.sin(t)
+    return np.stack(V.project(x, y, V.sample(H, x, y) + lift), 1)
+
+
+def boma(doc, H, cx, cy, r, rng):
+    """A Maasai boma: a ring of thorn fence around low houses, with the
+    cattle kraal at its centre."""
+    lay = doc.layer('Infrastructure')
+    outer = ring(H, cx, cy, r); inner = ring(H, cx, cy, r * 0.42)
+    lay.append(f'<path d="{K.d_smooth(outer, True, 1.5)}" fill="{P["bomaGround"]}" fill-opacity="0.85"/>')
+    for pts, w in ((outer, 4.2), (inner, 3.0)):                       # fence weight — adjust here
+        d = K.d_smooth(pts, True, 1.5)
+        lay.append(f'<path d="{d}" fill="none" stroke="{P["fence"]}" stroke-width="{w}" stroke-linejoin="round"/>'
+                   f'<path d="{d}" fill="none" stroke="{P["shade"]}" stroke-width="{w * 0.5}" stroke-opacity="0.35" '
+                   f'stroke-dasharray="1.2 2.6" stroke-linecap="round"/>')
+    BOXES.append((outer[:, 0].min(), outer[:, 1].min() - 12, outer[:, 0].max(), outer[:, 1].max()))
+    houses = []
+    for t in np.linspace(0, 2 * np.pi, 8, endpoint=False) + rng.uniform(0, 0.4):
+        houses.append((cx + r * 0.72 * np.cos(t), cy + r * 0.72 * np.sin(t)))
+    for x, y in sorted(houses, key=lambda p: -p[1]):                  # far ones first
+        sx, sy = at(H, x, y)
+        m = MK.mark('manyatta', sx, sy, P, PERSON, scale=0.55, exag=1.0, halo=ICON_HALO, solid=True, shadow=False)
+        if m:
+            lay.append(m)
+
+
+def airstrip(doc, H):
+    """A murram airstrip for the lodge, with its centre line."""
+    cx, cy, L, W, rot = AIRSTRIP
+    a = np.radians(rot); u = np.array([np.cos(a), np.sin(a)]); v = np.array([-u[1], u[0]])
+    c = np.array([cx, cy])
+    def poly(l, w):
+        q = np.array([c - u * l / 2 - v * w / 2, c + u * l / 2 - v * w / 2, c + u * l / 2 + v * w / 2, c - u * l / 2 + v * w / 2])
+        return np.stack(V.project(q[:, 0], q[:, 1], V.sample(H, q[:, 0], q[:, 1]) + 1), 1)
+    lay = doc.layer('Infrastructure')
+    p = poly(L, W)
+    lay.append(f'<path d="{K.d_poly(p, True, 0.5)}" fill="{P["strip"]}" stroke="{P["shade"]}" stroke-width="0.5" stroke-opacity="0.4"/>')
+    e = [c - u * L * 0.45, c + u * L * 0.45]
+    e = np.stack(V.project(np.array([e[0][0], e[1][0]]), np.array([e[0][1], e[1][1]]), V.sample(H, cx, cy) + 2), 1)
+    lay.append(f'<path d="M{f1(e[0][0])} {f1(e[0][1])}L{f1(e[1][0])} {f1(e[1][1])}" stroke="{P["paper"]}" '
+               f'stroke-width="1.1" stroke-dasharray="6 5"/>')
+    BOXES.append((p[:, 0].min(), p[:, 1].min() - 8, p[:, 0].max(), p[:, 1].max()))
+    return c, u
+
+
 def life(doc, H, C, G, rng):
-    """Animals, people and things first; the acacias then take the ground that
-    is left, so no tree stands on an animal."""
+    """Built things first, then the animals, and the acacias last, so no tree
+    stands on an animal and nothing stands on a boma or the airstrip."""
     groups = {}
-    # in and around the swamp: hippos in the open water, egrets, elephants on its edge
-    for x in (0.14, 0.19):
-        put(doc, 'hippo', H, x, swamp_line(x) - 0.004, flip=x > 0.15)
-    for x, dy in [(0.30, 0.01), (0.34, -0.012), (0.45, 0.008)]:
-        put(doc, 'egret', H, x, swamp_line(x) + dy, flip=x > 0.33, scale=1.3)
-    for i, x in enumerate((0.50, 0.555, 0.61)):
-        put(doc, 'elephant', H, x, swamp_line(x) + 0.040 - 0.006 * i, flip=True, scale=1.0 - 0.15 * (i == 2))
+    for cx, cy, r in BOMAS:
+        boma(doc, H, cx, cy, r, rng)
+    c, u = airstrip(doc, H)
+    put(doc, 'plane', H, *(c - u * 0.06), flip=False, scale=0.75)
+    for x, y in LODGE:
+        put(doc, 'hut', H, x, y, scale=0.9)
+    sw = SWAMPS
+    # in and around the swamps: hippos in the first, egrets in the next, elephants by the third
+    for x, y in [(sw[0][0] + 0.005, sw[0][1] - 0.002), (sw[0][0] + 0.045, sw[0][1] + 0.004)]:
+        put(doc, 'hippo', H, x, y, flip=x > 0.07)
+    for x, y in [(sw[1][0] - 0.02, sw[1][1] + 0.004), (sw[1][0] + 0.022, sw[1][1] - 0.006), (sw[3][0] + 0.012, sw[3][1] - 0.004)]:
+        put(doc, 'egret', H, x, y, flip=x > 0.3, scale=1.3)
+    for i, x in enumerate((sw[2][0] - 0.035, sw[2][0] + 0.015, sw[2][0] + 0.065)):
+        put(doc, 'elephant', H, x, sw[2][1] + 0.042 - 0.004 * i, flip=True, scale=1.0 - 0.15 * (i == 2))
     # wildlife on the open plain
-    n0 = len(BOXES)
-    for x, y in [(0.69, 0.30), (0.745, 0.285), (0.715, 0.345)]:
-        put(doc, 'zebra', H, x, y, flip=x > 0.71, solid=False)       # the stripes are the zebra: kept
-    for x, y in [(0.81, 0.335), (0.87, 0.315), (0.835, 0.375)]:
+    for x, y in [(0.58, 0.30), (0.625, 0.285), (0.60, 0.34)]:
+        put(doc, 'zebra', H, x, y, flip=x > 0.6, solid=False)       # the stripes are the zebra: kept
+    for x, y in [(0.67, 0.285), (0.715, 0.27), (0.69, 0.325)]:
         put(doc, 'wildebeest', H, x, y, flip=True)
-    groups['wildlife'] = BOXES[n0:]
-    # herders: a boma, its cattle and a herder walking them to water
-    for x, y in [(0.88, 0.14), (0.925, 0.155)]:
-        put(doc, 'hut', H, x, y)
-    for x, y, k in [(0.745, 0.125, 0), (0.785, 0.10, 1), (0.82, 0.13, 0), (0.70, 0.10, 1)]:
+    # a herder walking cattle from the boma to the last swamp
+    for x, y, k in [(0.755, 0.185, 0), (0.79, 0.17, 1), (0.77, 0.205, 0)]:
         put(doc, 'cattle', H, x, y, flip=True, pick=k)
-    put(doc, 'walker', H, 0.845, 0.11, flip=True, pick=0)
-    # engineering: a borehole pump among the farms on the lower slope
-    px, py = 0.035, 0.52
+    put(doc, 'walker', H, 0.815, 0.175, flip=True, pick=0)
+    # engineering: a borehole pump among the fields at the foot of the wet side
+    ys = np.linspace(0.30, 0.70, 200)
+    fy = [y for y in ys if V.nearest(C, 0.035, y) == FARM]
+    px, py = 0.035, (fy[len(fy) // 2] if fy else 0.52)
     put(doc, 'pump', H, px, py, scale=2.0)
-    groups['pump'] = BOXES[-1:]
-    # acacias scattered on the savanna, clear of everything above, far ones first
-    pts, tries = [], 0
-    while len(pts) < 26 and tries < 5000:
-        tries += 1
-        x, y = rng.uniform(0.03, 0.97), rng.uniform(0.05, 0.42)
-        if V.nearest(C, x, y) != SAV or swamp_field(x, y) > 0 or abs(y - swamp_line(x)) < 0.06:
+    # acacias: clumps of woodland and a few loners, on open savanna clear of everything above
+    def ok(x, y):
+        return (0.02 < x < 0.98 and 0.04 < y < 0.45 and V.nearest(C, x, y) == SAV
+                and swamp_field(x, y, pad=0.02) == 0)
+    centres = []
+    while len(centres) < 7:                                          # clump count — adjust here
+        x, y = rng.uniform(0.05, 0.95), rng.uniform(0.06, 0.42)
+        if ok(x, y) and all(np.hypot(x - a, y - b) > 0.12 for a, b in centres):
+            centres.append((x, y))
+    cand = [(a + rng.normal(0, 0.020), b + rng.normal(0, 0.014)) for a, b in centres for _ in range(10)]
+    cand += [(rng.uniform(0.03, 0.97), rng.uniform(0.05, 0.43)) for _ in range(10)]
+    pts, mine = [], []
+    for x, y in cand:
+        if not ok(x, y):
             continue
         k = rng.uniform(0.40, 0.55)                          # acacia size — adjust here
         bx = box_of('acacia', H, x, y, k)
-        if _hits(bx, pad=6):
-            continue
-        pts.append((x, y, k)); BOXES.append(bx)
+        trunk = ((bx[0] + bx[2]) / 2 - 4, bx[3] - 6, (bx[0] + bx[2]) / 2 + 4, bx[3])
+        if _hits(bx, pad=3) or any(abs(trunk[0] - t[0]) < 9 and abs(trunk[3] - t[3]) < 5 for t in mine):
+            continue                                         # trees in a clump may overlap, not stand on one another
+        pts.append((x, y, k)); mine.append(trunk)
+    BOXES.extend(box_of('acacia', H, x, y, k) for x, y, k in pts)
     for x, y, k in sorted(pts, key=lambda p: -p[1]):
         sx, sy = at(H, x, y)
         m = MK.mark('acacia', sx, sy, P, PERSON, flip=rng.random() < 0.5, scale=k, exag=1.0, halo=False, solid=True)
@@ -564,6 +675,32 @@ def label(doc, to, text_, prefer=(), reach=(70, 230)):
                    f'fill="{fill}"{extra}>{text_}</text>')
 
 
+def _text(x, y, text_, anchor='start', rotate=None, size=None):
+    size = size or LABEL
+    tf = f' transform="rotate({f1(rotate)} {f1(x)} {f1(y)})"' if rotate is not None else ''
+    out = []
+    for fill, extra in ((P['paper'], f' stroke="{P["paper"]}" stroke-width="5" stroke-opacity="0.7" stroke-linejoin="round"'),
+                        (P['labelInk'], '')):
+        out.append(f'<text x="{f1(x)}" y="{f1(y)}" font-family="{K.SANS}" font-weight="600" font-size="{size}" '
+                   f'text-anchor="{anchor}"{tf} fill="{fill}"{extra}>{text_}</text>')
+    return ''.join(out)
+
+
+def plain_label(doc, x, y, text_):
+    doc.layer('Labels').append(_text(x, y, text_))
+
+
+def face_label(doc, w, text_):
+    """Set along the west face, inside the block, in the slope of its edge."""
+    s, x, y, ztop, beds, frac, swamp = w
+    a = np.array(V.project(0.0, 1.0, 0.0)); b = np.array(V.project(0.0, 0.0, 0.0))   # back to front, so it reads downhill
+    ang = np.degrees(np.arctan2(b[1] - a[1], b[0] - a[0]))
+    i = int(len(s) * 0.56)                                        # how far back along the face — adjust here
+    z = frac(0.05)[i] - 80                                        # below the deepest flow line
+    q = V.project(0.0, y[i], z)
+    doc.layer('Labels').append(_text(q[0], q[1], text_, anchor='middle', rotate=ang))
+
+
 def figure(out):
     rng = np.random.default_rng(23)
     X, Y, H, S = build()
@@ -575,7 +712,7 @@ def figure(out):
     V.fit(H, margin=MARGIN)
     G = V.GBuffer(H, V.W, V.H_PX)
     doc = K.Doc(V.W, V.H_PX, P['sky1'])
-    for nm in ['Sky', 'Ground', 'Cover', 'Fields', 'Shade', 'Contours', 'Swamp', 'Skyline',
+    for nm in ['Sky', 'Ground', 'Cover', 'Fields', 'Shade', 'Contours', 'Swamp', 'Skyline', 'Infrastructure',
                'Trees', 'Faces', 'Face-symbols', 'Groundwater', 'Trees-savanna', 'People-animals', 'Clouds', 'Water-cycle', 'Labels']:
         doc.layer(nm)
     ground(doc, H, C, G)
@@ -588,17 +725,13 @@ def figure(out):
     pump, groups = life(doc, H, C, G, rng)
     bh = borehole(doc, H, F_, pump)
     clouds = cloud_belt(doc, H, G, rng)
-    loop = moisture_loop(doc, H, clouds)
+    rain = rain_arrows(doc, G, clouds)
     if TEXT:
-        def centre(bs):
-            return ((min(b[0] for b in bs) + max(b[2] for b in bs)) / 2, min(b[1] for b in bs) - 6)
-        label(doc, (loop[0], loop[1]), 'Climate', prefer=(0, 30, -30))
-        label(doc, centre(groups['wildlife']), 'Human &amp; wildlife', prefer=(60, 30, 90, 120))
-        label(doc, centre(groups['pump']), 'Engineering &amp; management', prefer=(-20, 0, 20))
+        # only two labels: what the picture cannot say by itself
+        if rain:
+            plain_label(doc, rain[0], rain[1] - 26, 'Rainfall')
         w = F_['west']
-        i = int(len(w[0]) * 0.42)
-        q = V.project(0.0, w[2][i], w[5](0.52)[i])
-        label(doc, q, 'Hydrogeology', prefer=(-150, -165, -135), reach=(120, 260))
+        face_label(doc, w, 'Hydrogeology')
     open(out, 'w').write(doc.svg())
     return doc
 
