@@ -67,6 +67,7 @@ ROLES = {
     'hut':     (('hut',), 1.15, 'wallLit'),
     'manyatta': (('manyatta',), 0.62, 'thatch'),
     'plane':   (('plane',), 0.75, 'ink'),
+    'watcher': (('binoculars',), 1.0, 'figure'),
 }
 # How much larger than true scale the library marks are drawn. At true scale a
 # person on a clip is 38 px of an 1800 px drawing, which the page shows at a
