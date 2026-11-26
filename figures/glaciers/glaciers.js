@@ -384,7 +384,7 @@
     const firstGain = G.find(d => d.gt > 0);
 
     const M = window.MRI_GLACIERS_MAP;      // the Map tab's data (build_map.py); optional
-    const state = { view: C.defaultView, thick: 'model', z: 1, tx: 0, ty: 0, mountains: false };   // map: thickness source + zoom
+    const state = { view: C.defaultView, thick: 'model', z: 1, tx: 0, ty: 0, mountains: true };   // map: thickness source + zoom
 
     // ---- skeleton -----------------------------------------------------------
     root.innerHTML = '';
@@ -559,7 +559,7 @@
           b.addEventListener('click', () => (f ? zoomAt(f, F.w / 2, F.h / 2) : (state.z = 1, apply())));
         });
       // the mountain-layer toggle sits on the map, bottom left, styled apart from the chips
-      // (as in Figures 2 and 3); the layer starts hidden
+      // (as in Figures 2 and 3); the layer starts shown, as theirs do
       if (M.gmba) {
         layerBtn = node('button', 'mgl-layer', null, chart);
         layerBtn.type = 'button';
