@@ -1,0 +1,55 @@
+/* ---------------------------------------------------------------------------
+   MRI 25th Anniversary — the summary figures as cards (styles for figcards.js)
+   Colours come from the site's tokens (--mri-*), so both themes follow.
+--------------------------------------------------------------------------- */
+
+[data-mri-figcards] {
+  display: block; background: var(--mri-panel); border-top: 1px solid var(--mri-line);
+  padding: clamp(72px, 11vw, 160px) clamp(20px, 4vw, 48px);                /* adjust breathing room here */
+}
+.fc { max-width: 1240px; margin: 0 auto; font-family: Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text); }
+.fc-eyebrow { margin: 0 0 14px; font: 500 12px Inter, system-ui, sans-serif; letter-spacing: .3em; color: var(--mri-accent); text-transform: uppercase; }
+.fc h2 { margin: 0 0 14px; font: 700 clamp(28px, 3.4vw, 40px)/1.15 Jost, 'Century Gothic', system-ui, sans-serif; text-wrap: balance; }
+.fc-stand { margin: 0 0 48px; max-width: 62ch; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.6; color: var(--mri-text-dim); text-wrap: pretty; }
+
+.fc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }     /* adjust card columns here */
+@media (max-width: 1100px) { .fc-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .fc-grid { grid-template-columns: 1fr; } }
+.fc-card {
+  display: flex; flex-direction: column; padding: 0; text-align: left; cursor: pointer; overflow: hidden;
+  background: var(--mri-ground); color: var(--mri-text); font: inherit;
+  border: 1px solid var(--mri-line); border-radius: 6px;
+  transition: border-color .15s ease, transform .2s cubic-bezier(.2, .7, .2, 1);
+}
+.fc-still { display: block; aspect-ratio: 16/10; background: var(--mri-frame) center top / cover no-repeat; border-bottom: 1px solid var(--mri-line); }
+.fc-body { display: block; padding: 18px 20px 22px; }
+.fc-k { display: block; font: 500 11px Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--mri-text-dim); }
+.fc-h { display: block; margin: 6px 0 12px; font: 600 20px/1.25 Jost, 'Century Gothic', system-ui, sans-serif; text-wrap: balance; }
+.fc-go { display: block; font-size: 14px; color: var(--mri-accent); }
+.fc-card:focus-visible { outline: 2px solid var(--mri-accent); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .fc-card:hover { border-color: var(--mri-accent); transform: translateY(-2px); }
+}
+
+/* the figure, opened: full screen, one at a time */
+.fc-scrim { position: fixed; inset: 0; z-index: 9600; background: rgba(2, 10, 17, .72); opacity: 0; transition: opacity .2s ease-out; }
+.fc-dialog {
+  position: fixed; inset: 3vh 3vw; z-index: 9601; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--mri-panel); color: var(--mri-text); border: 1px solid var(--mri-line); border-radius: 8px;
+  padding: 40px clamp(20px, 4vw, 56px) 56px; font-family: Jost, 'Century Gothic', system-ui, sans-serif;
+  opacity: 0; transform: scale(.98); transition: opacity .22s ease-out, transform .22s cubic-bezier(.2, .7, .2, 1);
+}
+.fc-open .fc-scrim { opacity: 1; }
+.fc-open .fc-dialog { opacity: 1; transform: none; }
+.fc-dialog[hidden], .fc-scrim[hidden] { display: none; }
+.fc-close {
+  position: sticky; top: 0; float: right; z-index: 2; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--mri-line); background: var(--mri-panel); color: var(--mri-text); font: 400 20px/1 Jost, sans-serif;
+}
+.fc-close:hover, .fc-close:focus-visible { border-color: var(--mri-accent); outline: none; }
+.fc-dialog h2 { margin: 0 0 14px; font: 700 clamp(24px, 3vw, 34px)/1.2 Jost, 'Century Gothic', system-ui, sans-serif; text-wrap: balance; }
+.fc-intro { margin: 0 0 32px; max-width: 72ch; font-size: 16.5px; line-height: 1.6; color: var(--mri-text-dim); text-wrap: pretty; }
+.fc-caption { margin: 14px 0 0; max-width: 66ch; font-style: italic; font-size: 14px; line-height: 1.6; color: var(--mri-text-dim); }
+html.fc-lock { overflow: hidden; }
+@media (max-width: 600px) { .fc-dialog { inset: 0; border-radius: 0; border: 0; } }
+@media (prefers-reduced-motion: reduce) { .fc-dialog { transform: none; transition: opacity .15s linear; } }

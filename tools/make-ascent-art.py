@@ -17,11 +17,76 @@ Run it again whenever art/range-*.svg is re-rendered:
     python3 tools/make-ascent-art.py
 """
 import json
+import math
 import re
+import sys
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / 'art'
+sys.path.insert(0, str(ROOT / 'tools' / 'range3d'))
+import svgkit as K                                                   # noqa: E402
+
+# Where the route doubles back on itself between two consecutive stations, that
+# stretch is redrawn as one smooth curve from the first to the second, leaving
+# along the route's own heading and arriving along it. (13, 14): the route
+# dropped into a hairpin below station 14 and climbed back out. Adjust here.
+SMOOTH_BETWEEN = [(13, 14)]
+SMOOTH_PULL = 0.38            # how far the curve follows each end's heading, as a share of the gap
+
+# Things on the plate the ascent leaves out: the label and arrows for the
+# moist westerlies (labels.winds), top left of the plate.
+DROP = [
+    r'<text x="150\.0" y="308\.0"[^>]*>moist winds from the west</text>',
+    r'<path d="M150\.0 (330|352|374)\.0q40 -10 80 0t80 0"[^>]*/>',
+    r'<path d="M302\.0 (324|346|368)\.0l10 6l-10 6"[^>]*/>',
+]
+
+
+def polyline(d, n=8):
+    """The route's points, densely: its M/L moves and quadratic curves sampled n times each."""
+    toks = re.findall(r'[MLQ]|-?\d+\.?\d*', d)
+    pts, i, cur, cmd = [], 0, None, None
+    while i < len(toks):
+        t = toks[i]
+        if t in 'MLQ':
+            cmd = t; i += 1; continue
+        if cmd in 'ML':
+            cur = (float(toks[i]), float(toks[i + 1])); pts.append(cur); i += 2
+        else:
+            c = (float(toks[i]), float(toks[i + 1])); e = (float(toks[i + 2]), float(toks[i + 3])); i += 4
+            for k in range(1, n + 1):
+                u = k / n
+                pts.append(((1 - u) ** 2 * cur[0] + 2 * (1 - u) * u * c[0] + u * u * e[0],
+                            (1 - u) ** 2 * cur[1] + 2 * (1 - u) * u * c[1] + u * u * e[1]))
+            cur = e
+    return np.array(pts)
+
+
+def smooth_route(d, stations):
+    pts = polyline(d)
+    st = sorted(stations, key=lambda s: s['order'])
+    # each station's point on the route: the first close pass after the one before
+    idx, start = {}, 0
+    for s in st:
+        dd = np.hypot(pts[start:, 0] - s['anchor_x'], pts[start:, 1] - s['anchor_y'])
+        near = np.nonzero(dd < 6)[0]
+        k = start + (int(near[0] + np.argmin(dd[near[0]:near[0] + 200])) if len(near) else int(np.argmin(dd)))
+        idx[s['order']] = start = k
+    out = pts
+    for a, b in sorted(SMOOTH_BETWEEN, reverse=True):          # from the end, so indices hold
+        i, j = idx[a], idx[b]
+        p0, p3 = out[i], out[j]
+        t0 = out[i] - out[max(i - 12, 0)]; t0 /= np.hypot(*t0)
+        t1 = out[min(j + 12, len(out) - 1)] - out[j]; t1 /= np.hypot(*t1)
+        gap = math.dist(p0, p3)
+        p1, p2 = p0 + t0 * gap * SMOOTH_PULL, p3 - t1 * gap * SMOOTH_PULL
+        u = np.linspace(0, 1, 80)[:, None]
+        curve = (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3
+        out = np.vstack([out[:i], curve, out[j + 1:]])
+    return K.d_smooth(out, False, 2.0)
 
 
 def group(svg, name):
@@ -62,8 +127,14 @@ def main():
         # the plate without them: same file otherwise, byte for byte
         lo, hi = sorted([(a, b), (a2, b2)])
         bare = svg[:lo[0]] + svg[lo[1]:hi[0]] + svg[hi[1]:]
+        for pat in DROP:
+            bare, n = re.subn(pat, '', bare)
+            if not n:
+                raise SystemExit(f'Nothing on the {theme} plate matched {pat!r}.')
         (ART / f'range-{theme}-bare.svg').write_text(bare)
         print(f'art/range-{theme}-bare.svg  ({len(svg) - len(bare)} bytes of route and stations removed)')
+    stations = json.loads((ART / 'range-dark-stations.json').read_text())['stations']
+    out['d'] = smooth_route(out['d'], stations)
     (ART / 'route.json').write_text(json.dumps(out))
     print('art/route.json')
 

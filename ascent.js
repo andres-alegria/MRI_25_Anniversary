@@ -242,7 +242,7 @@
     gsap.matchMedia().add('(min-width: 960px)', function () {
       gsap.set(reader, { xPercent: 104 });
       var tl = gsap.timeline({ defaults: { ease: 'none' } })
-        .to([hint, title], { autoAlpha: 0, duration: 0.15 }, 0)
+        .to(hint, { autoAlpha: 0, duration: 0.15 }, 0)            // the chapter title stays with the landscape
         .to(land, {
           scale: CLIMB.landScale, ease: 'power2.inOut', duration: 1,
           x: function () { return (innerWidth - reader.offsetWidth + CLIMB.overlap) / 2 - innerWidth / 2; }

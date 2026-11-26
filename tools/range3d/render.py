@@ -282,7 +282,7 @@ def render(zoom=None):
     # ------------------------------------------------------------------ the scientific apparatus
     LB.ruler(doc, PAL)
     LB.isolines(doc, G, PAL, cls)
-    LB.winds(doc, PAL)
+    # LB.winds(doc, PAL)    # the moist-westerlies label and arrows, dropped from the plate (26 Nov 2026)
     ST.pictograms(doc, G, H, PAL)
     LB.spot_heights(doc, G, H, PAL)
     LB.feature_labels(doc, G, H, PAL, FEATURES)

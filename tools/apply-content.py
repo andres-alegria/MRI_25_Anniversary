@@ -124,46 +124,12 @@ RENDER_CODE = """
 """
 
 # --- 4. the cross-cutting figures section ---------------------------------
-# One figure on stage at a time, switched by a rail of labels reusing the tag
-# chip styling. Sits after the hero and before "About the Publication".
+# Four quiet cards, each a still of its figure; a card opens that figure, live,
+# full screen with its introduction (figcards.js draws both into this empty
+# host). Nothing moves until a reader asks for it. Sits before "About".
 FIGURES_SECTION = """
 <!-- ============ FIGURES ============ -->
-<section id="figures" data-screen-label="Figures" style="background:#f5f1e6;padding:clamp(48px,7vw,84px) clamp(20px,4vw,48px);border-top:1px solid rgba(58,54,48,.25);scroll-margin-top:80px">
-  <div style="max-width:1000px;margin:0 auto">
-    <div style="font:500 11px Jost,sans-serif;letter-spacing:.22em;color:#7d7666;margin-bottom:10px">{{ figEyebrow }}</div>
-    <h2 style="margin:0 0 10px;font:700 clamp(26px,4vw,34px)/1.15 'Source Serif 4',Georgia,serif;color:#2b2721">{{ figHeading }}</h2>
-    <p style="margin:0 0 26px;max-width:62ch;font:400 16px/1.62 'Source Serif 4',Georgia,serif;color:#55503f;text-wrap:pretty">{{ figStandfirst }}</p>
-
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px">
-      <sc-for list="{{ figChips }}" as="f" hint-placeholder-count="4">
-        <button sc-camel-on-click="{{ f.onPick }}" style="cursor:pointer;white-space:nowrap;font:{{ f.fw }} 13.5px Jost,sans-serif;letter-spacing:.02em;padding:7px 16px;border-radius:999px;border:1px solid {{ f.bc }};background:{{ f.bg }};color:{{ f.color }}" style-hover="border-color:#3a3630">{{ f.name }}</button>
-      </sc-for>
-    </div>
-
-    <!-- The figure's title sits on top, plain, so the frame holds only the
-         figure. Adjust its size here. -->
-    <h3 style="margin:0 0 12px;font:600 19px/1.3 'Source Serif 4',Georgia,serif;color:#2b2721;text-wrap:balance">{{ figSubtitle }}</h3>
-    <!-- a short introduction under the title, when the figure has one
-         (figures-data.js `intro`). Every intro gets the same measure (86ch) and
-         the same height (min-height: three lines, 4.8em at line-height 1.6), so
-         switching figures does not move the frame below. Adjust both here. -->
-    <sc-if value="{{ figHasIntro }}" hint-placeholder-val="{{ true }}">
-      <div style="margin:-4px 0 18px;max-width:{{ figIntroWidth }};min-height:4.8em;font:400 15px/1.6 'Source Serif 4',Georgia,serif;color:#55503f;text-wrap:pretty">{{ figIntro }}</div>
-    </sc-if>
-
-    <!-- Same hairline as an unselected chip, so the frame recedes and the
-         figure carries itself. Images keep a 16:9 frame; a live figure sets
-         its own height, with room around it. Adjust border weight/tint here. -->
-    <div style="border:1px solid rgba(58,54,48,.35);border-radius:6px;background:#f5f1e6">
-      <div style="position:relative;width:100%;box-sizing:border-box;aspect-ratio:{{ figAspect }};padding:{{ figPad }}">
-        {{ figImg }}
-      </div>
-    </div>
-    <sc-if value="{{ figHasCaption }}" hint-placeholder-val="{{ true }}">
-      <div style="font:italic 400 14px/1.6 'Source Serif 4',Georgia,serif;color:#7d7666;margin-top:12px;max-width:66ch;text-wrap:pretty">{{ figCaption }}</div>
-    </sc-if>
-  </div>
-</section>
+<section id="figures" data-screen-label="Figures" data-mri-figcards="" style="scroll-margin-top:80px"></section>
 
 """
 
@@ -535,8 +501,7 @@ HERO_SECTION = """<!-- ============ HERO ============ -->
       <h1>__TITLE__</h1>
       <p>__STANDFIRST__</p>
       <div data-mri-ways="">
-        <a href="#journey" data-mri-ascent="">Begin the ascent through all stories</a>
-        <a href="themes.html" data-mri-themes="">Explore stories by theme</a>
+        <a href="#journey" data-mri-ascent="">Begin the ascent</a>
       </div>
     </div>
     <div data-mri-globe=""></div>
@@ -844,14 +809,13 @@ __THEMES__
     margin: 20px 0 0; max-width: 34em; color: var(--mri-text-dim); text-wrap: pretty;
     font: 400 clamp(16px, 1.7vw, 19px)/1.6 Jost, 'Century Gothic', system-ui, sans-serif;
   }
-  [data-mri-ascent], [data-mri-themes] {
+  [data-mri-ascent] {
     display: inline-block;
     font: 500 13.5px Inter, system-ui, sans-serif; letter-spacing: .12em;
     color: var(--mri-accent); border: 1.5px solid var(--mri-accent);
     border-radius: 999px; padding: 11px 24px;
   }
-  [data-mri-themes] { color: var(--mri-text); border-color: var(--mri-line); }   /* the quieter of the two */
-  [data-mri-ascent]:hover, [data-mri-themes]:hover {
+  [data-mri-ascent]:hover {
     color: #fff; background: #0067b2; border-color: #0067b2; text-decoration: none;
   }
   [data-mri-globe] { flex: 0 0 clamp(240px, 27.5vw, 395px); min-width: 0; }   /* adjust globe size here */
@@ -935,6 +899,25 @@ __THEMES__
        the desktop size is inline on the element. Adjust it here. */
     header img { height: 60px !important; }
   }
+
+  /* --- layout A: a quieter frame (26 Nov 2026) ----------------------------
+     From the layout mockups: no logo, no title in the bar, a bar in the
+     page's own colour with three equal links, and more room between the
+     sections. The bar's markup is the export's; these override its inline
+     styles, hence !important. Adjust the frame here. */
+  header[data-screen-label="Top bar"] {
+    background: color-mix(in srgb, var(--mri-ground) 86%, transparent) !important;   /* adjust bar tint here */
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    justify-content: flex-end !important; min-height: 60px;
+  }
+  header[data-screen-label="Top bar"] > div:first-child { display: none !important; }   /* the logo, and the title beside it */
+  header[data-screen-label="Top bar"] nav { font: 400 15px Jost, 'Century Gothic', system-ui, sans-serif !important; column-gap: 28px !important; }
+  header[data-screen-label="Top bar"] nav a { color: var(--mri-text-dim) !important; font-weight: 400 !important; }
+  header[data-screen-label="Top bar"] nav a:hover { color: var(--mri-text) !important; text-decoration: none; }
+  header[data-screen-label="Top bar"] a:focus-visible, #mri-theme:focus-visible { outline: 2px solid var(--mri-accent) !important; }
+  #mri-theme { color: var(--mri-text-dim); border-color: var(--mri-line); }
+  #mri-theme:hover { color: var(--mri-text); border-color: var(--mri-text-dim); background: transparent; }
+  #about { padding-top: clamp(96px, 12vw, 160px) !important; padding-bottom: clamp(96px, 12vw, 160px) !important; }   /* adjust section spacing here */
 </style>"""
 
 
@@ -1096,6 +1079,12 @@ def patch_template(doc: str) -> str:
     if n != 1:
         sys.exit("Could not find the JOURNEY section to replace.")
 
+    # the footer keeps only the copyright line
+    credits = 'Partners &amp; credits placeholder \u00b7 '
+    if doc.count(credits) != 1:
+        sys.exit("Expected one credits placeholder in the footer.")
+    doc = doc.replace(credits, '', 1)
+
     # load the content files before the component runs
     head = re.search(r"<head[^>]*>", doc)
     if not head:
@@ -1116,6 +1105,7 @@ def patch_template(doc: str) -> str:
            # drew the old one); its tag also covers what it loads itself
            + asset('ascent.js', also=('ascent.css', 'art/route.json', 'art/range-dark-bare.svg',
                                       'art/range-light-bare.svg', 'art/range-dark-stations.json'))
+           + asset('figcards.js', also=('figcards.css', 'figures/stills'))
            # embeds.js loads the two live figures itself, after the page has
            # drawn; its tag also covers their folders (see asset())
            + asset('embeds.js', also=('figures/globe', 'figures/timeline', 'figures/observatories', 'figures/hazards', 'figures/glaciers'))
@@ -1340,164 +1330,6 @@ def fix_splash(html: str) -> str:
     return html
 
 
-# --- 9. "Every story, by theme" ---------------------------------------------
-# The second way into the stories (the first is the ascent): all 25 on one
-# page, filtered by theme with GSAP Flip. It is written next to index.html
-# from this file, so it shares the site's palettes, fonts and theme switch.
-# A card opens the ascent at that story (index.html#climb-N).
-THEMES_PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Every story, by theme — Stories from Our Changing Mountains</title>
-__THEME_BOOT____FONT_LINK__
-<style>
-__THEMES__
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--mri-ground); color: var(--mri-text);
-    font: 400 17px/1.6 Jost, 'Century Gothic', system-ui, sans-serif; }          /* adjust body type here */
-  a { color: inherit; }
-  header[data-screen-label="Top bar"] {
-    position: sticky; top: 0; z-index: 30; background: #0067b2; color: #fff;      /* the site's blue bar */
-    display: flex; justify-content: space-between; align-items: center; gap: 24px;
-    padding: 14px clamp(16px, 3.5vw, 44px);
-  }
-  header a { text-decoration: none; }
-  header .home { font: 600 15px Jost, sans-serif; }
-  header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 22px; row-gap: 6px;
-    font: 500 13.5px Inter, system-ui, sans-serif; padding-right: 104px; }   /* the corner is the theme switch's */
-  main { max-width: 1240px; margin: 0 auto; padding: clamp(48px, 8vw, 96px) clamp(16px, 3.5vw, 44px) 120px; }
-  .eyebrow { font: 500 12px Inter, system-ui, sans-serif; letter-spacing: .3em; color: var(--mri-accent); margin: 0 0 18px; text-transform: uppercase; }
-  h1 { margin: 0 0 14px; font: 700 clamp(30px, 4vw, 46px)/1.1 Jost, 'Century Gothic', system-ui, sans-serif; text-wrap: balance; }
-  .lede { margin: 0 0 36px; max-width: 40em; color: var(--mri-text-dim); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .chip { cursor: pointer; white-space: nowrap; font: 500 13.5px Inter, system-ui, sans-serif; letter-spacing: .02em;
-    padding: 7px 16px; border-radius: 999px; border: 1px solid var(--mri-line); background: transparent; color: var(--mri-text); }
-  .chip[aria-pressed="true"] { background: var(--c, var(--mri-accent)); border-color: var(--c, var(--mri-accent)); color: var(--mri-panel); }
-  .chip:focus-visible, .card:focus-visible { outline: 2px solid var(--mri-accent); outline-offset: 3px; }
-  .count { margin: 0 0 40px; font: 400 14px Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
-  .grid { position: relative; display: flex; flex-wrap: wrap; gap: 32px 24px; }
-  .card { width: calc((100% - 3 * 24px) / 4); display: block; text-decoration: none; border-radius: 4px; }   /* adjust cards per row here */
-  @media (max-width: 1100px) { .card { width: calc((100% - 2 * 24px) / 3); } }
-  @media (max-width: 760px) { .card { width: calc((100% - 24px) / 2); } header nav { padding-right: 46px; } header .home { display: none; } }
-  .card.is-out { display: none; }
-  .card .img { position: relative; display: block; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--mri-frame); }
-  .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
-  .card .n { position: absolute; left: 8px; top: 8px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
-    display: grid; place-items: center; font: 600 12px/1 Inter, sans-serif; color: var(--mri-text); background: var(--mri-panel); }
-  .card .t { display: block; margin-top: 12px; font-size: 17px; line-height: 1.3; text-wrap: balance; }
-  .card .k { display: block; margin-top: 4px; font: 400 12.5px Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
-  @media (hover: hover) and (pointer: fine) { .card:hover img { transform: scale(1.03); } }
-  .back { display: inline-block; margin-top: 64px; font: 500 13.5px Inter, system-ui, sans-serif; letter-spacing: .12em;
-    color: var(--mri-accent); border: 1.5px solid var(--mri-accent); border-radius: 999px; padding: 11px 24px; text-decoration: none; }
-  /* the theme switch, as on the main page (BRAND_STYLE) */
-  #mri-theme {
-    position: fixed; top: 14px; right: 16px; z-index: 9500;
-    display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px 7px 11px;
-    font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .06em;
-    color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px;
-    cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  }
-  #mri-theme:hover { border-color: #fff; background: rgba(255, 255, 255, .12); }
-  #mri-theme:focus-visible, header a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  #mri-theme svg { width: 14px; height: 14px; display: block; fill: currentColor; }
-  @media (max-width: 720px) { #mri-theme { padding: 8px; gap: 0; } #mri-theme .mri-theme-label { display: none; } }
-</style>
-</head>
-<body>
-<header data-screen-label="Top bar">
-  <a class="home" href="index.html#intro">Stories from Our Changing Mountains</a>
-  <nav><a href="index.html#journey">The Journey</a><a href="index.html#figures">Summary Figures</a><a href="index.html#about">About the Publication</a></nav>
-</header>
-<main>
-  <p class="eyebrow">The 25 stories</p>
-  <h1>Every story, by theme</h1>
-  <p class="lede">Pick a theme to narrow the list, or climb through all of them in order.</p>
-  <div class="chips" id="chips"></div>
-  <p class="count" id="count" aria-live="polite">25 stories</p>
-  <div class="grid" id="grid"></div>
-  <a class="back" href="index.html#journey">Begin the ascent through all stories</a>
-</main>
-__SCRIPTS__
-<script>
-(async function () {
-  'use strict';
-  if (window.__gate) await window.__gate();      // the same soft gate as the main page
-  var C = window.MRI_CONTENT;
-  gsap.registerPlugin(Flip);
-  var still = matchMedia('(prefers-reduced-motion: reduce)');
-  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-  var theme = function () { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
-  var byStory = {};
-  C.STORIES.forEach(function (s) { byStory[s.num] = s; });
-  var grid = document.getElementById('grid'), chips = document.getElementById('chips'), cards = [], imgs = [];
-  fetch('art/range-dark-stations.json').then(function (r) { return r.json(); }).then(function (st) {
-    st.stations.slice().sort(function (a, b) { return a.order - b.order; }).forEach(function (s) {
-      var story = byStory[s.story];
-      var a = document.createElement('a');
-      a.className = 'card'; a.href = 'index.html#climb-' + s.order;
-      a.dataset.tags = (story.tags || []).join('|');
-      a.innerHTML = '<span class="img"><img alt="" loading="lazy" data-story="' + pad(s.story) + '"><span class="n">' + s.order + '</span></span>' +
-        '<span class="t">' + story.title + '</span><span class="k">' + (story.tags || []).join(' · ') + '</span>';
-      grid.appendChild(a); cards.push(a); imgs.push(a.querySelector('img'));
-    });
-    paint();
-  });
-  function paint() { imgs.forEach(function (im) { im.src = 'art/thumbs/story-' + im.dataset.story + '-' + theme() + '.png'; }); }
-  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  // filtering after GSAP's flexbox-filtering demo: record, re-flow, animate the difference
-  var flip = null;
-  [null].concat(C.TAG_VOCABULARY).forEach(function (t) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.textContent = t || 'All stories';
-    b.setAttribute('aria-pressed', t ? 'false' : 'true');
-    if (t && C.TAG_COLORS[t]) b.style.setProperty('--c', C.TAG_COLORS[t]);
-    b.addEventListener('click', function () {
-      chips.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-      b.setAttribute('aria-pressed', 'true');
-      if (flip) flip.progress(1);
-      var state = Flip.getState(cards), n = 0;
-      cards.forEach(function (c) {
-        var keep = !t || c.dataset.tags.split('|').indexOf(t) >= 0;
-        c.classList.toggle('is-out', !keep); if (keep) n++;
-      });
-      document.getElementById('count').textContent = t ? n + ' stories on ' + t : '25 stories';
-      if (!still.matches) flip = Flip.from(state, {
-        duration: 0.6, ease: 'power1.inOut', scale: true, absolute: true,                  // adjust the slide here
-        onEnter: function (els) { return gsap.fromTo(els, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out', delay: 0.1 }); },
-        onLeave: function (els) { return gsap.to(els, { opacity: 0, scale: 0.5, duration: 0.4, ease: 'power2.out' }); }
-      });
-    });
-    chips.appendChild(b);
-  });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && flip) flip.progress(1); });
-})();
-</script>
-__THEME_TOGGLE__
-</body>
-</html>
-"""
-
-
-def write_themes_page() -> None:
-    html = (THEMES_PAGE
-            .replace('__THEME_BOOT__', THEME_BOOT)
-            .replace('__FONT_LINK__', FONT_LINK)
-            .replace('__THEMES__', theme_css())
-            .replace('__SCRIPTS__', asset('stories-data.js') + asset('vendor/gsap.min.js') + asset('vendor/Flip.min.js'))
-            .replace('__THEME_TOGGLE__', THEME_TOGGLE))
-    # the main page's soft access gate (tools/apply-gate.py), so this page is
-    # no more open than index.html; an unlock there is remembered here
-    gate, pw = ROOT / 'tools' / 'gate.js', ROOT / 'tools' / 'password.hash'
-    if gate.exists() and pw.exists():
-        js = gate.read_text(encoding='utf-8').replace('__PASSWORD_HASH__', pw.read_text().strip())
-        html = html.replace('</head>', '<!-- __GATE_START__ -->\n<script>\n' + js + '</script>\n<!-- __GATE_END__ -->\n</head>', 1)
-    (ROOT / 'themes.html').write_text(html, encoding='utf-8')
-    print('Wrote themes.html.')
-
-
 def main() -> int:
     html = INDEX.read_text(encoding="utf-8")
     m = TEMPLATE_RE.search(html)
@@ -1517,7 +1349,6 @@ def main() -> int:
     out = fix_splash(out)
     INDEX.write_text(out, encoding="utf-8")
     print("Wired stories-data.js into index.html.")
-    write_themes_page()
     return 0
 
 
