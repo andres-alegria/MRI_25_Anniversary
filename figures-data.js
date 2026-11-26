@@ -56,7 +56,7 @@ const FIGURES = [
   {
     id: 'glaciers',
     title: 'Glaciers',
-    subtitle: 'Our cryosphere in decline',
+    subtitle: 'Glaciers in decline, icons of a changing cryosphere',
     intro: 'Within the last 50 years alone, the world’s glaciers lost more than 9 583 ' +
            'gigatonnes (Gt) of ice — equivalent to 26 mm of global sea-level rise. ' +
            'Most of that loss came after 2000. Since then, glaciers have lost about 5% of ' +
