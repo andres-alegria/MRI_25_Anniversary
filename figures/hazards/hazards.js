@@ -103,16 +103,15 @@
     svg('path', { class: 'sphere', d: toPath(G.sphere[0]) }, chart);
     svg('path', { class: 'land', d: G.land.map(toPath).join('') }, chart);
     const gmba = svg('path', { class: 'gmba', d: G.gmba.map(toPath).join('') }, chart);
-    gmba.style.display = 'none';
     const gDots = svg('g', {}, chart);
 
     /* the mountain-layer toggle lives on the map, styled apart from the chips (as in Figure 2);
-       the layer starts hidden */
+       the layer starts visible, as on Figures 1 and 2 */
     const layerBtn = node('button', 'mhz-layer', null, mapBox);
     layerBtn.type = 'button';
     node('span', 'sw', null, layerBtn);
     layerBtn.appendChild(document.createTextNode(C.legend.mountains));
-    layerBtn.setAttribute('aria-pressed', 'false');
+    layerBtn.setAttribute('aria-pressed', 'true');
     layerBtn.addEventListener('click', () => {
       const on = layerBtn.getAttribute('aria-pressed') !== 'true';
       layerBtn.setAttribute('aria-pressed', String(on));
