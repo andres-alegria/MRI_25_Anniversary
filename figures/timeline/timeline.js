@@ -23,14 +23,15 @@
     plotHNarrow: 150,    // ... below 560 px wide
     narrowAt: 560,
     padL: 30, padR: 14,
-    padT: 8,             // room above the tallest column (raise to ~30 if labelTracks is used)
+    padT: 12,            // room above the tallest column and its peaks (raise to ~30 if labelTracks is used)
     axisH: 26,           // year labels under the columns
     laneHead: 17,        // family name above each lane
     laneGap: 10,         // space between lanes
     gap: 2,              // surface gap between stacked blocks
     brickMaxW: 14,       // widest a block may get
     hitMin: 16,          // smallest hover target around a lane block
-    tickMinPx: 44        // minimum spacing between year labels
+    tickMinPx: 44,       // minimum spacing between year labels
+    peakRatio: 0.95      // height of a mountain-covering IPCC peak, as a share of the block width
   };
 
   function svg(tag, attrs, parent) {
@@ -58,13 +59,18 @@
     const C = (opts && opts.content) || window.MRI_TIMELINE_CONTENT;
     const byId = new Map(D.treaties.map(t => [t.id, t]));
     const short = id => (C.short && C.short[id]) || byId.get(id).name;
+    // IPCC reports that cover mountains keep the full colour; the track's other reports are
+    // redrawn paler under a key of their own (timeline-content.js -> mountainReports)
+    const MR = C.mountainReports;
+    const EV = !MR ? D.events : D.events.map(e => (e.key === MR.key && !MR.ids.includes(String(e.id)))
+      ? Object.assign({}, e, { key: MR.otherKey, style: MR.otherStyle }) : e);
     const treaties = D.treaties.filter(t => t.base);              // new agreements only, for now
-    const maxYear = Math.max(new Date().getFullYear(), ...treaties.map(t => t.year), ...D.events.map(e => e.year));
+    const maxYear = Math.max(new Date().getFullYear(), ...treaties.map(t => t.year), ...EV.map(e => e.year));
 
     // One vertical scale for every view: the busiest year, its IPCC cap included
     const perYear = {};
     treaties.forEach(t => { perYear[t.year] = (perYear[t.year] || 0) + 1; });
-    D.events.forEach(e => { perYear[e.year] = (perYear[e.year] || 0) + 1; });
+    EV.forEach(e => { perYear[e.year] = (perYear[e.year] || 0) + 1; });
     const maxN = Math.max(...Object.values(perYear));
 
     const state = { range: null };
@@ -130,6 +136,7 @@
         const lab = e.label || '', title = e.title || lab;
         const lead = lab && !lab.endsWith('…') && !title.includes(lab) ? lab : null;
         row(tip, 'ev-' + e.style, lead, (lead ? ' · ' : '') + clip(title, 90));
+        if (C.eventNotes && C.eventNotes[String(e.id)]) node('div', 'note', C.eventNotes[String(e.id)], tip);
       });
       if (l1.length) {
         row(tip, 'l1', l1.length, ' ' + C.legend.L1.toLowerCase());
@@ -186,14 +193,18 @@
       chips();
 
       const vis = treaties.filter(t => t.year >= from && t.year <= to);
-      const events = D.events.filter(e => e.year >= from && e.year <= to);
+      const events = EV.filter(e => e.year >= from && e.year <= to);
 
       // legend
       legend.innerHTML = '';
       const nL1 = vis.filter(t => t.level === 'L1').length, nL2 = vis.length - nL1;
       const keys = [];                               // the key is read from the data, ordered by stack_rank
-      D.events.forEach(e => { if (!keys.some(k => k.key === e.key)) keys.push(e); });
+      EV.forEach(e => { if (!keys.some(k => k.key === e.key)) keys.push(e); });
       keys.sort((a, b) => a.rank - b.rank);
+      if (MR) {                                      // "other IPCC" right after the highlighted key
+        const o = keys.findIndex(k => k.key === MR.otherKey);
+        if (o >= 0) { const [other] = keys.splice(o, 1); keys.splice(keys.findIndex(k => k.key === MR.key) + 1, 0, other); }
+      }
       [['l1', C.legend.L1, nL1], ['l2', C.legend.L2, nL2],
        ...keys.map(k => ['ev-' + k.style, (C.keys && C.keys[k.key]) || k.key, events.filter(e => e.key === k.key).length])
       ].forEach(([c, label, n]) => {
@@ -244,13 +255,21 @@
           x: x(year) - bw / 2, y: baseY - (i + 1) * unit + GEO.gap / 2, width: bw, height: bh, rx
         }, extra), gCols);
         list.forEach((t, i) => brick(i, t.level.toLowerCase(), { 'data-id': t.id }));
-        const evs = events.filter(e => e.year === year);
+        // an IPCC report that covers mountains always tops its column, drawn as a peak
+        const isPeak = e => !!MR && e.key === MR.key;
+        const evs = events.filter(e => e.year === year).sort((a, b) => isPeak(a) - isPeak(b));
         evs.forEach((e, k) => {
           const i = list.length + k;
+          if (isPeak(e)) {                           // triangle on the block's base, rising into clear sky
+            const base = baseY - i * unit - GEO.gap / 2, h = Math.max(bh, bw * GEO.peakRatio);
+            svg('polygon', { class: 'brick ev ev-' + e.style + ' peak', 'data-year': year, 'data-ev': e.id,
+              points: `${x(year) - bw / 2},${base} ${x(year) + bw / 2},${base} ${x(year)},${base - h}` }, gCols);
+          } else {
           const hollow = /_hollow$/.test(e.style), inset = hollow ? 0.75 : 0;   // outlined variants stay inside the block
           brick(i, 'ev ev-' + e.style, { 'data-ev': e.id,
             x: x(year) - bw / 2 + inset, y: baseY - (i + 1) * unit + GEO.gap / 2 + inset,
             width: Math.max(bw - 2 * inset, 1), height: Math.max(bh - 2 * inset, 1) });
+          }
           if (!(C.labelTracks || []).includes(e.track)) return;     // only the labelled tracks get text
           // label in clear sky above every column it spans, with a leader down to
           // its cap; nudged up when it would touch another label, else hover only

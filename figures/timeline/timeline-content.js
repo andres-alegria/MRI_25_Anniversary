@@ -25,9 +25,24 @@ const TIMELINE_CONTENT = {
   keys: {                    // graphic_key -> legend text; unknown keys show as they are
     'treaty decision': 'UNFCCC decision',
     'CBD': 'CBD decision',
-    'assessment': 'IPCC assessment report',
+    'assessment': 'IPCC report covering mountains',
+    'assessment_other': 'Other IPCC report',
     'WMO summit': 'WMO summit',
     'General Assembly': 'UN General Assembly'
+  },
+  // IPCC reports that cover mountains explicitly keep the full colour; the others are drawn
+  // paler. ids are the rows of Data_Additions_To_Timeline.xlsx
+  mountainReports: {
+    key: 'assessment',
+    ids: ['33', '38', '39', '40'],     // SAR, SROCC, AR6 WGII, AR7 outlines
+    otherKey: 'assessment_other',
+    otherStyle: 'assessment_other'
+  },
+  eventNotes: {                      // an extra line under a milestone in the year tooltip
+    '33': 'Covers mountains: Working Group II, chapter 5, on impacts in mountain regions.',
+    '38': 'Covers mountains: chapter 2, High Mountain Areas.',
+    '39': 'Covers mountains: Cross-Chapter Paper 5, Mountains.',
+    '40': 'Covers mountains: the agreed outline includes a cross-chapter paper on mountains in Working Group II.'
   },
   labelTracks: [],          // e.g. ['spine · IPCC'] to print labels above those blocks
 

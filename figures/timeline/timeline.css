@@ -10,6 +10,8 @@
   --mtl-l2:      #3E5F7E;                         /* background agreements; light value below. Its own value, not
                                                      the site's --mri-marker-dim, which the mountain plate redefines */
   --mtl-ipcc:    var(--mri-tag-climate, #c68268);  /* assessments: IPCC, WMO (the site's climate tag colour) */
+  /* IPCC reports that do not cover mountains: the same hue, paler. Adjust the mix here */
+  --mtl-ipcc-other: color-mix(in srgb, var(--mtl-ipcc) 50%, var(--mtl-surface));
   --mtl-decision: #e3c567;                         /* treaty decisions: UNFCCC, CBD; light value below */
   --mtl-assembly: var(--mri-text, #DCE8F1);        /* UN General Assembly: resolutions, observances, SDGs */
   --mtl-text:    var(--mri-text, #DCE8F1);
@@ -54,7 +56,9 @@
 .mtl-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .mtl-swatch.l1 { background: var(--mtl-l1); }
 .mtl-swatch.l2 { background: var(--mtl-l2); }
-.mtl-swatch.ev-assessment { background: var(--mtl-ipcc); }
+.mtl-swatch.ev-assessment { background: var(--mtl-ipcc); border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); }           /* a peak: IPCC report covering mountains */
+.mtl-swatch.ev-assessment_other { background: var(--mtl-ipcc-other); }
 .mtl-swatch.ev-decision   { background: var(--mtl-decision); }
 .mtl-swatch.ev-assembly   { background: var(--mtl-assembly); }
 .mtl-swatch.ev-assessment_hollow, .mtl-swatch.ev-decision_hollow { box-sizing: border-box; border: 1.5px solid; }
@@ -73,6 +77,7 @@
 .mtl .brick.l1   { fill: var(--mtl-l1); }
 .mtl .brick.l2   { fill: var(--mtl-l2); }
 .mtl .brick.ev-assessment { fill: var(--mtl-ipcc); }
+.mtl .brick.ev-assessment_other { fill: var(--mtl-ipcc-other); }
 .mtl .brick.ev-decision   { fill: var(--mtl-decision); }
 .mtl .brick.ev-assembly   { fill: var(--mtl-assembly); }
 .mtl .brick.ev-assessment_hollow { fill: var(--mtl-surface); stroke: var(--mtl-ipcc); stroke-width: 1.5; }
@@ -111,7 +116,8 @@
 }
 .mtl-tip .key.l1 { background: var(--mtl-l1); }
 .mtl-tip .key.l2 { background: var(--mtl-l2); }
-.mtl-tip .key.ev-assessment { background: var(--mtl-ipcc); }
+.mtl-tip .key.ev-assessment { background: var(--mtl-ipcc); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mtl-tip .key.ev-assessment_other { background: var(--mtl-ipcc-other); }
 .mtl-tip .key.ev-decision   { background: var(--mtl-decision); }
 .mtl-tip .key.ev-assembly   { background: var(--mtl-assembly); }
 .mtl-tip .key.ev-assessment_hollow { border: 1.5px solid var(--mtl-ipcc); }       /* outlined, like the block */
