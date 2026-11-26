@@ -835,9 +835,8 @@ __THEMES__
      here. */
   header[data-screen-label="Top bar"] { transition: transform .3s ease; }
   header[data-screen-label="Top bar"] > div:first-child { min-width: 0; }
-  html[data-mri-bar="hidden"] header[data-screen-label="Top bar"] { transform: translateY(-100%); }
+  /* the bar stays on screen throughout (26 Nov 2026); it used to slide away on the way down */
   #mri-theme { transition: transform .3s ease; }
-  html[data-mri-bar="hidden"] #mri-theme { transform: translateY(calc(-1 * var(--mri-bar-h, 80px))); }
   [data-mri-bar-title] {
     display: none; min-width: 0;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

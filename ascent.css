@@ -10,24 +10,23 @@
 .climb {
   position: relative;
   --hh: 120px;                                    /* the reader header's height, set by script */
+  --bar: 60px;                                    /* the page bar's height, set by script */
   --rw: clamp(420px, 42vw, 640px);                /* adjust reader width here */
   --side: clamp(20px, 5vw, 72px);
   font-family: Jost, 'Century Gothic', system-ui, sans-serif;
   color: var(--mri-text);
 }
 
-/* the page's own bar and theme switch step aside while the reader climbs */
-html[data-mri-climbing] header[data-screen-label="Top bar"] { transform: translateY(-100%) !important; }
-html[data-mri-climbing] #mri-theme { transform: translateY(calc(-1 * var(--mri-bar-h, 80px) - 60px)) !important; }
+/* the page's bar stays on throughout: the climb holds everything below it (--bar, set by script) */
 
 /* ---- the held landscape ---------------------------------------------- */
 .climb-stage {
-  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); overflow: hidden;
   background: linear-gradient(var(--climb-sky0), var(--climb-sky1));   /* the plate's own sky: its edges disappear */
 }
 .climb-land {
   position: absolute; inset: 0; margin: auto;
-  width: min(100vw, 150vh); height: min(66.667vw, 100vh);           /* the plate is 3:2; fit it whole */
+  width: min(100vw, calc((100vh - var(--bar)) * 1.5)); height: min(66.667vw, calc(100vh - var(--bar)));   /* the plate is 3:2; fit it whole */
   transform-origin: 50% 50%;
 }
 .climb-land img, .climb-land svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -57,9 +56,9 @@ html[data-mri-climbing] #mri-theme { transform: translateY(calc(-1 * var(--mri-b
 @keyframes climb-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 
 /* ---- the reader -------------------------------------------------------- */
-.climb-reader { position: relative; z-index: 2; width: var(--rw); margin: -100vh 0 0 auto; background: var(--mri-panel); }
+.climb-reader { position: relative; z-index: 2; width: var(--rw); margin: calc(var(--bar) - 100vh) 0 0 auto; background: var(--mri-panel); }
 .climb-head {
-  position: sticky; top: 0; z-index: 3; padding: 18px 28px 14px;
+  position: sticky; top: var(--bar); z-index: 3; padding: 18px 28px 14px;
   background: var(--mri-panel); border-left: 1px solid var(--mri-line); border-bottom: 1px solid var(--mri-line);
   box-shadow: -18px 0 40px rgba(2, 10, 17, .3);
 }
@@ -88,7 +87,7 @@ html[data-mri-climbing] #mri-theme { transform: translateY(calc(-1 * var(--mri-b
 
 .climb-wrap { position: relative; }
 .climb-card {
-  position: sticky; top: var(--hh); min-height: calc(100vh - var(--hh));
+  position: sticky; top: calc(var(--bar) + var(--hh)); min-height: calc(100vh - var(--bar) - var(--hh));
   padding: 28px 28px 72px; background: var(--mri-panel); border-left: 1px solid var(--mri-line);
   box-shadow: -18px 0 40px rgba(2, 10, 17, .3); transform-origin: 50% 0;
 }

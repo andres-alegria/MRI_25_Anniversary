@@ -217,15 +217,17 @@
     /* ----- geometry: each story holds still while the next climbs over it ----- */
     var desk = matchMedia('(min-width: 960px)');
     var runway = function () { return desk.matches ? innerHeight * CLIMB.runway : 0; };
-    var hh = 0;
+    var hh = 0, bar = 0, TOP = 0;                         // reader header, page bar, and where a story holds (their sum)
     function absTop(e) { return e.getBoundingClientRect().top + scrollY; }
+    function barH() { var b = document.querySelector('header[data-screen-label="Top bar"]'); return b ? b.offsetHeight : 0; }
     function layout() {
-      hh = head.offsetHeight;
+      bar = barH(); hh = head.offsetHeight; TOP = bar + hh;
+      climb.style.setProperty('--bar', bar + 'px');
       climb.style.setProperty('--hh', hh + 'px');
-      var vh = innerHeight, Vv = vh - hh, r = runway();
+      var vh = innerHeight, Vv = vh - TOP, r = runway();
       cards.forEach(function (c, i) {
         var h = c.offsetHeight, last = i === N - 1;
-        c.style.top = Math.min(hh, vh - h) + 'px';          // a long story scrolls, then holds at its foot
+        c.style.top = Math.min(TOP, vh - h) + 'px';         // a long story scrolls, then holds at its foot
         wraps[i].style.height = (h + (last ? 0 : Vv) + (i === 0 ? r : 0)) + 'px';
         wraps[i].style.marginBottom = last ? '0px' : (-Vv) + 'px';
       });
@@ -250,17 +252,10 @@
         }, 0)
         .to(reader, { xPercent: 0, ease: 'power2.out', duration: 0.8 }, 0.2);
       ScrollTrigger.create({
-        trigger: climb, start: 'top top', end: function () { return '+=' + runway(); },
+        trigger: climb, start: function () { return 'top ' + bar + 'px'; }, end: function () { return '+=' + runway(); },
         scrub: 0.6, animation: tl, invalidateOnRefresh: true
       });
       relayout();
-    });
-    ScrollTrigger.create({
-      trigger: climb, start: 'top 1px', end: 'bottom top',
-      onToggle: function (self) {
-        if (self.isActive) document.documentElement.setAttribute('data-mri-climbing', '');
-        else document.documentElement.removeAttribute('data-mri-climbing');
-      }
     });
 
     // each story recedes as the next one climbs over it
@@ -269,7 +264,7 @@
       var prev = cards[i - 1], promoted = false;
       ScrollTrigger.create({
         start: function () { return absTop(w) - innerHeight; },
-        end: function () { return absTop(w) - hh; },
+        end: function () { return absTop(w) - TOP; },
         scrub: true,
         onUpdate: function (self) {
           var p = self.progress, on = p > 0 && p < 1;
@@ -285,7 +280,7 @@
     var active = -2, path = { p: 0 }, shown = new Array(N).fill(false), traceTw = null, starts = [];
     function measure() {
       starts = stations.map(function (_, i) {
-        return i === 0 ? absTop(climb) + runway() * 0.85 : absTop(wraps[i]) - innerHeight * CLIMB.opensAt;
+        return i === 0 ? absTop(climb) - bar + runway() * 0.85 : absTop(wraps[i]) - innerHeight * CLIMB.opensAt;
       });
     }
     ScrollTrigger.addEventListener('refresh', measure);
@@ -324,7 +319,7 @@
 
     // a number (or a station) jumps straight to its story; the route catches up
     function jump(k) {
-      var y = k === 0 ? absTop(climb) + runway() : absTop(wraps[k]) - hh;
+      var y = k === 0 ? absTop(climb) - bar + runway() : absTop(wraps[k]) - TOP;
       window.scrollTo({ top: Math.ceil(y) + 1, behavior: 'instant' });
     }
     function fromHash() {
