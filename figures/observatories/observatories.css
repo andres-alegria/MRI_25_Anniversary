@@ -16,7 +16,7 @@
                               anniversary site's plate redefines --mri-marker-dim at runtime */
   /* adjust basemap colours here (neutral greys so base layers read apart from data) */
   --mob-land: #0E2F4A;                        /* land fill on the dark panel */
-  --mob-gmba-fill: rgba(147, 169, 188, 0.10); /* dissolved mountain-area fill (no outline) */
+  --mob-gmba-fill: rgba(147, 169, 188, 0.18); /* dissolved mountain-area fill (no outline) */
   --mob-gmba-line: rgba(147, 169, 188, 0.30); /* only the layer-toggle swatch uses this */
   --mob-sphere: #0A2238;                      /* globe interior (oceans) */
 
@@ -40,7 +40,7 @@
   --mob-obs:  #2b2721;
   --mob-elevbar: #b3b3aa;
   --mob-land: #efeee9;
-  --mob-gmba-fill: rgba(95, 95, 88, 0.08);
+  --mob-gmba-fill: rgba(95, 95, 88, 0.14);
   --mob-gmba-line: rgba(95, 95, 88, 0.25);
   --mob-sphere: #f7f6f2;
 }

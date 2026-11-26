@@ -16,7 +16,7 @@
   /* adjust basemap colours here (the same treatment as Figure 2) */
   --mhz-land:      #0E2F4A;                      /* land fill on the dark panel */
   --mhz-sphere:    #0A2238;                      /* globe interior (oceans) */
-  --mhz-gmba-fill: rgba(147, 169, 188, 0.10);    /* dissolved mountain-area fill (no outline) */
+  --mhz-gmba-fill: rgba(147, 169, 188, 0.18);    /* dissolved mountain-area fill (no outline) */
   --mhz-gmba-line: rgba(147, 169, 188, 0.30);    /* only the layer-toggle swatch uses this */
   /* risk ramp - dark-theme values (IPCC yellow/red/purple, lifted for dark ground) */
   --mhz-risk-mod:   #E3C567;
@@ -34,7 +34,7 @@
 :root[data-theme="light"] .mhz {                 /* adjust light-theme colours here */
   --mhz-land:      #efeee9;
   --mhz-sphere:    #f7f6f2;
-  --mhz-gmba-fill: rgba(95, 95, 88, 0.08);
+  --mhz-gmba-fill: rgba(95, 95, 88, 0.14);
   --mhz-gmba-line: rgba(95, 95, 88, 0.25);
   --mhz-risk-mod:   #DFAF24;
   --mhz-risk-high:  #BC4A34;

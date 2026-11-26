@@ -36,7 +36,7 @@ const FIGURES = [
   },
   {
     id: 'observatories',
-    title: 'Observatories & ECVs',
+    title: 'Observatories',
     subtitle: 'Observing the world’s mountains',
     intro: 'Each dot is a record of sustained monitoring in the world’s mountains — a weather station, stream gauge, glacier stake or vegetation plot in the GEO Mountains In Situ Inventory. A coordinated network of observatories allows us to monitor and compare global changes in mountains comparable from range to range.',
     embed: 'observatories',
