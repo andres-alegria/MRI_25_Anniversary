@@ -5,7 +5,7 @@
    empty host the page renders ([data-mri-climb]).
 
      1. The landscape fills the screen, without its route or its numbers; a
-        blinking sign at the trailhead asks the reader to scroll.
+        blinking sign in the open sky beside it asks the reader to scroll.
      2. As they do, the landscape shrinks a little and moves left, and the
         reader slides in from the right, overlapping it.
      3. The stories follow in climbing order, each one climbing over the last
@@ -34,7 +34,8 @@
     recedeFade: 0.5,      // and how far it dims
     opensAt: 0.55,        // a story opens when its top passes this share of the screen
     markerRise: 46,       // marker height above its foot, in plate units
-    traceSpeed: 6         // seconds to trace the whole route (each leg is clamped to 0.5–2.4 s)
+    traceSpeed: 6,        // seconds to trace the whole route (each leg is clamped to 0.5–2.4 s)
+    hintAt: [400, 1440]   // where the "Scroll down to start" sign sits, in plate units: the open sky below the block's left face
   };
 
   var me = document.currentScript;
@@ -146,8 +147,8 @@
       g.addEventListener('click', function () { jump(k); });
       return g;
     });
-    hint.style.left = (stations[0].anchor_x / st.width * 100) + '%';
-    hint.style.top = (stations[0].anchor_y / st.height * 100) + '%';
+    hint.style.left = (CLIMB.hintAt[0] / st.width * 100) + '%';
+    hint.style.top = (CLIMB.hintAt[1] / st.height * 100) + '%';
 
     /* ----- the reader: numbers, theme tabs, the stories ----- */
     var nums = [], wraps = [], cards = [], clips = [];

@@ -45,9 +45,9 @@ html[data-mri-climbing] #mri-theme { transform: translateY(calc(-1 * var(--mri-b
 .climb-title h2 { margin: 0 0 6px; font: 600 clamp(26px, 3vw, 40px)/1.15 Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text); }
 .climb-title p { margin: 0; font-size: 17px; color: var(--mri-text-dim); }
 
-/* the sign at the trailhead, blinking until the reader starts to scroll */
+/* the sign in the open sky, blinking until the reader starts to scroll */
 .climb-hint {
-  position: absolute; transform: translate(-50%, 14px); z-index: 1; pointer-events: none;
+  position: absolute; transform: translate(-50%, -50%); z-index: 1; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   font: 500 13px/1.2 Inter, system-ui, sans-serif; letter-spacing: .02em; color: var(--mri-text);   /* adjust sign text here */
 }
