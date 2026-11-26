@@ -35,7 +35,7 @@
     opensAt: 0.55,        // a story opens when its top passes this share of the screen
     markerRise: 46,       // marker height above its foot, in plate units
     traceSpeed: 6,        // seconds to trace the whole route (each leg is clamped to 0.5–2.4 s)
-    hintAt: [400, 1440]   // where the "Scroll down to start" sign sits, in plate units: the open sky below the block's left face
+    hintAt: [260, 1300]   // where the "Scroll down to start" sign sits, in plate units: the open sky below the block's left face
   };
 
   var me = document.currentScript;
