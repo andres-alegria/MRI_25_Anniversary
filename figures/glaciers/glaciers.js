@@ -384,7 +384,7 @@
     const firstGain = G.find(d => d.gt > 0);
 
     const M = window.MRI_GLACIERS_MAP;      // the Map tab's data (build_map.py); optional
-    const state = { view: C.defaultView, thick: 'model', z: 1, tx: 0, ty: 0 };   // map: thickness source + zoom
+    const state = { view: C.defaultView, thick: 'model', z: 1, tx: 0, ty: 0, mountains: true };   // map: thickness source + zoom
 
     // ---- skeleton -----------------------------------------------------------
     root.innerHTML = '';
@@ -497,7 +497,7 @@
     // area as the dot's area, its mean thickness as a colour class. Measured:
     // one dot per GlaThiDa site. Zoom and pan as in Figure 2: buttons,
     // double-click (shift: out), drag when zoomed; dots keep their size.
-    let zoomBox = null;
+    let zoomBox = null, layerBtn = null;
     function drawMap(W, narrow) {
       const F = M.frame, k = W / F.w;
       const pad = GEO.padT / k;                     // no cube above the map, so only the usual room
@@ -511,6 +511,8 @@
       const view = svg('g', { class: 'map-view' }, svg('g', { 'clip-path': 'url(#mgl-map-clip)' }, s));
       svg('path', { class: 'map-sphere', d: toPath(M.sphere[0]) }, view);
       svg('path', { class: 'map-land', d: M.land.map(toPath).join('') }, view);
+      if (M.gmba && state.mountains)                // mountain regions, drawn as in Figures 2 and 3
+        svg('path', { class: 'map-gmba', d: M.gmba.map(toPath).join('') }, view);
 
       const dots = [];                              // [circle, base radius in frame units]
       const g = svg('g', { class: 'map-cells' }, view);
@@ -556,6 +558,17 @@
           b.type = 'button'; b.title = title; b.setAttribute('aria-label', title);
           b.addEventListener('click', () => (f ? zoomAt(f, F.w / 2, F.h / 2) : (state.z = 1, apply())));
         });
+      // the mountain-layer toggle sits on the map, bottom left, styled apart from the chips
+      // (as in Figures 2 and 3); the layer starts shown, as theirs do
+      if (M.gmba) {
+        layerBtn = node('button', 'mgl-layer', null, chart);
+        layerBtn.type = 'button';
+        node('span', 'sw', null, layerBtn);
+        layerBtn.appendChild(document.createTextNode(C.map.mountains));
+        layerBtn.setAttribute('aria-pressed', String(state.mountains));
+        layerBtn.style.top = (Math.round((F.h + pad) * k) - 38) + 'px';   // adjust layer-toggle placement here
+        layerBtn.addEventListener('click', () => { state.mountains = !state.mountains; render(); });
+      }
       s.ondblclick = evt => { evt.preventDefault(); zoomAt(evt.shiftKey ? 1 / GEO.mapZoomStep : GEO.mapZoomStep, ...frameXY(evt)); };
       let pan = null;
       s.onpointerdown = evt => {
@@ -587,6 +600,7 @@
       scaleBox.style.display = isMap ? 'none' : '';               // the 1 Gt cube belongs to the charts
       wrap.classList.toggle('is-map', !!isMap);
       if (zoomBox) { zoomBox.remove(); zoomBox = null; }
+      if (layerBtn) { layerBtn.remove(); layerBtn = null; }
       s.ondblclick = s.onpointerdown = s.onpointermove = s.onpointerup = s.onpointercancel = null;   // map-only gestures
       s.classList.remove('is-pannable', 'is-panning');
       legend.innerHTML = '';

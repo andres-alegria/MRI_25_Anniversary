@@ -62,6 +62,7 @@ const GLACIERS_CONTENT = {
     tipSite1: '1 survey',
     tipMeasured: 'average measured thickness',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Reset view',
+    mountains: 'Mountain regions',     // the layer toggle, worded as in Figure 3
     aria: 'World map of the {n} glaciers outside the two ice sheets, grouped into cells, ' +
           'coloured by average ice thickness.'
   },

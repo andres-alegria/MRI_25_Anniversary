@@ -13,6 +13,8 @@
   --mgl-surface: var(--mri-panel, #0B2740);  /* hollow gain blocks */
   /* Map tab: basemap as in Figure 3, thickness classes thin -> thick (adjust here) */
   --mgl-map-sphere: #0A2238;  --mgl-map-land: #0E2F4A;
+  --mgl-gmba-fill: rgba(147, 169, 188, 0.18);   /* mountain regions, as in Figures 2 and 3 */
+  --mgl-gmba-line: rgba(147, 169, 188, 0.30);   /* only the layer-toggle swatch uses this */
   --mgl-th0: #2f6a96;  --mgl-th1: #4f93c8;  --mgl-th2: #8ec3ea;  --mgl-th3: #e2f2fd;
   /* adjust fonts here */
   --mgl-font: 'Jost', system-ui, sans-serif;
@@ -23,6 +25,8 @@
 
 :root[data-theme="light"] .mgl {
   --mgl-map-sphere: #f7f6f2;  --mgl-map-land: #efeee9;
+  --mgl-gmba-fill: rgba(95, 95, 88, 0.14);
+  --mgl-gmba-line: rgba(95, 95, 88, 0.25);
   --mgl-th0: #8fbfe3;  --mgl-th1: #4a8cc6;  --mgl-th2: #1b5f9e;  --mgl-th3: #0a2f5c;
 }
 
@@ -186,3 +190,17 @@
 .mgl-zoom button:focus-visible { outline: 2px solid var(--mgl-ice); outline-offset: 2px; }
 .mgl-zoom .reset { font-size: 12px; display: none; }
 .mgl-zoom.is-zoomed .reset { display: block; }
+
+/* ---- mountain-layer toggle (a layer control, deliberately unlike the chips; as in Figures 2 and 3) ---- */
+.mgl .map-gmba { fill: var(--mgl-gmba-fill); }
+.mgl-layer {
+  position: absolute; left: 10px;                  /* adjust layer-toggle placement here */
+  display: inline-flex; align-items: center; gap: 7px; z-index: 2;
+  font: 500 12px/1 var(--mgl-font); padding: 6px 10px; border-radius: 999px;
+  border: 1px solid var(--mgl-line); background: var(--mgl-surface); color: var(--mgl-text);
+  cursor: pointer;
+}
+.mgl-layer .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--mgl-gmba-line); }
+.mgl-layer[aria-pressed="false"] { color: var(--mgl-dim); }
+.mgl-layer[aria-pressed="false"] .sw { background: transparent; box-shadow: inset 0 0 0 1.5px var(--mgl-line); }
+.mgl-layer:focus-visible { outline: 2px solid var(--mgl-ice); outline-offset: 2px; }
