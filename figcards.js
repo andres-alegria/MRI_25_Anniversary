@@ -37,7 +37,7 @@
     var b = el('button', 'fc-card',
       '<span class="fc-still" aria-hidden="true">' + (T[f.embed] || '') + '</span>' +
       '<span class="fc-body">' +
-      '<span class="fc-h">' + f.subtitle + '</span><span class="fc-go">Explore the figure →</span></span>');   // adjust the card's words here
+      '<span class="fc-h">' + f.subtitle + '</span><span class="fc-go">Explore →</span></span>');   // adjust the card's words here
     b.type = 'button';
     b.setAttribute('aria-haspopup', 'dialog');
     b.addEventListener('click', function () { open(f, b); });
