@@ -18,7 +18,8 @@
    Like embeds.js and motion.js, this file sits outside the page bundle: a
    Claude Design re-export never touches it, and deleting it leaves the page
    working, without the climb. It needs gsap, Flip and ScrollTrigger (all in
-   vendor/), stories-data.js, art/route.json and art/range-*-stations.json.
+   vendor/), stories-data.js, art/route.json and art/stations.json (the stations' plate positions;
+   the art/range-*-stations.json render by-products are git-ignored, so not served).
 
    Deep links: index.html#climb-7 opens the climb at station 7.
    Tunable values sit in CLIMB below.
@@ -82,7 +83,7 @@
     if (api) api.relayout();
   }
 
-  Promise.all([sheet, json('art/range-dark-stations.json'), json('art/route.json')]).then(function (r) {
+  Promise.all([sheet, json('art/stations.json'), json('art/route.json')]).then(function (r) {
     root = build(r[1], r[2]);
     function go() {
       place();

@@ -156,7 +156,7 @@ def main():
                 raise SystemExit(f'Nothing on the {theme} plate matched {pat!r}.')
         (ART / f'range-{theme}-bare.svg').write_text(bare)
         print(f'art/range-{theme}-bare.svg  ({len(svg) - len(bare)} bytes of route and stations removed)')
-    stations = json.loads((ART / 'range-dark-stations.json').read_text())['stations']
+    stations = json.loads((ART / 'stations.json').read_text())['stations']
     out['d'] = smooth_route(out['d'], stations)
     (ART / 'route.json').write_text(json.dumps(out))
     print('art/route.json')
