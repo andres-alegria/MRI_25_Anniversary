@@ -3,8 +3,8 @@
    ---------------------------------------------------------------------------
    Draws the figures section into the empty host the page renders
    ([data-mri-figcards]): the heading from figures-data.js and four quiet
-   cards, each a still of its figure (figures/stills, made by
-   tools/make-figure-stills.py). A card opens that figure live, full screen,
+   cards, each a one-colour schematic of its figure (figures/figure-thumbs.js,
+   made by tools/make-figure-thumbs.py). A card opens that figure live, full screen,
    with its introduction; only one interactive piece is ever on screen, and
    the page never changes height. Esc, the close button or the backdrop closes
    it, and focus returns to the card.
@@ -21,7 +21,6 @@
   var V = tag ? '?v=' + tag[1] : '';
   var F = window.MRI_FIGURES;
   if (!F) return;
-  var theme = function () { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
   function el(t, cls, html) { var e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
   var l = document.createElement('link');
@@ -33,24 +32,18 @@
   root.appendChild(el('p', 'fc-eyebrow', F.FIGURES_EYEBROW));
   root.appendChild(el('h2', null, F.FIGURES_HEADING));
   root.appendChild(el('p', 'fc-stand', F.FIGURES_STANDFIRST));
-  var grid = el('div', 'fc-grid'), stills = [];
+  var grid = el('div', 'fc-grid'), T = window.MRI_FIG_THUMBS || {};
   F.FIGURES.forEach(function (f, i) {
     var b = el('button', 'fc-card',
-      '<span class="fc-still" aria-hidden="true"></span>' +
-      '<span class="fc-body"><span class="fc-k">Figure ' + (i + 1) + ' · ' + f.title + '</span>' +
+      '<span class="fc-still" aria-hidden="true">' + (T[f.embed] || '') + '</span>' +
+      '<span class="fc-body"><span class="fc-k">Figure ' + (i + 1) + '</span>' +
       '<span class="fc-h">' + f.subtitle + '</span><span class="fc-go">Explore the figure →</span></span>');   // adjust the card's words here
     b.type = 'button';
     b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', function () { open(f, b); });
-    stills.push([b.querySelector('.fc-still'), f.embed]);
+    b.addEventListener('click', function () { open(f, b, i + 1); });
     grid.appendChild(b);
   });
   root.appendChild(grid);
-  function paint() {
-    stills.forEach(function (s) { s[0].style.backgroundImage = 'url(figures/stills/' + s[1] + '-' + theme() + '.jpg' + V + ')'; });
-  }
-  paint();
-  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   /* ----- the dialog: outside the page bundle, so its re-renders never touch it ----- */
   var scrim = el('div', 'fc-scrim'), dlg = el('div', 'fc-dialog');
@@ -61,10 +54,10 @@
   dlg.append(close, body);
   var opener = null;
 
-  function open(f, from) {
+  function open(f, from, n) {
     opener = from;
     body.innerHTML =
-      '<p class="fc-eyebrow">' + f.title + '</p><h2 id="fc-title">' + f.subtitle + '</h2>' +
+      '<p class="fc-eyebrow">Figure ' + n + '</p><h2 id="fc-title">' + f.subtitle + '</h2>' +
       (f.intro ? '<p class="fc-intro">' + f.intro + '</p>' : '') +
       '<div data-mri-' + f.embed + '=""></div>' +
       (f.caption ? '<p class="fc-caption">' + f.caption + '</p>' : '');

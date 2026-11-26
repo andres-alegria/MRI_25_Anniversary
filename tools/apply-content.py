@@ -1104,7 +1104,8 @@ def patch_template(doc: str) -> str:
            # drew the old one); its tag also covers what it loads itself
            + asset('ascent.js', also=('ascent.css', 'art/route.json', 'art/range-dark-bare.svg',
                                       'art/range-light-bare.svg', 'art/range-dark-stations.json'))
-           + asset('figcards.js', also=('figcards.css', 'figures/stills'))
+           + asset('figures/figure-thumbs.js')
+           + asset('figcards.js', also=('figcards.css',))
            # embeds.js loads the two live figures itself, after the page has
            # drawn; its tag also covers their folders (see asset())
            + asset('embeds.js', also=('figures/globe', 'figures/timeline', 'figures/observatories', 'figures/hazards', 'figures/glaciers'))
