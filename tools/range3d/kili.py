@@ -59,9 +59,10 @@ BOMAS = [(0.88, 0.15, 0.044), (0.94, 0.30, 0.037)]   # centre and radius of each
 # the dry right: (wet side, dry side) — adjust here
 PLAIN = 1120                   # Amboseli
 FARM_TOP = (1650, 2250)        # cultivation below the forest
-FOREST_TOP = (3250, 2650)      # montane forest
-HEATH_TOP = (3700, 3300)       # Erica heath (the first light-green band)
-MOOR_TOP = (4250, 3850)        # moorland (the second, paler green band), alpine desert above
+FOREST_TOP = (3350, 2800)      # montane forest
+UPPER_TOP = (3850, 3250)       # upper (Erica) forest, olive-brown, thinning to the tree line at the cloud base
+HEATH_TOP = (4150, 3650)       # Erica heath (the first light-green band)
+MOOR_TOP = (4550, 4100)        # moorland (the second, paler green band), alpine desert above
 ICE_FROM = 5650                # the summit icefields
 CLOUD_AT = 2700                # the cloud belt sits on the forest at this height
 
@@ -78,18 +79,18 @@ def band(pair, X):
 # extra colours for this figure, dark and light printing — adjust colours here
 EXTRA = dict(
     dark=dict(swamp='#2F5A48', papyrus='#4F7A52', savanna='#5E5A3E', heath='#4A5A44', desert='#4B4F55',
-              moor='#5E6C52', fence='#8A7458', bomaGround='#6A6048', strip='#9C9480',
+              moor='#5E6C52', upperForest='#3E4430', upperBody='#2E301F', upperLit='#5E6240', fence='#8A7458', bomaGround='#6A6048', strip='#9C9480',
               lava='#4A4650', tuff='#5C5242', base='#303A48', flow='#5FB4E8', cloud='#DCE8F1',
               labelInk='#DCE8F1', labelRule='#8AA2B2'),
     light=dict(swamp='#9CC4A0', papyrus='#6E9B6A', savanna='#D6C894', heath='#B4BF98', desert='#CBC8C2',
-               moor='#CDD5AE', fence='#8C6E4A', bomaGround='#C9B98A', strip='#B9AE95',
+               moor='#CDD5AE', upperForest='#A6A273', upperBody='#6B6A3E', upperLit='#A39E66', fence='#8C6E4A', bomaGround='#C9B98A', strip='#B9AE95',
                lava='#B3AAB4', tuff='#D9CBA6', base='#9AA3AE', flow='#2E7EB5', cloud='#FFFFFF',
                labelInk='#26333C', labelRule='#64798A'),
 )
 
 # land cover codes
-SAV, SWAMP, WATER, FARM, FOREST, HEATH, DESERT, ICE, ROCK, MOOR = range(10)
-COVER = {SAV: 'savanna', SWAMP: 'swamp', WATER: 'water', FARM: 'field', FOREST: 'forest',
+SAV, SWAMP, WATER, FARM, FOREST, HEATH, DESERT, ICE, ROCK, MOOR, UPPER = range(11)
+COVER = {SAV: 'savanna', SWAMP: 'swamp', WATER: 'water', FARM: 'field', FOREST: 'forest', UPPER: 'upperForest',
          HEATH: 'heath', MOOR: 'moor', DESERT: 'desert', ICE: 'glacier', ROCK: 'rock'}
 
 
@@ -147,14 +148,15 @@ def build():
 
 def classify(X, Y, H, S):
     rng_ = T.fbm(X * 11, Y * 11, 3, seed=21) * 160                   # band edges wander
-    farm, forest, heath, moor = (band(b, X) for b in (FARM_TOP, FOREST_TOP, HEATH_TOP, MOOR_TOP))
+    farm, forest, upper, heath, moor = (band(b, X) for b in (FARM_TOP, FOREST_TOP, UPPER_TOP, HEATH_TOP, MOOR_TOP))
     C = np.full(H.shape, SAV)
     C[H > farm + rng_ - (150 + 350 * wet(X))] = FARM                 # a wide farm belt only on the wet side
     # farms only where the mountain's soils are: a patchy band, not a belt
     patchy = T.fbm(X * 16, Y * 16, 3, seed=31) > -0.15
     C[(C == FARM) & ~patchy & (H < farm - 150)] = SAV
     C[H > farm + rng_] = FOREST
-    C[H > forest + rng_] = HEATH
+    C[H > forest + rng_] = UPPER
+    C[H > upper + rng_] = HEATH
     C[H > heath + rng_] = MOOR
     C[H > moor + rng_] = DESERT
     # forest conversion: square blocks of farmland cut into the lower forest,
@@ -239,6 +241,11 @@ def swamp_detail(doc, H, C, G, rng):
                               f'stroke-linecap="round"/>')
 
 
+def _mix(a, b, t):
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]; cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#%02X%02X%02X' % tuple(int(round(ca[k] + (cb[k] - ca[k]) * t)) for k in range(3))
+
+
 def trees(doc, H, C, G, rng):
     """The montane forest as a dense stand of round crowns, two-toned as on the clips."""
     X, Y = np.meshgrid(np.arange(0.002, 1, 0.0062), np.arange(0.002, 1, 0.0062))
@@ -247,23 +254,36 @@ def trees(doc, H, C, G, rng):
     # into by clearings — adjust its density here
     gaps = T.fbm(X * 22, Y * 22, 3, seed=61) < -0.25
     dens = np.clip(0.55 + 0.25 * wet(X) + 0.9 * T.fbm(X * 7, Y * 7, 3, seed=62), 0.15, 1.0)   # thick and thin stands
-    keep = (V.nearest(C, X, Y) == FOREST) & (rng.random(X.shape) < dens) & ~gaps
-    X, Y = X[keep], Y[keep]
+    cls = V.nearest(C, X, Y)
+    Zc = V.sample(H, X, Y)
+    lo, hi = band(FOREST_TOP, X), band(UPPER_TOP, X)
+    up = np.clip((Zc - lo) / (hi - lo), 0, 1) * (cls == UPPER)       # 0 at the forest's top, 1 at the tree line
+    dens = np.where(cls == UPPER, np.maximum(dens, 0.8) * (1 - 0.6 * up ** 2.2), dens)   # dense, opening out only near the tree line
+    keep = np.isin(cls, (FOREST, UPPER)) & (rng.random(X.shape) < dens) & (~gaps | (cls == UPPER))
+    X, Y, up = X[keep], Y[keep], up[keep]
     Z = V.sample(H, X, Y)
     vis = G.visible(X, Y, Z + 2)
-    X, Y, Z = X[vis], Y[vis], Z[vis]
+    X, Y, Z, up = X[vis], Y[vis], Z[vis], up[vis]
     sx, sy = V.project(X, Y, Z)
     order = np.argsort(sy)
-    lit, body = [], []
+    # crowns grade from the forest's greens to the upper forest's olive-browns,
+    # in four steps, with a little mixing across each step — adjust tones here
+    steps = 4
+    tones = [(_mix(P['treeBody'], P['upperBody'], i / (steps - 1)), _mix(P['treeLit'], P['upperLit'], i / (steps - 1)))
+             for i in range(steps)]
+    lit = [[] for _ in range(steps)]; body = [[] for _ in range(steps)]
     for k in order:
-        thin_ = np.clip((Z[k] - (band(FOREST_TOP, X[k]) - 500)) / 500, 0, 1)        # smaller toward the heath
-        r = (3.2 + rng.random() * 1.6) * (1 - 0.4 * thin_)             # crown radius, px — adjust here
+        g = np.clip(up[k] * 1.25 + rng.normal(0, 0.12), 0, 1)
+        b = int(round(g * (steps - 1)))
+        r = (3.2 + rng.random() * 1.6) * (1 - 0.45 * up[k])             # crown radius, px; smaller toward the tree line — adjust here
         cx, cy = sx[k], sy[k] - r * 1.1
-        body.append(f'M{f1(cx - r)} {f1(cy)}a{f1(r)} {f1(r * 0.9)} 0 1 1 {f1(2 * r)} 0a{f1(r)} {f1(r * 0.9)} 0 1 1 {f1(-2 * r)} 0Z')
-        lit.append(f'M{f1(cx - r * 0.1)} {f1(cy - r * 0.9)}A{f1(r)} {f1(r * 0.9)} 0 0 0 {f1(cx - r * 0.1)} {f1(cy + r * 0.9)}'
+        body[b].append(f'M{f1(cx - r)} {f1(cy)}a{f1(r)} {f1(r * 0.9)} 0 1 1 {f1(2 * r)} 0a{f1(r)} {f1(r * 0.9)} 0 1 1 {f1(-2 * r)} 0Z')
+        lit[b].append(f'M{f1(cx - r * 0.1)} {f1(cy - r * 0.9)}A{f1(r)} {f1(r * 0.9)} 0 0 0 {f1(cx - r * 0.1)} {f1(cy + r * 0.9)}'
                    f'A{f1(r * 0.55)} {f1(r * 0.9)} 0 0 1 {f1(cx - r * 0.1)} {f1(cy - r * 0.9)}Z')
-    doc.layer('Trees').append(f'<path d="{"".join(body)}" fill="{P["treeBody"]}"/>')
-    doc.layer('Trees').append(f'<path d="{"".join(lit)}" fill="{P["treeLit"]}"/>')
+    for b in reversed(range(steps)):                                  # higher (farther) stands first
+        if body[b]:
+            doc.layer('Trees').append(f'<path d="{"".join(body[b])}" fill="{tones[b][0]}"/>')
+            doc.layer('Trees').append(f'<path d="{"".join(lit[b])}" fill="{tones[b][1]}"/>')
 
 
 def fields(doc, H, C, G, rng):
