@@ -40,7 +40,7 @@
       '<span class="fc-h">' + f.subtitle + '</span><span class="fc-go">Explore the figure →</span></span>');   // adjust the card's words here
     b.type = 'button';
     b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', function () { open(f, b, i + 1); });
+    b.addEventListener('click', function () { open(f, b); });
     grid.appendChild(b);
   });
   root.appendChild(grid);
@@ -54,10 +54,10 @@
   dlg.append(close, body);
   var opener = null;
 
-  function open(f, from, n) {
+  function open(f, from) {
     opener = from;
     body.innerHTML =
-      '<p class="fc-eyebrow">Figure ' + n + '</p><h2 id="fc-title">' + f.subtitle + '</h2>' +
+      '<h2 id="fc-title">' + f.subtitle + '</h2>' +
       (f.intro ? '<p class="fc-intro">' + f.intro + '</p>' : '') +
       '<div data-mri-' + f.embed + '=""></div>' +
       (f.caption ? '<p class="fc-caption">' + f.caption + '</p>' : '');
