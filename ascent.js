@@ -104,7 +104,7 @@
     var land = el('div', 'climb-land');
     var plate = el('img'); plate.alt = 'The mountain range the 25 stories climb, from the valley town to the summit glacier';
     var ov = svg('svg', { viewBox: '0 0 ' + st.width + ' ' + st.height });
-    var hint = el('div', 'climb-hint', '<span class="climb-pulse arrow" aria-hidden="true">↑</span><span class="climb-pulse label">Scroll down to start</span>');
+    var hint = el('div', 'climb-hint', '<span class="climb-pulse label">Scroll down to start</span><span class="climb-pulse arrow" aria-hidden="true">↓</span>');
     land.append(plate, ov, hint);
     stage.append(title, land);
     var reader = el('div', 'climb-reader');
