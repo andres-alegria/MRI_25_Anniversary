@@ -4,11 +4,12 @@
    the wording in window.MRI_HAZARDS_CONTENT (hazards-content.js).
 
    A Robinson map on Figure 2's basemap (same sources, simplification
-   and sphere/land/mountain treatment) with one dot per assessed IPCC
-   reference region, coloured by risk at the warming level chosen in the
-   chips (landslides & floods at three GWLs, or water at 1.5-2C). Underneath,
-   one card per IPCC continental region counts who lives in the mountains in
-   2015; a collapsible table lists every assessed region.
+   and sphere/land/mountain treatment) with each assessed AR6 WGI reference
+   region drawn as its polygon (Iturbide et al. 2020), filled by risk at the
+   warming level chosen in the chips (landslides & floods at three GWLs, or
+   water at 1.5-2C). Underneath, one card per IPCC continental region counts
+   who lives in the mountains in 2015 and the projected change by 2100; a
+   collapsible table lists every assessed region.
 
    Vanilla JS + SVG, no dependencies. Usage:
        MRIHazards.mount(document.getElementById('fig'));
@@ -21,9 +22,7 @@
 
   // adjust figure geometry here (px)
   const GEO = {
-    dotR: 6.5,           // risk-dot radius on screen
-    dotRNarrow: 5,       // ... below narrowAt
-    narrowAt: 560
+    narrowAt: 560        // below this host width the narrow styles apply
   };
 
   function svg(tag, attrs, parent) {
@@ -103,7 +102,7 @@
     svg('path', { class: 'sphere', d: toPath(G.sphere[0]) }, chart);
     svg('path', { class: 'land', d: G.land.map(toPath).join('') }, chart);
     const gmba = svg('path', { class: 'gmba', d: G.gmba.map(toPath).join('') }, chart);
-    const gDots = svg('g', {}, chart);
+    const gRegions = svg('g', {}, chart);
 
     /* the mountain-layer toggle lives on the map, styled apart from the chips (as in Figure 2);
        the layer starts visible, as on Figures 1 and 2 */
@@ -167,35 +166,28 @@
       return r;
     }
 
-    // ---- subregion dots ---------------------------------------------------
+    // ---- subregion polygons (AR6 WGI reference regions) --------------------
     const bySub = {};
-    function drawDots() {
-      gDots.innerHTML = '';
-      const scale = W / Math.max(1, mapBox.clientWidth || W);
-      const r = (wrap.classList.contains('is-narrow') ? GEO.dotRNarrow : GEO.dotR) * scale;
+    function drawRegions() {
+      gRegions.innerHTML = '';
       D.subregions.forEach(s => {
-        const a = G.subAnchors[s.id];
-        if (!a) return;
+        const rings = G.subShapes[s.id];
+        if (!rings) return;
         const lv = levelOf(s);
-        const c = svg('circle', {
-          class: 'mhz-dot ' + (lv || 'na'),
-          cx: a[0], cy: a[1], r: lv ? r : r * 0.72,
+        const p = svg('path', {
+          class: 'mhz-region ' + (lv || 'na'),
+          d: rings.map(toPath).join(''),
           tabindex: '0', role: 'img'
-        }, gDots);
-        c.setAttribute('aria-label', s.name + ', ' + levelWord(lv));
-        /* a larger invisible ring makes the dot reachable with a finger */
-        const hit = svg('circle', { cx: a[0], cy: a[1], r: r + 8 * (W / Math.max(1, mapBox.clientWidth || W)),
-                                    fill: 'transparent' }, gDots);
-        [c, hit].forEach(el => {
-          el.addEventListener('mousemove', e => { mapBox.classList.add('is-hover'); c.classList.add('on'); showTip(e, t => subTip(t, s)); });
-          el.addEventListener('mouseleave', () => { mapBox.classList.remove('is-hover'); c.classList.remove('on'); hideTip(); });
-        });
-        c.addEventListener('focus', () => {
-          const b = c.getBoundingClientRect();
+        }, gRegions);
+        p.setAttribute('aria-label', s.name + ', ' + levelWord(lv));
+        p.addEventListener('mousemove', e => { mapBox.classList.add('is-hover'); p.classList.add('on'); showTip(e, t => subTip(t, s)); });
+        p.addEventListener('mouseleave', () => { mapBox.classList.remove('is-hover'); p.classList.remove('on'); hideTip(); });
+        p.addEventListener('focus', () => {
+          const b = p.getBoundingClientRect();
           showTip({ clientX: b.left + b.width / 2, clientY: b.top + b.height }, t => subTip(t, s));
         });
-        c.addEventListener('blur', hideTip);
-        bySub[s.id] = { dot: c, hit: hit };
+        p.addEventListener('blur', hideTip);
+        bySub[s.id] = p;
       });
     }
     function levelWord(lv) {
@@ -259,6 +251,14 @@
         const big = node('div', 'big', null, card);
         big.appendChild(document.createTextNode(millions(p.pop2015)));
         node('small', null, ' M people', big);
+        /* projected 2015->2100 change under the scenario named in
+           hazards-content.js (Table SMCCP5.3 / Figure CCP5.1c) */
+        const d = p.d2100 && p.d2100[C.cards.ssp2100];
+        if (d != null) {
+          const m = node('div', 'more', millions(Math.abs(d)) + '\u2009M ' +
+            (d < 0 ? C.cards.fewer2100 : C.cards.more2100), card);
+          m.title = C.cards.ssp2100Note;
+        }
         node('div', 'hzline', cn.hazards
           ? C.cards.hazardRow + ': ' + cn.hazards.map(h => C.hazardNames[h]).join(' · ')
           : C.cards.notAssessed, card);
@@ -310,35 +310,32 @@
       });
       legKeys.low.style.display = state.view === 'water' ? '' : 'none';
       D.subregions.forEach(s => {
-        const e = bySub[s.id];
-        if (!e) return;
+        const p = bySub[s.id];
+        if (!p) return;
         const lv = levelOf(s);
         const off = state.cont && s.cont !== state.cont;
-        e.dot.setAttribute('class', 'mhz-dot ' + (lv || 'na') + (off ? ' off' : ''));
-        e.dot.setAttribute('aria-label', s.name + ', ' + levelWord(lv));
-        e.dot.setAttribute('tabindex', off ? '-1' : '0');
-        e.hit.style.pointerEvents = off ? 'none' : '';
+        p.setAttribute('class', 'mhz-region ' + (lv || 'na') + (off ? ' off' : ''));
+        p.setAttribute('aria-label', s.name + ', ' + levelWord(lv));
+        p.setAttribute('tabindex', off ? '-1' : '0');
       });
       for (const id in byCard) byCard[id].setAttribute('aria-pressed', String(state.cont === id));
     }
 
     // ---- first draw + resize ----------------------------------------------
+    /* the region polygons live in viewBox units, so resizing only has to
+       retoggle the narrow styles - no redraw */
     let raf = 0, lastW = 0;
     function layout() {
       const w = wrap.clientWidth;
       if (w === lastW || !w) return;
       lastW = w;
       wrap.classList.toggle('is-narrow', w < GEO.narrowAt);
-      drawDots();
-      update();
     }
     drawCards();
     drawMatrix();
+    drawRegions();
+    update();
     layout();
-    if (!lastW) {                      // mounted while hidden: draw once anyway
-      drawDots();
-      update();
-    }
     new ResizeObserver(() => {         // redraws deferred to rAF (bundler shows every window error)
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(layout);
