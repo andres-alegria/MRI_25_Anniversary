@@ -36,6 +36,13 @@ import svgkit as K                                                   # noqa: E40
 SMOOTH_BETWEEN = [(13, 14)]
 SMOOTH_PULL = 0.38            # how far the curve follows each end's heading, as a share of the gap
 
+# Stretches redrawn through waypoints (plate units), as a smooth curve from one
+# station to the next. (16, 17): coming down from 16 the route ran alongside
+# the climb from 14 to 15 and merged with it above station 14; it now crosses
+# the slope further east, well clear of it. Adjust the waypoints here.
+ROUTE_VIA = {(15, 16): [(516, 531)],                          # was a sharp V dipping onto the 14-15 climb
+             (16, 17): [(592, 545), (640, 592), (688, 634)]}
+
 # Things on the plate the ascent leaves out: the label and arrows for the
 # moist westerlies (labels.winds), top left of the plate.
 DROP = [
@@ -65,6 +72,18 @@ def polyline(d, n=8):
     return np.array(pts)
 
 
+def catmull(ctrl, n=30):
+    """A smooth curve through every point in ctrl (uniform Catmull-Rom, ends reflected)."""
+    P = [2 * ctrl[0] - ctrl[1]] + list(ctrl) + [2 * ctrl[-1] - ctrl[-2]]
+    u = np.linspace(0, 1, n, endpoint=False)[:, None]
+    segs = []
+    for k in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[k - 1], P[k], P[k + 1], P[k + 2]
+        segs.append(0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u ** 2
+                           + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    return np.vstack(segs + [ctrl[-1][None, :]])
+
+
 def smooth_route(d, stations):
     pts = polyline(d)
     st = sorted(stations, key=lambda s: s['order'])
@@ -76,15 +95,19 @@ def smooth_route(d, stations):
         k = start + (int(near[0] + np.argmin(dd[near[0]:near[0] + 200])) if len(near) else int(np.argmin(dd)))
         idx[s['order']] = start = k
     out = pts
-    for a, b in sorted(SMOOTH_BETWEEN, reverse=True):          # from the end, so indices hold
+    edits = [(a, b, None) for a, b in SMOOTH_BETWEEN] + [(a, b, w) for (a, b), w in ROUTE_VIA.items()]
+    for a, b, via in sorted(edits, reverse=True):             # from the end, so indices hold
         i, j = idx[a], idx[b]
         p0, p3 = out[i], out[j]
-        t0 = out[i] - out[max(i - 12, 0)]; t0 /= np.hypot(*t0)
-        t1 = out[min(j + 12, len(out) - 1)] - out[j]; t1 /= np.hypot(*t1)
-        gap = math.dist(p0, p3)
-        p1, p2 = p0 + t0 * gap * SMOOTH_PULL, p3 - t1 * gap * SMOOTH_PULL
-        u = np.linspace(0, 1, 80)[:, None]
-        curve = (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3
+        if via is None:
+            t0 = out[i] - out[max(i - 12, 0)]; t0 /= np.hypot(*t0)
+            t1 = out[min(j + 12, len(out) - 1)] - out[j]; t1 /= np.hypot(*t1)
+            gap = math.dist(p0, p3)
+            p1, p2 = p0 + t0 * gap * SMOOTH_PULL, p3 - t1 * gap * SMOOTH_PULL
+            u = np.linspace(0, 1, 80)[:, None]
+            curve = (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3
+        else:
+            curve = catmull([p0] + [np.array(w, float) for w in via] + [p3])
         out = np.vstack([out[:i], curve, out[j + 1:]])
     return K.d_smooth(out, False, 2.0)
 
