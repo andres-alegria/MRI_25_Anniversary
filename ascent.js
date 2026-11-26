@@ -1,0 +1,345 @@
+/* ---------------------------------------------------------------------------
+   MRI 25th Anniversary — the ascent
+   ---------------------------------------------------------------------------
+   The Mountain Journey as one climb through all 25 stories, drawn into the
+   empty host the page renders ([data-mri-climb]).
+
+     1. The landscape fills the screen, without its route or its numbers; a
+        blinking sign at the trailhead asks the reader to scroll.
+     2. As they do, the landscape shrinks a little and moves left, and the
+        reader slides in from the right, overlapping it.
+     3. The stories follow in climbing order, each one climbing over the last
+        while that one shrinks back and dims (the hand-over of the Intact
+        scrolly's areas). The route traces itself to each story's station as
+        that story opens, and the station's number appears on the path.
+     4. The 25 numbers at the top of the reader jump to any story, and the
+        theme tabs below them filter the numbers.
+
+   Like embeds.js and motion.js, this file sits outside the page bundle: a
+   Claude Design re-export never touches it, and deleting it leaves the page
+   working, without the climb. It needs gsap, Flip and ScrollTrigger (all in
+   vendor/), stories-data.js, art/route.json and art/range-*-stations.json.
+
+   Deep links: index.html#climb-7 opens the climb at station 7.
+   Tunable values sit in CLIMB below.
+--------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  var CLIMB = {
+    runway: 0.8,          // screens of scroll while the landscape gives way to the reader
+    landScale: 0.84,      // how far the landscape shrinks
+    overlap: 56,          // px the reader overlaps the landscape
+    recedeScale: 0.06,    // how much a story shrinks as the next climbs over it
+    recedeFade: 0.5,      // and how far it dims
+    opensAt: 0.55,        // a story opens when its top passes this share of the screen
+    markerRise: 46,       // marker height above its foot, in plate units
+    traceSpeed: 6         // seconds to trace the whole route (each leg is clamped to 0.5–2.4 s)
+  };
+
+  var me = document.currentScript;
+  var tag = (me && /[?&]v=([^&#]+)/.exec(me.src)) || null;
+  var V = tag ? '?v=' + tag[1] : '';
+  var C = window.MRI_CONTENT;
+  if (!C || !window.gsap || !window.ScrollTrigger || !window.Flip) return;
+  gsap.registerPlugin(ScrollTrigger, Flip);
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var theme = function () { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
+  function el(tagName, cls, html) { var e = document.createElement(tagName); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function svg(tagName, attrs, parent) {
+    var e = document.createElementNS(NS, tagName);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  /* the stylesheet first: the layout is measured, so it must have applied */
+  var sheet = new Promise(function (ok) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = 'ascent.css' + V;
+    l.onload = ok; l.onerror = ok;
+    document.head.appendChild(l);
+  });
+  var json = function (u) { return fetch(u + V).then(function (r) { return r.json(); }); };
+
+  /* A host counts once the page has drawn it (see embeds.js): before that it
+     sits inside the unrendered <x-dc> template. */
+  function hostOf() {
+    var all = document.querySelectorAll('[data-mri-climb]');
+    for (var i = 0; i < all.length; i++) if (!all[i].closest('x-dc')) return all[i];
+    return null;
+  }
+
+  var root = null, api = null;
+  function place() {
+    var host = hostOf();
+    if (!host || !root || root.parentNode === host) return;
+    host.appendChild(root);
+    if (api) api.relayout();
+  }
+
+  Promise.all([sheet, json('art/range-dark-stations.json'), json('art/route.json')]).then(function (r) {
+    root = build(r[1], r[2]);
+    function go() {
+      place();
+      new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+  });
+
+  function build(st, route) {
+    var byStory = {};
+    C.STORIES.forEach(function (s) { byStory[s.num] = s; });
+    var stations = st.stations.slice().sort(function (a, b) { return a.order - b.order; });
+    var N = stations.length;
+
+    /* ----- markup ----- */
+    var climb = el('div', 'climb');
+    var stage = el('div', 'climb-stage');
+    var title = el('div', 'climb-title', '<h2>The Mountain Journey</h2><p>Twenty-five stories, from the valley floor to the summit ice.</p>');   // adjust the chapter's words here
+    var land = el('div', 'climb-land');
+    var plate = el('img'); plate.alt = 'The mountain range the 25 stories climb, from the valley town to the summit glacier';
+    var ov = svg('svg', { viewBox: '0 0 ' + st.width + ' ' + st.height });
+    var hint = el('div', 'climb-hint', '<span class="climb-pulse arrow" aria-hidden="true">↑</span><span class="climb-pulse label">Scroll down to start</span>');
+    land.append(plate, ov, hint);
+    stage.append(title, land);
+    var reader = el('div', 'climb-reader');
+    var head = el('div', 'climb-head');
+    var numsEl = el('div', 'climb-nums'); numsEl.setAttribute('aria-label', 'Jump to a story');
+    var tabsEl = el('div', 'climb-tabs'); tabsEl.setAttribute('aria-label', 'Show only the stories on one theme');
+    head.append(numsEl, tabsEl);
+    var cardsEl = el('div');
+    reader.append(head, cardsEl);
+    climb.append(stage, reader);
+
+    /* ----- the route over the bare landscape ----- */
+    var casing = svg('path', { d: route.d, class: 'climb-casing' }, ov);
+    var line = svg('path', { d: route.d, class: 'climb-line' }, ov);
+    var total = line.getTotalLength();
+    [casing, line].forEach(function (p) { p.style.strokeDasharray = total + ' ' + total; p.style.strokeDashoffset = total; });
+    // where each station falls along it: sample once, walk forward, and take
+    // the first pass of the route that reaches the station's foot
+    var STEP = 3, pts = [];
+    for (var l = 0; l <= total; l += STEP) { var q = line.getPointAtLength(l); pts.push([q.x, q.y]); }
+    var from = 0;
+    var Ls = stations.map(function (s) {
+      var best = Infinity, bi = from;
+      for (var i = from; i < pts.length; i++) {
+        var d = Math.pow(pts[i][0] - s.anchor_x, 2) + Math.pow(pts[i][1] - s.anchor_y, 2);
+        if (d < best) { best = d; bi = i; }
+        if (best < 36 && d > best + 400) break;
+      }
+      from = bi;
+      return bi * STEP;
+    });
+    var marks = stations.map(function (s, k) {
+      var g = svg('g', { class: 'climb-st' }, ov);
+      var cy = s.anchor_y - CLIMB.markerRise;
+      svg('line', { class: 'leader', x1: s.anchor_x, y1: s.anchor_y, x2: s.anchor_x, y2: cy + 24 }, g);
+      svg('circle', { class: 'foot', cx: s.anchor_x, cy: s.anchor_y, r: 3.5 }, g);
+      svg('circle', { class: 'ring', cx: s.anchor_x, cy: cy, r: 24 }, g);           // adjust marker size here
+      svg('text', { x: s.anchor_x, y: cy + 8 }, g).textContent = s.order;
+      gsap.set(g, { svgOrigin: s.anchor_x + ' ' + s.anchor_y, scale: 0.6 });
+      g.addEventListener('click', function () { jump(k); });
+      return g;
+    });
+    hint.style.left = (stations[0].anchor_x / st.width * 100) + '%';
+    hint.style.top = (stations[0].anchor_y / st.height * 100) + '%';
+
+    /* ----- the reader: numbers, theme tabs, the stories ----- */
+    var nums = [], wraps = [], cards = [], clips = [];
+    stations.forEach(function (s, k) {
+      var story = byStory[s.story];
+      var b = el('button', 'climb-num'); b.type = 'button'; b.textContent = s.order;
+      b.title = story.title; b.setAttribute('aria-label', 'Story ' + s.order + ': ' + story.title);
+      b.addEventListener('click', function () { jump(k); });
+      numsEl.appendChild(b); nums.push(b);
+
+      var pills = (story.tags || []).map(function (t) {
+        return '<span class="climb-pill" style="--c:' + (C.TAG_COLORS[t] || 'var(--mri-text-dim)') + '">' + t + '</span>';
+      }).join('');
+      var by = (story.authors || []).map(function (a) { return a.name + (a.institution ? ', ' + a.institution : ''); }).join('; ');
+      var html = '<p class="climb-kick">Story ' + s.order + ' of ' + N + pills + '</p>' +
+        '<h3>' + story.title + '</h3>' + (by ? '<p class="climb-by">' + by + '</p>' : '') +
+        '<div class="climb-clip"><img alt="" loading="' + (k < 2 ? 'eager' : 'lazy') + '" data-story="' + pad(s.story) + '"></div>';
+      if (story.status === 'draft') {
+        if (story.lead) html += '<p class="climb-lead">' + story.lead + '</p>';
+        if (story.image) html += '<figure><img alt="' + (story.image.alt || '') + '" src="' + story.image.src + '">' +
+          (story.image.caption ? '<figcaption>' + story.image.caption + '</figcaption>' : '') + '</figure>';
+        html += '<div class="climb-body">' + (story.body || []).map(function (bk) {
+          return bk.t === 'quote' ? '<blockquote>' + bk.x + '</blockquote>' : bk.t === 'sub' ? '<h4>' + bk.x + '</h4>' : '<p>' + bk.x + '</p>';
+        }).join('') + '</div>';
+      } else {
+        html += '<p class="climb-pending">' + C.PENDING_TEXT + '</p>';
+      }
+      var w = el('div', 'climb-wrap'), c = el('article', 'climb-card', html);
+      c.id = 'climb-story-' + s.order;
+      w.appendChild(c); cardsEl.appendChild(w);
+      wraps.push(w); cards.push(c); clips.push(c.querySelector('.climb-clip img'));
+    });
+
+    // the theme tabs filter the numbers, the way GSAP's flexbox-filtering demo does
+    var flip = null;
+    [null].concat(C.TAG_VOCABULARY).forEach(function (t) {
+      var b = el('button', 'climb-tab'); b.type = 'button'; b.textContent = t || 'All stories';
+      b.setAttribute('aria-pressed', t ? 'false' : 'true');
+      if (t && C.TAG_COLORS[t]) b.style.setProperty('--c', C.TAG_COLORS[t]);
+      b.addEventListener('click', function () {
+        tabsEl.querySelectorAll('.climb-tab').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        if (flip) flip.progress(1);
+        var state = Flip.getState(nums);
+        stations.forEach(function (s, k) { nums[k].classList.toggle('is-out', !!t && (byStory[s.story].tags || []).indexOf(t) < 0); });
+        if (!still.matches) flip = Flip.from(state, {
+          duration: 0.5, ease: 'power1.inOut', scale: true, absolute: true,                    // adjust the slide here
+          onEnter: function (els) { return gsap.fromTo(els, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out', delay: 0.08 }); },
+          onLeave: function (els) { return gsap.to(els, { opacity: 0, scale: 0.5, duration: 0.3, ease: 'power2.out' }); }
+        });
+      });
+      tabsEl.appendChild(b);
+    });
+
+    /* ----- the theme: the plate, the route's colours and the clips follow it ----- */
+    function paint() {
+      var t = theme(), c = route[t];
+      plate.src = 'art/range-' + t + '-bare.svg' + V;
+      climb.style.setProperty('--climb-sky0', c.sky[0]); climb.style.setProperty('--climb-sky1', c.sky[1]);
+      ['casing', 'line', 'leader', 'fill', 'ring', 'text'].forEach(function (k) { climb.style.setProperty('--climb-' + k, c[k]); });
+      clips.forEach(function (im) { im.src = 'art/clips/story-' + im.getAttribute('data-story') + '-' + t + '.svg' + V; });
+    }
+    paint();
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    /* ----- geometry: each story holds still while the next climbs over it ----- */
+    var desk = matchMedia('(min-width: 960px)');
+    var runway = function () { return desk.matches ? innerHeight * CLIMB.runway : 0; };
+    var hh = 0;
+    function absTop(e) { return e.getBoundingClientRect().top + scrollY; }
+    function layout() {
+      hh = head.offsetHeight;
+      climb.style.setProperty('--hh', hh + 'px');
+      var vh = innerHeight, Vv = vh - hh, r = runway();
+      cards.forEach(function (c, i) {
+        var h = c.offsetHeight, last = i === N - 1;
+        c.style.top = Math.min(hh, vh - h) + 'px';          // a long story scrolls, then holds at its foot
+        wraps[i].style.height = (h + (last ? 0 : Vv) + (i === 0 ? r : 0)) + 'px';
+        wraps[i].style.marginBottom = last ? '0px' : (-Vv) + 'px';
+      });
+    }
+    var queued = false;
+    function relayout() {
+      if (queued) return; queued = true;
+      requestAnimationFrame(function () { queued = false; if (!climb.isConnected) return; layout(); ScrollTrigger.refresh(); });
+    }
+    cards.forEach(function (c) { c.querySelectorAll('figure img').forEach(function (im) { im.addEventListener('load', relayout); }); });
+    addEventListener('resize', relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+
+    /* ----- the opening: the landscape gives way to the reader ----- */
+    gsap.matchMedia().add('(min-width: 960px)', function () {
+      gsap.set(reader, { xPercent: 104 });
+      var tl = gsap.timeline({ defaults: { ease: 'none' } })
+        .to([hint, title], { autoAlpha: 0, duration: 0.15 }, 0)
+        .to(land, {
+          scale: CLIMB.landScale, ease: 'power2.inOut', duration: 1,
+          x: function () { return (innerWidth - reader.offsetWidth + CLIMB.overlap) / 2 - innerWidth / 2; }
+        }, 0)
+        .to(reader, { xPercent: 0, ease: 'power2.out', duration: 0.8 }, 0.2);
+      ScrollTrigger.create({
+        trigger: climb, start: 'top top', end: function () { return '+=' + runway(); },
+        scrub: 0.6, animation: tl, invalidateOnRefresh: true
+      });
+      relayout();
+    });
+    ScrollTrigger.create({
+      trigger: climb, start: 'top 1px', end: 'bottom top',
+      onToggle: function (self) {
+        if (self.isActive) document.documentElement.setAttribute('data-mri-climbing', '');
+        else document.documentElement.removeAttribute('data-mri-climbing');
+      }
+    });
+
+    // each story recedes as the next one climbs over it
+    wraps.forEach(function (w, i) {
+      if (!i) return;
+      var prev = cards[i - 1], promoted = false;
+      ScrollTrigger.create({
+        start: function () { return absTop(w) - innerHeight; },
+        end: function () { return absTop(w) - hh; },
+        scrub: true,
+        onUpdate: function (self) {
+          var p = self.progress, on = p > 0 && p < 1;
+          if (on !== promoted) { promoted = on; prev.style.willChange = on ? 'transform, opacity' : ''; }
+          prev.style.transform = p ? 'scale(' + (1 - CLIMB.recedeScale * p) + ')' : '';
+          prev.style.opacity = String(1 - CLIMB.recedeFade * p);
+          prev.style.visibility = p >= 1 ? 'hidden' : '';            // fully covered: stop painting it
+        }
+      });
+    });
+
+    /* ----- which story is open: the route traces to it ----- */
+    var active = -2, path = { p: 0 }, shown = new Array(N).fill(false), traceTw = null, starts = [];
+    function measure() {
+      starts = stations.map(function (_, i) {
+        return i === 0 ? absTop(climb) + runway() * 0.85 : absTop(wraps[i]) - innerHeight * CLIMB.opensAt;
+      });
+    }
+    ScrollTrigger.addEventListener('refresh', measure);
+    function draw() {
+      var off = total - path.p;
+      casing.style.strokeDashoffset = off; line.style.strokeDashoffset = off;
+      for (var k = 0; k < N; k++) {
+        var vis = k <= active && Ls[k] <= path.p + 1;
+        if (vis !== shown[k]) {
+          shown[k] = vis;
+          gsap.to(marks[k], vis ? { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' }
+                                : { opacity: 0, scale: 0.6, duration: 0.2, ease: 'power2.out' });
+        }
+      }
+    }
+    function setActive(i) {
+      if (i === active) return;
+      active = i;
+      nums.forEach(function (b, k) {
+        b.classList.toggle('is-current', k === i); b.classList.toggle('is-passed', k < i);
+        if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      marks.forEach(function (g, k) { g.classList.toggle('is-current', k === i); });
+      var target = i < 0 ? 0 : Ls[i], span = Math.abs(target - path.p) / total;
+      traceTw = gsap.to(path, {
+        p: target, overwrite: true, onUpdate: draw, onComplete: draw, ease: 'power2.inOut',
+        duration: still.matches ? 0 : Math.min(2.4, Math.max(0.5, span * CLIMB.traceSpeed))
+      });
+    }
+    function update() {
+      var y = scrollY, i = -1;
+      for (var k = 0; k < N; k++) if (starts[k] <= y) i = k;
+      setActive(i);
+    }
+    ScrollTrigger.create({ trigger: climb, start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });
+
+    // a number (or a station) jumps straight to its story; the route catches up
+    function jump(k) {
+      var y = k === 0 ? absTop(climb) + runway() : absTop(wraps[k]) - hh;
+      window.scrollTo({ top: Math.ceil(y) + 1, behavior: 'instant' });
+    }
+    function fromHash() {
+      var m = /^#climb-(\d+)$/.exec(location.hash);
+      if (m && +m[1] >= 1 && +m[1] <= N) jump(+m[1] - 1);
+    }
+    addEventListener('hashchange', fromHash);
+
+    api = {
+      relayout: function () { layout(); ScrollTrigger.refresh(); measure(); update(); fromHashOnce(); },
+      jump: jump, finish: function () { if (traceTw) traceTw.progress(1); gsap.getTweensOf(marks).forEach(function (t) { t.progress(1); }); },
+      state: function () { return { active: active, p: path.p }; }
+    };
+    var hashDone = false;
+    function fromHashOnce() { if (hashDone) return; hashDone = true; requestAnimationFrame(fromHash); }
+    window.MRI_CLIMB = api;
+    return climb;
+  }
+})();

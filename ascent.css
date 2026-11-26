@@ -1,0 +1,117 @@
+/* ---------------------------------------------------------------------------
+   MRI 25th Anniversary — the ascent (styles for ascent.js)
+   ---------------------------------------------------------------------------
+   Colours come from the site's tokens (--mri-*), so the climb follows the
+   light/dark theme. The route and station colours are the plate's own, set by
+   ascent.js from art/route.json as --climb-* on the chapter.
+--------------------------------------------------------------------------- */
+
+[data-mri-climb] { display: block; }
+.climb {
+  position: relative;
+  --hh: 120px;                                    /* the reader header's height, set by script */
+  --rw: clamp(420px, 42vw, 640px);                /* adjust reader width here */
+  --side: clamp(20px, 5vw, 72px);
+  font-family: Jost, 'Century Gothic', system-ui, sans-serif;
+  color: var(--mri-text);
+}
+
+/* the page's own bar and theme switch step aside while the reader climbs */
+html[data-mri-climbing] header[data-screen-label="Top bar"] { transform: translateY(-100%) !important; }
+html[data-mri-climbing] #mri-theme { transform: translateY(calc(-1 * var(--mri-bar-h, 80px) - 60px)) !important; }
+
+/* ---- the held landscape ---------------------------------------------- */
+.climb-stage {
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  background: linear-gradient(var(--climb-sky0), var(--climb-sky1));   /* the plate's own sky: its edges disappear */
+}
+.climb-land {
+  position: absolute; inset: 0; margin: auto;
+  width: min(100vw, 150vh); height: min(66.667vw, 100vh);           /* the plate is 3:2; fit it whole */
+  transform-origin: 50% 50%;
+}
+.climb-land img, .climb-land svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.climb-casing { fill: none; stroke: var(--climb-casing); stroke-width: 7; stroke-opacity: .75; stroke-linecap: round; stroke-linejoin: round; }
+.climb-line { fill: none; stroke: var(--climb-line); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }  /* adjust route weight here */
+.climb-st { cursor: pointer; opacity: 0; }
+.climb-st .ring { fill: var(--climb-fill); stroke: var(--climb-ring); stroke-width: 3; transition: fill .2s ease, stroke .2s ease; }
+.climb-st text { font: 700 22px 'Open Sans', Helvetica, Arial, sans-serif; fill: var(--climb-text); text-anchor: middle; pointer-events: none; }
+.climb-st .leader { stroke: var(--climb-leader); stroke-width: 1.6; stroke-opacity: .8; }
+.climb-st .foot { fill: var(--climb-leader); }
+.climb-st.is-current .ring { fill: var(--mri-accent); stroke: var(--climb-fill); }
+.climb-st.is-current text { fill: var(--mri-panel); }
+
+.climb-title { position: absolute; left: var(--side); top: clamp(28px, 5vh, 48px); max-width: 30ch; z-index: 1; }
+.climb-title h2 { margin: 0 0 6px; font: 600 clamp(26px, 3vw, 40px)/1.15 Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text); }
+.climb-title p { margin: 0; font-size: 17px; color: var(--mri-text-dim); }
+
+/* the sign at the trailhead, blinking until the reader starts to scroll */
+.climb-hint {
+  position: absolute; transform: translate(-50%, 14px); z-index: 1; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font: 500 13px/1.2 Inter, system-ui, sans-serif; letter-spacing: .02em; color: var(--mri-text);   /* adjust sign text here */
+}
+.climb-hint .arrow { font-size: 22px; line-height: 1; }
+.climb-hint .label { background: var(--mri-panel); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--mri-line); white-space: nowrap; }
+.climb-pulse { animation: climb-pulse 1.6s ease-in-out infinite; }                     /* adjust blink rhythm here */
+@keyframes climb-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* ---- the reader -------------------------------------------------------- */
+.climb-reader { position: relative; z-index: 2; width: var(--rw); margin: -100vh 0 0 auto; background: var(--mri-panel); }
+.climb-head {
+  position: sticky; top: 0; z-index: 3; padding: 18px 28px 14px;
+  background: var(--mri-panel); border-left: 1px solid var(--mri-line); border-bottom: 1px solid var(--mri-line);
+  box-shadow: -18px 0 40px rgba(2, 10, 17, .3);
+}
+.climb-nums { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 62px; }   /* two rows held open, so filtering never moves the stories */
+.climb-num {
+  width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer; flex: none;
+  font: 600 12px/1 Inter, system-ui, sans-serif; color: var(--mri-text-dim);
+  background: transparent; border: 1px solid var(--mri-line);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.climb-num.is-passed { color: var(--mri-text); border-color: var(--climb-line); }
+.climb-num.is-current { background: var(--mri-accent); border-color: var(--mri-accent); color: var(--mri-panel); }
+.climb-num.is-out { display: none; }
+.climb-tabs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; }
+.climb-tab {
+  padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+  font: 400 13.5px Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text-dim);   /* adjust tab type here */
+  transition: color .15s ease, border-color .15s ease;
+}
+.climb-tab[aria-pressed="true"] { color: var(--mri-text); border-bottom-color: var(--c, var(--mri-accent)); }
+.climb-num:focus-visible, .climb-tab:focus-visible { outline: 2px solid var(--mri-accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .climb-tab:hover { color: var(--mri-text); }
+  .climb-num:hover { border-color: var(--mri-text-dim); }
+}
+
+.climb-wrap { position: relative; }
+.climb-card {
+  position: sticky; top: var(--hh); min-height: calc(100vh - var(--hh));
+  padding: 28px 28px 72px; background: var(--mri-panel); border-left: 1px solid var(--mri-line);
+  box-shadow: -18px 0 40px rgba(2, 10, 17, .3); transform-origin: 50% 0;
+}
+.climb-kick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font: 500 12px Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
+.climb-pill { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); font: 500 11px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.climb-card h3 { font: 700 clamp(24px, 2.2vw, 30px)/1.15 Jost, 'Century Gothic', system-ui, sans-serif; margin: 0 0 6px; text-wrap: balance; color: var(--mri-text); }
+.climb-by { margin: 0 0 18px; font: 500 13px Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
+.climb-clip { aspect-ratio: 16/9; border-radius: 4px; overflow: hidden; background: var(--mri-frame); margin-bottom: 22px; }
+.climb-clip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.climb-lead { font-size: 18px; line-height: 1.55; font-style: italic; color: var(--mri-text); margin: 0 0 18px; }
+.climb-body p { margin: 0 0 14px; font-size: 16.5px; line-height: 1.65; color: var(--mri-text); max-width: 65ch; }
+.climb-body h4 { font: 600 18px Jost, 'Century Gothic', system-ui, sans-serif; margin: 26px 0 10px; color: var(--mri-text); }
+.climb-body blockquote { margin: 22px 0; padding: 0 0 0 18px; border-left: 2px solid var(--mri-line); font-size: 19px; font-style: italic; color: var(--mri-text); }
+.climb-card figure { margin: 6px 0 22px; }
+.climb-card figure img { width: 100%; border-radius: 4px; display: block; background: #fff; }
+.climb-card figcaption { margin-top: 8px; font: 400 12.5px/1.45 Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
+.climb-pending { color: var(--mri-text-dim); font-style: italic; }
+
+/* phones: the stories without the landscape */
+@media (max-width: 959px) {
+  .climb-stage { display: none; }
+  .climb { --rw: 100%; }
+  .climb-reader { margin-top: 0; }
+  .climb-head, .climb-card { border-left: 0; box-shadow: none; padding-left: 20px; padding-right: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .climb-pulse { animation: none; } }

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every story, by theme — Stories from Our Changing Mountains</title>
+<script>
+(function () {
+  var KEY = 'mri25-theme';
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var system = window.matchMedia &&
+               window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', saved || system);
+})();
+</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+  :root {
+    --mri-ground: #061A29;
+    --mri-panel: #0B2740;
+    --mri-frame: #0A2233;
+    --mri-line: #12395C;
+    --mri-text: #DCE8F1;
+    --mri-text-dim: #93A9BC;
+    --mri-accent: #4FA3D9;
+    --mri-marker-dim: #3E5F7E;
+    --mri-contour: #ffffff;
+    --mri-tag-glaciers-ice: #6d9fb5;
+    --mri-tag-snow-permafrost: #8fb2c4;
+    --mri-tag-water: #7096b1;
+    --mri-tag-climate: #c68268;
+    --mri-tag-hazards: #c4817c;
+    --mri-tag-ecosystems: #799d6a;
+    --mri-tag-land-use: #9f9175;
+    --mri-tag-livelihoods: #b28c42;
+    --mri-tag-culture: #9a8eae;
+    --mri-tag-governance: #81959f;
+    --mri-tag-equity: #ba8499;
+    --mri-tag-knowledge: #859679;
+  }
+  :root[data-theme="light"] {
+    --mri-ground: #fafaf8;
+    --mri-panel: #ffffff;
+    --mri-frame: #f6f2e8;
+    --mri-line: #dcdcd4;
+    --mri-text: #2b2721;
+    --mri-text-dim: #5f5f58;
+    --mri-accent: #0067b2;
+    --mri-marker-dim: #b3b3aa;
+    --mri-contour: #0A2233;
+    --mri-tag-glaciers-ice: #517686;
+    --mri-tag-snow-permafrost: #5e7581;
+    --mri-tag-water: #33698f;
+    --mri-tag-climate: #b05837;
+    --mri-tag-hazards: #a8453e;
+    --mri-tag-ecosystems: #567c46;
+    --mri-tag-land-use: #7d6b45;
+    --mri-tag-livelihoods: #896c30;
+    --mri-tag-culture: #7a6a94;
+    --mri-tag-governance: #55707d;
+    --mri-tag-equity: #9c4f6d;
+    --mri-tag-knowledge: #647756;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mri-ground); color: var(--mri-text);
+    font: 400 17px/1.6 Jost, 'Century Gothic', system-ui, sans-serif; }          /* adjust body type here */
+  a { color: inherit; }
+  header[data-screen-label="Top bar"] {
+    position: sticky; top: 0; z-index: 30; background: #0067b2; color: #fff;      /* the site's blue bar */
+    display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    padding: 14px clamp(16px, 3.5vw, 44px);
+  }
+  header a { text-decoration: none; }
+  header .home { font: 600 15px Jost, sans-serif; }
+  header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 22px; row-gap: 6px;
+    font: 500 13.5px Inter, system-ui, sans-serif; padding-right: 104px; }   /* the corner is the theme switch's */
+  main { max-width: 1240px; margin: 0 auto; padding: clamp(48px, 8vw, 96px) clamp(16px, 3.5vw, 44px) 120px; }
+  .eyebrow { font: 500 12px Inter, system-ui, sans-serif; letter-spacing: .3em; color: var(--mri-accent); margin: 0 0 18px; text-transform: uppercase; }
+  h1 { margin: 0 0 14px; font: 700 clamp(30px, 4vw, 46px)/1.1 Jost, 'Century Gothic', system-ui, sans-serif; text-wrap: balance; }
+  .lede { margin: 0 0 36px; max-width: 40em; color: var(--mri-text-dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { cursor: pointer; white-space: nowrap; font: 500 13.5px Inter, system-ui, sans-serif; letter-spacing: .02em;
+    padding: 7px 16px; border-radius: 999px; border: 1px solid var(--mri-line); background: transparent; color: var(--mri-text); }
+  .chip[aria-pressed="true"] { background: var(--c, var(--mri-accent)); border-color: var(--c, var(--mri-accent)); color: var(--mri-panel); }
+  .chip:focus-visible, .card:focus-visible { outline: 2px solid var(--mri-accent); outline-offset: 3px; }
+  .count { margin: 0 0 40px; font: 400 14px Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
+  .grid { position: relative; display: flex; flex-wrap: wrap; gap: 32px 24px; }
+  .card { width: calc((100% - 3 * 24px) / 4); display: block; text-decoration: none; border-radius: 4px; }   /* adjust cards per row here */
+  @media (max-width: 1100px) { .card { width: calc((100% - 2 * 24px) / 3); } }
+  @media (max-width: 760px) { .card { width: calc((100% - 24px) / 2); } header nav { padding-right: 46px; } header .home { display: none; } }
+  .card.is-out { display: none; }
+  .card .img { position: relative; display: block; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--mri-frame); }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .card .n { position: absolute; left: 8px; top: 8px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
+    display: grid; place-items: center; font: 600 12px/1 Inter, sans-serif; color: var(--mri-text); background: var(--mri-panel); }
+  .card .t { display: block; margin-top: 12px; font-size: 17px; line-height: 1.3; text-wrap: balance; }
+  .card .k { display: block; margin-top: 4px; font: 400 12.5px Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
+  @media (hover: hover) and (pointer: fine) { .card:hover img { transform: scale(1.03); } }
+  .back { display: inline-block; margin-top: 64px; font: 500 13.5px Inter, system-ui, sans-serif; letter-spacing: .12em;
+    color: var(--mri-accent); border: 1.5px solid var(--mri-accent); border-radius: 999px; padding: 11px 24px; text-decoration: none; }
+  /* the theme switch, as on the main page (BRAND_STYLE) */
+  #mri-theme {
+    position: fixed; top: 14px; right: 16px; z-index: 9500;
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px 7px 11px;
+    font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .06em;
+    color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px;
+    cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  #mri-theme:hover { border-color: #fff; background: rgba(255, 255, 255, .12); }
+  #mri-theme:focus-visible, header a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #mri-theme svg { width: 14px; height: 14px; display: block; fill: currentColor; }
+  @media (max-width: 720px) { #mri-theme { padding: 8px; gap: 0; } #mri-theme .mri-theme-label { display: none; } }
+</style>
+<!-- __GATE_START__ -->
+<script>
+/* -------------------------------------------------------------------------
+ * Soft access gate for the MRI 25th Anniversary preview.
+ *
+ * Blocks the bundler from unpacking the page until the passphrase is entered,
+ * so the content never reaches the DOM for a visitor without it.
+ *
+ * SCOPE: the page content ships inside this same HTML file. This deters
+ * casual link-sharing; it is NOT real access control. Anyone who opens
+ * view-source, or the public repo, can read the content regardless.
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  var HASH = 'db6a5e081bd3136a8363dabe97a19ea4b41718f8f10fd323edd9e5172dce8117';
+
+  /* ---- appearance knobs ---- */
+  var BG       = '#faf9f5';   // adjust gate background
+  var CARD     = '#ffffff';   // adjust card background
+  var INK      = '#3a3630';   // adjust primary text color
+  var MUTED    = '#8a8377';   // adjust secondary text color
+  var ACCENT   = '#0067b2';   // adjust focus ring and button color
+  var ERROR    = '#b23c17';   // adjust error text color
+  var RADIUS   = '14px';      // adjust card corner radius
+  var EYEBROW  = 'MRI · 25TH ANNIVERSARY PUBLICATION';
+  var TITLE    = 'Stories from Our Changing Mountains';
+  var SUBTITLE = 'This preview is private. Enter the passphrase to continue.';
+
+  var REMEMBER_DAYS = 30;     // adjust how long an unlock is remembered
+  var STORE_KEY = '__mri25_unlocked_until';
+
+  function remembered() {
+    try {
+      return parseInt(localStorage.getItem(STORE_KEY) || '0', 10) > Date.now();
+    } catch (e) { return false; }
+  }
+
+  function remember() {
+    try {
+      localStorage.setItem(STORE_KEY, String(Date.now() + REMEMBER_DAYS * 864e5));
+    } catch (e) { /* private mode — unlock just won't persist */ }
+  }
+
+  function sha256Hex(str) {
+    return crypto.subtle
+      .digest('SHA-256', new TextEncoder().encode(str))
+      .then(function (buf) {
+        return Array.prototype.map
+          .call(new Uint8Array(buf), function (b) {
+            return b.toString(16).padStart(2, '0');
+          })
+          .join('');
+      });
+  }
+
+  function buildUI(resolve) {
+    var wrap = document.createElement('div');
+    wrap.id = '__gate';
+    wrap.innerHTML =
+      '<style>' +
+      '#__gate{position:fixed;inset:0;z-index:100000;background:' + BG + ';' +
+      'display:flex;align-items:center;justify-content:center;padding:24px;' +
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}' +
+      '#__gate .card{background:' + CARD + ';border-radius:' + RADIUS + ';' +
+      'padding:40px 36px;max-width:420px;width:100%;' +
+      'box-shadow:0 2px 24px rgba(0,0,0,.08);}' +
+      '#__gate .eyebrow{font-size:11px;letter-spacing:.12em;color:' + MUTED + ';' +
+      'margin-bottom:18px;}' +
+      '#__gate h1{font-size:22px;line-height:1.3;color:' + INK + ';' +
+      'font-weight:600;margin-bottom:10px;}' +
+      '#__gate p{font-size:14px;line-height:1.5;color:' + MUTED + ';margin-bottom:22px;}' +
+      '#__gate input{width:100%;padding:12px 14px;font-size:15px;color:' + INK + ';' +
+      'border:1px solid #ddd8cc;border-radius:8px;background:' + BG + ';outline:none;}' +
+      '#__gate input:focus{border-color:' + ACCENT + ';box-shadow:0 0 0 3px ' + ACCENT + '22;}' +
+      '#__gate button{width:100%;margin-top:12px;padding:12px;font-size:15px;' +
+      'font-weight:500;color:#fff;background:' + ACCENT + ';border:0;border-radius:8px;' +
+      'cursor:pointer;}' +
+      '#__gate button:hover{filter:brightness(1.08);}' +
+      '#__gate .err{min-height:18px;margin-top:10px;font-size:13px;color:' + ERROR + ';}' +
+      '#__gate .shake{animation:__gsh .3s;}' +
+      '@keyframes __gsh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}' +
+      '</style>' +
+      '<div class="card">' +
+      '<div class="eyebrow">' + EYEBROW + '</div>' +
+      '<h1>' + TITLE + '</h1>' +
+      '<p>' + SUBTITLE + '</p>' +
+      '<form autocomplete="on">' +
+      '<input type="password" name="password" autocomplete="current-password" ' +
+      'placeholder="Passphrase" aria-label="Passphrase" autofocus>' +
+      '<button type="submit">View the publication</button>' +
+      '<div class="err" role="alert"></div>' +
+      '</form></div>';
+
+    document.body.appendChild(wrap);
+
+    var form = wrap.querySelector('form');
+    var input = wrap.querySelector('input');
+    var err = wrap.querySelector('.err');
+    input.focus();
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      sha256Hex(input.value).then(function (h) {
+        if (h === HASH) {
+          remember();
+          wrap.remove();
+          resolve();
+        } else {
+          err.textContent = 'That passphrase does not match. Please try again.';
+          wrap.querySelector('.card').classList.remove('shake');
+          void wrap.offsetWidth;
+          wrap.querySelector('.card').classList.add('shake');
+          input.select();
+        }
+      });
+    });
+  }
+
+  window.__gate = function () {
+    // crypto.subtle is unavailable in non-secure contexts (e.g. file://).
+    // Opening the file locally already means possessing the content, so the
+    // gate would protect nothing there — skip it so local preview works.
+    if (!window.crypto || !crypto.subtle) {
+      console.warn('[gate] insecure context — gate skipped for local preview.');
+      return Promise.resolve();
+    }
+    if (remembered()) return Promise.resolve();
+    return new Promise(buildUI);
+  };
+})();
+</script>
+<!-- __GATE_END__ -->
+</head>
+<body>
+<header data-screen-label="Top bar">
+  <a class="home" href="index.html#intro">Stories from Our Changing Mountains</a>
+  <nav><a href="index.html#journey">The Journey</a><a href="index.html#figures">Summary Figures</a><a href="index.html#about">About the Publication</a></nav>
+</header>
+<main>
+  <p class="eyebrow">The 25 stories</p>
+  <h1>Every story, by theme</h1>
+  <p class="lede">Pick a theme to narrow the list, or climb through all of them in order.</p>
+  <div class="chips" id="chips"></div>
+  <p class="count" id="count" aria-live="polite">25 stories</p>
+  <div class="grid" id="grid"></div>
+  <a class="back" href="index.html#journey">Begin the ascent through all stories</a>
+</main>
+<script src="stories-data.js?v=0277bab32f"></script><script src="vendor/gsap.min.js?v=9396f25632"></script><script src="vendor/Flip.min.js?v=63c2fac781"></script>
+<script>
+(async function () {
+  'use strict';
+  if (window.__gate) await window.__gate();      // the same soft gate as the main page
+  var C = window.MRI_CONTENT;
+  gsap.registerPlugin(Flip);
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var theme = function () { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
+  var byStory = {};
+  C.STORIES.forEach(function (s) { byStory[s.num] = s; });
+  var grid = document.getElementById('grid'), chips = document.getElementById('chips'), cards = [], imgs = [];
+  fetch('art/range-dark-stations.json').then(function (r) { return r.json(); }).then(function (st) {
+    st.stations.slice().sort(function (a, b) { return a.order - b.order; }).forEach(function (s) {
+      var story = byStory[s.story];
+      var a = document.createElement('a');
+      a.className = 'card'; a.href = 'index.html#climb-' + s.order;
+      a.dataset.tags = (story.tags || []).join('|');
+      a.innerHTML = '<span class="img"><img alt="" loading="lazy" data-story="' + pad(s.story) + '"><span class="n">' + s.order + '</span></span>' +
+        '<span class="t">' + story.title + '</span><span class="k">' + (story.tags || []).join(' · ') + '</span>';
+      grid.appendChild(a); cards.push(a); imgs.push(a.querySelector('img'));
+    });
+    paint();
+  });
+  function paint() { imgs.forEach(function (im) { im.src = 'art/thumbs/story-' + im.dataset.story + '-' + theme() + '.png'; }); }
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // filtering after GSAP's flexbox-filtering demo: record, re-flow, animate the difference
+  var flip = null;
+  [null].concat(C.TAG_VOCABULARY).forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = t || 'All stories';
+    b.setAttribute('aria-pressed', t ? 'false' : 'true');
+    if (t && C.TAG_COLORS[t]) b.style.setProperty('--c', C.TAG_COLORS[t]);
+    b.addEventListener('click', function () {
+      chips.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      if (flip) flip.progress(1);
+      var state = Flip.getState(cards), n = 0;
+      cards.forEach(function (c) {
+        var keep = !t || c.dataset.tags.split('|').indexOf(t) >= 0;
+        c.classList.toggle('is-out', !keep); if (keep) n++;
+      });
+      document.getElementById('count').textContent = t ? n + ' stories on ' + t : '25 stories';
+      if (!still.matches) flip = Flip.from(state, {
+        duration: 0.6, ease: 'power1.inOut', scale: true, absolute: true,                  // adjust the slide here
+        onEnter: function (els) { return gsap.fromTo(els, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out', delay: 0.1 }); },
+        onLeave: function (els) { return gsap.to(els, { opacity: 0, scale: 0.5, duration: 0.4, ease: 'power2.out' }); }
+      });
+    });
+    chips.appendChild(b);
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && flip) flip.progress(1); });
+})();
+</script>
+<script>
+(function () {
+  var KEY = 'mri25-theme';
+  var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-13.2a1 1 0 0 1-1-1V1.4a1 1 0 1 1 2 0v1.4a1 1 0 0 1-1 1zm0 18.8a1 1 0 0 1-1-1v-1.4a1 1 0 1 1 2 0v1.4a1 1 0 0 1-1 1zM3.8 12a1 1 0 0 1-1 1H1.4a1 1 0 1 1 0-2h1.4a1 1 0 0 1 1 1zm18.8 0a1 1 0 0 1-1 1h-1.4a1 1 0 1 1 0-2h1.4a1 1 0 0 1 1 1zM5.6 5.6a1 1 0 0 1-1.4 0l-1-1a1 1 0 0 1 1.4-1.4l1 1a1 1 0 0 1 0 1.4zm14.2 14.2a1 1 0 0 1-1.4 0l-1-1a1 1 0 0 1 1.4-1.4l1 1a1 1 0 0 1 0 1.4zM4.2 19.8a1 1 0 0 1 0-1.4l1-1a1 1 0 0 1 1.4 1.4l-1 1a1 1 0 0 1-1.4 0zM18.4 5.6a1 1 0 0 1 0-1.4l1-1a1 1 0 0 1 1.4 1.4l-1 1a1 1 0 0 1-1.4 0z"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.3A9 9 0 1 1 10.7 3a7 7 0 0 0 10.3 10.3z"/></svg>';
+
+  function build() {
+    if (document.getElementById('mri-theme')) return true;
+    if (!document.body) return false;
+    var b = document.createElement('button');
+    b.id = 'mri-theme';
+    b.type = 'button';
+    document.body.appendChild(b);
+    paint(b);
+    align(b);
+    watchReader(b);
+    window.addEventListener('resize', function () { align(b); });
+    b.addEventListener('click', function () {
+      var now = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', now);
+      try { localStorage.setItem(KEY, now); } catch (e) {}
+      paint(b);
+      align(b);
+      window.dispatchEvent(new CustomEvent('mri-theme', { detail: now }));
+    });
+    return true;
+  }
+
+  /* Sit on the menu's line. The header's height changes with the viewport and
+     the menu wraps on narrow screens, so this is measured rather than guessed:
+     the control is centred on the navigation and its right edge is brought to
+     the navigation's own, which is what puts it in the page's margin instead
+     of hard against the window. */
+  function align(b) {
+    var nav = document.querySelector('header nav');
+    if (!nav) return;
+    var n = nav.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (!n.height || !r.height) return;
+    /* measure where the menu sits at rest, even while the bar is slid away */
+    var hdr = nav.closest('header'), shift = 0;
+    if (hdr && window.DOMMatrix) {
+      var tf = getComputedStyle(hdr).transform;
+      if (tf && tf !== 'none') shift = new DOMMatrix(tf).m42;
+    }
+    var top = n.top - shift + (n.height - r.height) / 2;
+    b.style.top = Math.max(6, Math.round(top)) + 'px';
+    b.style.right = Math.max(10, Math.round(window.innerWidth - n.right)) + 'px';
+  }
+
+  /* The story reader is a full-height panel over the page. The switch would
+     float on top of it, offering a choice about a page the reader can no
+     longer see — so it stands down while a story is open, and comes back when
+     the story closes. The overlay only exists in the DOM while open, which is
+     what this watches for. */
+  function watchReader(b) {
+    function apply() {
+      var open = !!document.querySelector('[data-screen-label="Story overlay"]');
+      b.style.display = open ? 'none' : '';
+    }
+    apply();
+    new MutationObserver(apply).observe(document.body,
+      { childList: true, subtree: true });
+  }
+
+  function paint(b) {
+    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    /* the control names what it will do, not what is showing */
+    b.innerHTML = (light ? MOON : SUN) +
+      '<span class="mri-theme-label">' + (light ? 'Dark' : 'Light') + '</span>';
+    b.setAttribute('aria-label', 'Switch to ' + (light ? 'dark' : 'light') + ' mode');
+  }
+
+  if (!build()) {
+    var t0 = Date.now();
+    (function retry() {
+      if (build() || Date.now() - t0 > 20000) return;
+      setTimeout(retry, 60);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
