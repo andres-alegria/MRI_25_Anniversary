@@ -13,7 +13,9 @@
         scrolly's areas). The route traces itself to each story's station as
         that story opens, and the station's number appears on the path.
      4. The 25 numbers at the top of the reader jump to any story, and the
-        theme tabs below them filter the numbers.
+        theme tabs below them filter the numbers. On a phone only one line
+        stays pinned (back, the story count, next, "All stops"); the numbers
+        and tabs open in a sheet from the bottom.
      5. A story's text keeps its authors' numbered citations; its
         "Bibliography" link opens the reference list as a page of its own
         (a modal dialog), and only on that click.
@@ -164,7 +166,14 @@
     var head = el('div', 'climb-head');
     var numsEl = el('div', 'climb-nums'); numsEl.setAttribute('aria-label', 'Jump to a story');
     var tabsEl = el('div', 'climb-tabs'); tabsEl.setAttribute('aria-label', 'Show only the stories on one theme');
-    head.append(numsEl, tabsEl);
+    // phones pin only this line; the numbers and theme tabs open in a sheet from "All stops"
+    var brief = el('div', 'climb-brief',
+      '<button type="button" class="climb-step" data-d="-1">‹</button>' +
+      '<p class="climb-count"></p>' +
+      '<button type="button" class="climb-step" data-d="1">›</button>' +
+      '<span class="climb-on"></span>' +
+      '<button type="button" class="climb-all" aria-haspopup="dialog">All stops</button>');   // adjust the button's words here
+    head.append(brief, numsEl, tabsEl);
     var cardsEl = el('div');
     reader.append(head, cardsEl);
     climb.append(stage, reader);
@@ -256,8 +265,63 @@
           onEnter: function (els) { return gsap.fromTo(els, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out', delay: 0.08 }); },
           onLeave: function (els) { return gsap.to(els, { opacity: 0, scale: 0.5, duration: 0.3, ease: 'power2.out' }); }
         });
+        paintBrief();
       });
       tabsEl.appendChild(b);
+    });
+
+    /* ----- phones: one pinned line, and every stop in a sheet ----- */
+    var steps = brief.querySelectorAll('.climb-step'), countEl = brief.querySelector('.climb-count');
+    var onEl = brief.querySelector('.climb-on'), allBtn = brief.querySelector('.climb-all'), stopsDlg = null;
+    function listed(i) { return i >= 0 && i < N && !nums[i].classList.contains('is-out'); }
+    function neighbour(from, d) { var i = from + d; while (i >= 0 && i < N && !listed(i)) i += d; return listed(i) ? i : -1; }
+    function paintBrief() {
+      var at = Math.max(active, 0), on = tabsEl.querySelector('.climb-tab[aria-pressed="true"]');
+      var only = on && on !== tabsEl.firstElementChild ? on : null;              // a theme filter is on
+      countEl.innerHTML = '<span class="climb-sr">Story </span>' + (at + 1) +
+        '<span class="climb-of"><span aria-hidden="true"> / </span><span class="climb-sr"> of </span>' + N + '</span>';
+      onEl.textContent = only ? only.textContent : '';
+      onEl.style.setProperty('--c', only ? only.style.getPropertyValue('--c') : '');
+      [neighbour(at, -1), neighbour(Math.max(active, -1), 1)].forEach(function (i, s) {
+        steps[s].disabled = i < 0;
+        steps[s].setAttribute('aria-label', (s ? 'Next story' : 'Previous story') +
+          (i < 0 ? '' : ': ' + stations[i].order + ', ' + byStory[stations[i].story].title));
+      });
+    }
+    steps.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = +b.getAttribute('data-d'), i = neighbour(d < 0 ? Math.max(active, 0) : Math.max(active, -1), d);
+        if (i >= 0) jump(i);
+      });
+    });
+    function stopsHome() {                                    // the numbers and tabs go back into the header
+      if (numsEl.parentNode !== head) head.append(numsEl, tabsEl);
+    }
+    // No overflow lock on the page while the sheet is open (unlike the bibliography): with one, the tabs'
+    // Flip animation inside the sheet threw the page back to the top. A drag on the backdrop is stopped
+    // instead, and the sheet's own overscroll-behavior keeps its scrolling to itself.
+    allBtn.addEventListener('click', function () {
+      if (!stopsDlg) {
+        stopsDlg = el('dialog', 'climb-stops', '<div class="climb-stops-page"><div class="climb-stops-head">' +
+          '<h2 id="climb-stops-title">All stops</h2>' +
+          '<button type="button" class="climb-stops-close" aria-label="Close">×</button></div></div>');
+        stopsDlg.setAttribute('aria-labelledby', 'climb-stops-title');
+        stopsDlg.querySelector('.climb-stops-close').addEventListener('click', function () { stopsDlg.close(); });
+        stopsDlg.addEventListener('click', function (e) {
+          if (e.target === stopsDlg) stopsDlg.close();                                  // a tap on the backdrop
+          else if (e.target.closest('.climb-num')) { stopsHome(); stopsDlg.close(); }    // a stop: close first, then its own jump runs
+        }, true);
+        stopsDlg.addEventListener('touchmove', function (e) { if (e.target === stopsDlg) e.preventDefault(); }, { passive: false });
+        stopsDlg.addEventListener('close', function () { stopsHome(); allBtn.focus({ preventScroll: true }); });
+        climb.appendChild(stopsDlg);                         // inside the climb, so it takes the route's colours
+      }
+      stopsDlg.firstChild.append(numsEl, tabsEl);
+      stopsDlg.showModal();
+      var cur = nums[Math.max(active, 0)];
+      if (cur) cur.focus({ preventScroll: true });
+    });
+    matchMedia('(min-width: 960px)').addEventListener('change', function (m) {   // widened past the phone layout: the sheet goes
+      if (m.matches && stopsDlg && stopsDlg.open) stopsDlg.close();
     });
 
     /* ----- the theme: the plate, the route's colours and the clips follow it ----- */
@@ -335,6 +399,7 @@
 
     /* ----- which story is open: the route traces to it ----- */
     var active = -2, path = { p: 0 }, shown = new Array(N).fill(false), traceTw = null, starts = [];
+    paintBrief();
     function measure() {
       starts = stations.map(function (_, i) {
         return i === 0 ? absTop(climb) - bar + runway() * 0.85 : absTop(wraps[i]) - innerHeight * CLIMB.opensAt;
@@ -361,6 +426,7 @@
         if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       });
       marks.forEach(function (g, k) { g.classList.toggle('is-current', k === i); });
+      paintBrief();
       var target = i < 0 ? 0 : Ls[i], span = Math.abs(target - path.p) / total;
       traceTw = gsap.to(path, {
         p: target, overwrite: true, onUpdate: draw, onComplete: draw, ease: 'power2.inOut',

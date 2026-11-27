@@ -195,3 +195,66 @@ html.climb-lock { overflow: hidden; }
   .climb-head, .climb-card { border-left: 0; box-shadow: none; padding-left: 20px; padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .climb-pulse { animation: none; } .climb-bibdlg { transform: none; transition: opacity .15s linear; } }
+
+/* ---- phones: one pinned line instead of all 25 numbers and the theme tabs ----
+   Back, the story count, next, the theme filter if one is on, and "All stops",
+   which opens the numbers and tabs in a sheet from the bottom. Wider screens
+   keep the full header. */
+.climb-brief { display: none; }
+@media (max-width: 959px) {
+  .climb-head { padding: 6px 14px 6px 6px; }                                         /* adjust the pinned line's padding here */
+  .climb-head > .climb-nums, .climb-head > .climb-tabs { display: none; }
+  .climb-brief { display: flex; align-items: center; gap: 2px; min-height: 44px; }
+}
+.climb-step {
+  flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  color: var(--mri-text); font: 400 26px/1 Jost, 'Century Gothic', system-ui, sans-serif;   /* adjust the arrows here */
+}
+.climb-step:disabled { opacity: .3; cursor: default; }
+.climb-count {
+  flex: none; margin: 0; min-width: 4.2em; text-align: center; color: var(--mri-text);
+  font: 600 14px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;   /* adjust the count's type here */
+}
+.climb-of { color: var(--mri-text-dim); font-weight: 500; }
+.climb-on {
+  min-width: 0; margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 400 13.5px Jost, 'Century Gothic', system-ui, sans-serif; color: var(--c, var(--mri-text-dim));
+}
+.climb-all {
+  flex: none; margin-left: auto; height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--mri-line); background: transparent; color: var(--mri-text);
+  font: 500 13px Inter, system-ui, sans-serif;                                       /* adjust the button here */
+}
+.climb-step:focus-visible, .climb-all:focus-visible, .climb-stops-close:focus-visible { outline: 2px solid var(--mri-accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .climb-all:hover { border-color: var(--mri-text-dim); } }
+.climb-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* the sheet: every stop and theme, one tap away */
+.climb-stops {
+  box-sizing: border-box; width: 100%; max-width: 100%; max-height: 82vh; margin: auto 0 0; padding: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--mri-panel); color: var(--mri-text);
+  border: 0; border-top: 1px solid var(--mri-line); border-radius: 14px 14px 0 0;
+  font-family: Jost, 'Century Gothic', system-ui, sans-serif;
+  transform: none; transition: transform .26s cubic-bezier(.22, 1, .36, 1);          /* adjust the sheet's slide here */
+}
+@starting-style { .climb-stops[open] { transform: translateY(100%); } }
+.climb-stops::backdrop { background: rgba(2, 10, 17, .6); }                           /* adjust the dimming here */
+.climb-stops-page { padding: 0 20px 28px; }
+.climb-stops-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0 12px; background: var(--mri-panel);
+}
+.climb-stops-head h2 { margin: 0; font: 600 18px Jost, 'Century Gothic', system-ui, sans-serif; }
+.climb-stops-close {
+  flex: none; width: 40px; height: 40px; margin-right: -6px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--mri-line); background: var(--mri-panel); color: var(--mri-text); font: 400 20px/1 Jost, sans-serif;
+}
+.climb-stops .climb-nums { gap: 8px; min-height: calc(4 * 40px + 3 * 8px); }        /* four rows held open, so filtering never moves the sheet */
+.climb-stops .climb-num { width: 40px; height: 40px; font-size: 14px; }             /* adjust the stop buttons here */
+.climb-stops .climb-tabs { gap: 0 18px; margin-top: 18px; }
+.climb-stops .climb-tab { padding: 8px 0; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  .climb-stops { transition: opacity .15s linear; }
+  @starting-style { .climb-stops[open] { transform: none; opacity: 0; } }
+}
