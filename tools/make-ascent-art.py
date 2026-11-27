@@ -41,10 +41,13 @@ SMOOTH_PULL = 0.38            # how far the curve follows each end's heading, as
 # the climb from 14 to 15 and merged with it above station 14; it now crosses
 # the slope further east, well clear of it. (10, 11), (22, 23) and (23, 24) are
 # legs the renumbering of 27 Nov 2026 created; each keeps its own line without
-# the planner's spikes, as does (21, 22). Keys are climb numbers (the order of
-# story.STATIONS), so renumbering the climb again moves them onto other legs:
-# check each one after a renumbering. Adjust the waypoints here.
-ROUTE_VIA = {(10, 11): [(858, 901), (837, 915), (825, 950), (822, 995)],              # was a notch below 10
+# the planner's spikes, as do (6, 7), (12, 13) and (21, 22). Keys are climb
+# numbers (the order of story.STATIONS), so renumbering the climb again moves
+# them onto other legs: check each one after a renumbering. Adjust the
+# waypoints here.
+ROUTE_VIA = {(6, 7): [(1396, 752), (1384, 786), (1362, 774), (1336, 740), (1300, 731), (1262, 718), (1243, 724)],   # had two notches past the dam
+             (10, 11): [(858, 901), (837, 915), (825, 950), (822, 995)],              # was a notch below 10
+             (12, 13): [(693, 899), (680, 884), (676, 866), (681, 846), (690, 832)],  # was a hook above 12
              (15, 16): [(516, 531)],                          # was a sharp V dipping onto the 14-15 climb
              (16, 17): [(592, 545), (640, 592), (688, 634)],
              (21, 22): [(905, 566), (914, 547), (925, 532)],                          # was a spike dropping off the climb
