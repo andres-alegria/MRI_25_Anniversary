@@ -890,8 +890,11 @@ __THEMES__
   #mri-theme svg { width: 14px; height: 14px; display: block; fill: currentColor; }
   #mri-theme .mri-theme-label { display: inline-block; }
   @media (max-width: 720px) {
-    /* on a phone the label would crowd the logo; the icon carries it */
-    #mri-theme { padding: 8px; gap: 0; }
+    /* on a phone the label would crowd the logo; the icon carries it. Its place
+       is fixed here rather than measured: a measurement taken while the page is
+       still settling (fonts, a rotation) could park it on top of the menu.
+       The menu's padding-right keeps this corner free. Adjust it here. */
+    #mri-theme { padding: 8px; gap: 0; top: 14px !important; right: 16px !important; }
     #mri-theme .mri-theme-label { display: none; }
 
     /* a smaller mark on a phone, so the bar stays short; !important because
@@ -1149,9 +1152,13 @@ THEME_TOGGLE = """<script>
     b.type = 'button';
     document.body.appendChild(b);
     paint(b);
-    align(b);
     watchReader(b);
-    window.addEventListener('resize', function () { align(b); });
+    /* measure again once the menu has been drawn and its font has arrived, and
+       after every resize once the new layout has settled */
+    var tries = 0;
+    (function settle() { if (!align(b) && ++tries < 100) setTimeout(settle, 100); })();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { align(b); });
+    window.addEventListener('resize', function () { align(b); requestAnimationFrame(function () { align(b); }); });
     b.addEventListener('click', function () {
       var now = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', now);
@@ -1170,9 +1177,9 @@ THEME_TOGGLE = """<script>
      of hard against the window. */
   function align(b) {
     var nav = document.querySelector('header nav');
-    if (!nav) return;
+    if (!nav) return false;
     var n = nav.getBoundingClientRect(), r = b.getBoundingClientRect();
-    if (!n.height || !r.height) return;
+    if (!n.height || !r.height) return false;
     /* measure where the menu sits at rest, even while the bar is slid away */
     var hdr = nav.closest('header'), shift = 0;
     if (hdr && window.DOMMatrix) {
@@ -1182,6 +1189,7 @@ THEME_TOGGLE = """<script>
     var top = n.top - shift + (n.height - r.height) / 2;
     b.style.top = Math.max(6, Math.round(top)) + 'px';
     b.style.right = Math.max(10, Math.round(window.innerWidth - n.right)) + 'px';
+    return true;
   }
 
   /* The story reader is a full-height panel over the page. The switch would

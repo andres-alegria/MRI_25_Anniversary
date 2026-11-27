@@ -120,22 +120,25 @@ STORIES = {
         folder='9. ', start=4,
         authors=[('Joyce Kimutai', 'Kenya Meteorological Services Authority and World Weather Attribution, '
                                    'Imperial College London')],
-        figures=[
-            dict(after='Managing these interconnected risks requires knowing', kind='fig',
-                 src='IMG_20240110_133710_476.jpg', out='story-09-weather-station.jpg',
-                 box=(0, 0, 1, 0.88),                                  # drops the phone's camera watermark
-                 alt='A fenced automatic weather station on a lawn; its sign reads Kenya Water Security and '
-                     'Climate Resilience Project, Automatic Weather Station, Nzoia Sugar Factory.'),
-            dict(after='Strengthening mountain observation systems', kind='gallery',
-                 items=[
-                     dict(src='IMG-20240124-WA0030.jpg', out='story-09-rain-gauge-a.jpg', aspect=(3, 4),
-                          alt='A man checks his phone beside a manual rain gauge in a fenced field.'),
-                     dict(src='IMG_20240111_151857_786.jpg', out='story-09-rain-gauge-b.jpg',
-                          aspect=(3, 4), centre=(0.5, 0.53),             # the people, without the watermark
-                          alt='Three people beside a manual rain gauge on a concrete base, one holding its '
-                              'measuring cylinder; farm machinery behind.'),
-                 ]),
-        ],
+        # Its three photos (a weather station, two rain-gauge scenes) came without captions or a
+        # credit, so they are held back until the author sends them (27 Nov 2026). To restore
+        # them, uncomment these lines and re-run the import.
+        # figures=[
+        #     dict(after='Managing these interconnected risks requires knowing', kind='fig',
+        #          src='IMG_20240110_133710_476.jpg', out='story-09-weather-station.jpg',
+        #          box=(0, 0, 1, 0.88),                                  # drops the phone's camera watermark
+        #          alt='A fenced automatic weather station on a lawn; its sign reads Kenya Water Security and '
+        #              'Climate Resilience Project, Automatic Weather Station, Nzoia Sugar Factory.'),
+        #     dict(after='Strengthening mountain observation systems', kind='gallery',
+        #          items=[
+        #              dict(src='IMG-20240124-WA0030.jpg', out='story-09-rain-gauge-a.jpg', aspect=(3, 4),
+        #                   alt='A man checks his phone beside a manual rain gauge in a fenced field.'),
+        #              dict(src='IMG_20240111_151857_786.jpg', out='story-09-rain-gauge-b.jpg',
+        #                   aspect=(3, 4), centre=(0.5, 0.53),             # the people, without the watermark
+        #                   alt='Three people beside a manual rain gauge on a concrete base, one holding its '
+        #                       'measuring cylinder; farm machinery behind.'),
+        #          ]),
+        # ],
     ),
     21: dict(
         folder='21. ', start=7,
