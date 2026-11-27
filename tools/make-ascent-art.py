@@ -39,9 +39,17 @@ SMOOTH_PULL = 0.38            # how far the curve follows each end's heading, as
 # Stretches redrawn through waypoints (plate units), as a smooth curve from one
 # station to the next. (16, 17): coming down from 16 the route ran alongside
 # the climb from 14 to 15 and merged with it above station 14; it now crosses
-# the slope further east, well clear of it. Adjust the waypoints here.
-ROUTE_VIA = {(15, 16): [(516, 531)],                          # was a sharp V dipping onto the 14-15 climb
-             (16, 17): [(592, 545), (640, 592), (688, 634)]}
+# the slope further east, well clear of it. (10, 11), (22, 23) and (23, 24) are
+# legs the renumbering of 27 Nov 2026 created; each keeps its own line without
+# the planner's spikes, as does (21, 22). Keys are climb numbers (the order of
+# story.STATIONS), so renumbering the climb again moves them onto other legs:
+# check each one after a renumbering. Adjust the waypoints here.
+ROUTE_VIA = {(10, 11): [(858, 901), (837, 915), (825, 950), (822, 995)],              # was a notch below 10
+             (15, 16): [(516, 531)],                          # was a sharp V dipping onto the 14-15 climb
+             (16, 17): [(592, 545), (640, 592), (688, 634)],
+             (21, 22): [(905, 566), (914, 547), (925, 532)],                          # was a spike dropping off the climb
+             (22, 23): [(968, 518), (1040, 556), (1120, 569), (1200, 598), (1248, 585)],   # was a zig-zag across the glacier
+             (23, 24): [(1279, 530), (1285, 500)]}                                    # was a hook below 23 and a V past 24
 
 # Things on the plate the ascent leaves out: the label and arrows for the
 # moist westerlies (labels.winds), top left of the plate.
