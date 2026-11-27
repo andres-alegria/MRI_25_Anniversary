@@ -430,7 +430,7 @@ const STORIES = [
     authors: [{ name: 'Amina Maharjan', institution: 'ICIMOD' }],
     status: 'draft',
     image: {
-      src: 'images/migration-sindhupalchowk.png',
+      src: 'images/migration-sindhupalchowk.png', w: 454, h: 642,
       alt: 'Map of migration destinations from Sindhupalchowk district, Nepal.',
       caption: 'Migration destinations recorded from Sindhupalchowk district, Nepal — a spread that would have been unimaginable a generation ago.'
     },
@@ -568,7 +568,7 @@ const STORIES = [
     ],
     status: 'draft',
     image: {
-      src: 'images/blatten-swisstopo.jpg',
+      src: 'images/blatten-swisstopo.jpg', w: 1600, h: 2400,
       alt: 'Aerial view of the rock-ice avalanche that destroyed the village of Blatten in the Swiss Alps.',
       caption: 'The rock-ice avalanche which destroyed the historical village of Blatten on 28 May 2025. Photo © swisstopo, 30.05.2025'
     },

@@ -102,7 +102,7 @@
 .climb-body h4 { font: 600 18px Jost, 'Century Gothic', system-ui, sans-serif; margin: 26px 0 10px; color: var(--mri-text); }
 .climb-body blockquote { margin: 22px 0; padding: 0 0 0 18px; border-left: 2px solid var(--mri-line); font-size: 19px; font-style: italic; color: var(--mri-text); }
 .climb-card figure { margin: 6px 0 22px; }
-.climb-card figure img { width: 100%; border-radius: 4px; display: block; background: #fff; }
+.climb-card figure img { width: 100%; height: auto; border-radius: 4px; display: block; background: #fff; }   /* height: auto keeps each photo's proportions; its width and height only reserve the space */
 .climb-card figcaption { margin-top: 8px; font: 400 12.5px/1.45 Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
 .climb-pending { color: var(--mri-text-dim); font-style: italic; }
 
