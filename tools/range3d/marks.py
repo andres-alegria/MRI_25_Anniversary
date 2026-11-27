@@ -68,6 +68,15 @@ ROLES = {
     'manyatta': (('manyatta',), 0.62, 'thatch'),
     'plane':   (('plane',), 0.75, 'ink'),
     'watcher': (('binoculars',), 1.0, 'figure'),
+    # the ready stories' clips (storyclips.py, Nov 2026): Gan Khoon Lay's farm
+    # and garden figures, the same hand as every person above, and two more of
+    # Izwar Muis's Mammal Glyph animals
+    'woman': (('woman',), 1.0, 'figure'),
+    'gardener': (('gardener',), 1.0, 'figure'),
+    'digger': (('digger',), 1.0, 'figure'),
+    'grower': (('grower',), 1.0, 'figure'),
+    'goat': (('goat',), 0.6, 'animal'),
+    'horse': (('horse',), 1.0, 'animal'),
 }
 # How much larger than true scale the library marks are drawn. At true scale a
 # person on a clip is 38 px of an 1800 px drawing, which the page shows at a
