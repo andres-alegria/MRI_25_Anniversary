@@ -14,6 +14,9 @@
         that story opens, and the station's number appears on the path.
      4. The 25 numbers at the top of the reader jump to any story, and the
         theme tabs below them filter the numbers.
+     5. A story's text keeps its authors' numbered citations; its
+        "Bibliography" link opens the reference list as a page of its own
+        (a modal dialog), and only on that click.
 
    Like embeds.js and motion.js, this file sits outside the page bundle: a
    Claude Design re-export never touches it, and deleting it leaves the page
@@ -56,6 +59,55 @@
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     if (parent) parent.appendChild(e);
     return e;
+  }
+
+  /* ----- a story's blocks (stories-data.js) ----- */
+  function attr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function pic(d, eager) {                                   // width/height hold the layout before the photo arrives
+    return '<img alt="' + attr(d.alt) + '" src="' + attr(d.src) + '"' + (d.w ? ' width="' + d.w + '" height="' + d.h + '"' : '') +
+      ' loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async">';
+  }
+  function cap(x) { return x ? '<figcaption>' + x + '</figcaption>' : ''; }
+  function block(bk) {
+    switch (bk.t) {
+      case 'sub': return '<h4>' + bk.x + '</h4>';
+      case 'quote': return '<blockquote>' + bk.x + '</blockquote>';
+      case 'note': return '<p class="climb-note">' + bk.x + '</p>';
+      case 'fig': return '<figure class="climb-fig' + (bk.h > bk.w ? ' is-tall' : '') + '">' + pic(bk) + cap(bk.caption) + '</figure>';
+      case 'gallery': return '<figure class="climb-gallery"><div class="climb-gallery-grid">' +
+        bk.items.map(function (it) { return '<figure>' + pic(it) + cap(it.caption) + '</figure>'; }).join('') + '</div>' + cap(bk.caption) + '</figure>';
+      case 'zones': return '<figure class="climb-zones"><ol>' +              // one band per zone, the top of the mountain first
+        bk.items.map(function (z) {
+          return '<li><span class="climb-zone-text"><span class="climb-zone-name">' + z.name + '</span><span class="climb-zone-range">' + z.range + '</span></span>' +
+            pic({ src: z.src, w: z.w, h: z.h, alt: '' }) + '</li>';
+        }).join('') + '</ol>' + cap(bk.caption) + '</figure>';
+      default: return '<p>' + bk.x + '</p>';
+    }
+  }
+
+  /* ----- a story's bibliography: its own page, opened only from the story's "Bibliography" link ----- */
+  var bib = null, bibFrom = null;
+  function openBib(story, order, from) {
+    if (!bib) {
+      bib = el('dialog', 'climb-bibdlg');
+      bib.setAttribute('aria-labelledby', 'climb-bib-title');
+      bib.addEventListener('click', function (e) { if (e.target === bib) bib.close(); });   // a click on the backdrop
+      bib.addEventListener('close', function () {
+        document.documentElement.classList.remove('climb-lock');
+        if (bibFrom) bibFrom.focus({ preventScroll: true });
+      });
+      document.body.appendChild(bib);
+    }
+    bibFrom = from;
+    bib.innerHTML = '<div class="climb-bibpage">' +
+      '<button type="button" class="climb-bib-close" aria-label="Close the bibliography">×</button>' +
+      '<h2 id="climb-bib-title">Bibliography</h2>' +
+      '<p class="climb-bib-of">Story ' + order + ': ' + story.title + '</p>' +
+      '<ol>' + story.refs.map(function (r) { return '<li value="' + r.n + '">' + r.x + '</li>'; }).join('') + '</ol></div>';
+    bib.querySelector('.climb-bib-close').addEventListener('click', function () { bib.close(); });
+    document.documentElement.classList.add('climb-lock');
+    bib.showModal();
+    bib.scrollTop = 0;
   }
 
   /* the stylesheet first: the layout is measured, so it must have applied */
@@ -169,16 +221,20 @@
         '<div class="climb-clip"><img alt="" loading="' + (k < 2 ? 'eager' : 'lazy') + '" data-story="' + pad(s.story) + '"></div>';
       if (story.status === 'draft') {
         if (story.lead) html += '<p class="climb-lead">' + story.lead + '</p>';
-        if (story.image) html += '<figure><img alt="' + (story.image.alt || '') + '" src="' + story.image.src + '">' +
+        if (story.image) html += '<figure>' + pic(story.image, k < 2) +
           (story.image.caption ? '<figcaption>' + story.image.caption + '</figcaption>' : '') + '</figure>';
-        html += '<div class="climb-body">' + (story.body || []).map(function (bk) {
-          return bk.t === 'quote' ? '<blockquote>' + bk.x + '</blockquote>' : bk.t === 'sub' ? '<h4>' + bk.x + '</h4>' : '<p>' + bk.x + '</p>';
-        }).join('') + '</div>';
+        html += '<div class="climb-body">' + (story.body || []).map(block).join('') +
+          (story.refs && story.refs.length
+            ? '<p class="climb-bib"><button type="button" class="climb-bib-open" aria-haspopup="dialog">Bibliography</button>' +   // adjust the link's words here
+              '<span>' + story.refs.length + ' references</span></p>'
+            : '') + '</div>';
       } else {
         html += '<p class="climb-pending">' + C.PENDING_TEXT + '</p>';
       }
       var w = el('div', 'climb-wrap'), c = el('article', 'climb-card', html);
       c.id = 'climb-story-' + s.order;
+      var bb = c.querySelector('.climb-bib-open');
+      if (bb) bb.addEventListener('click', function () { openBib(story, s.order, bb); });
       w.appendChild(c); cardsEl.appendChild(w);
       wraps.push(w); cards.push(c); clips.push(c.querySelector('.climb-clip img'));
     });
