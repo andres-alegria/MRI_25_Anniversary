@@ -22,12 +22,12 @@
   },
   {
    "order": 3,
-   "story": 21,
-   "what": "mine",
-   "x": 1659.8,
-   "y": 821.1,
-   "anchor_x": 1659.8,
-   "anchor_y": 847.1
+   "story": 5,
+   "what": "huertas",
+   "x": 1551.4,
+   "y": 780.2,
+   "anchor_x": 1551.4,
+   "anchor_y": 806.2
   },
   {
    "order": 4,
@@ -85,21 +85,21 @@
   },
   {
    "order": 10,
-   "story": 5,
-   "what": "canal",
-   "x": 985.2,
-   "y": 927.2,
-   "anchor_x": 985.2,
-   "anchor_y": 953.2
-  },
-  {
-   "order": 11,
    "story": 8,
    "what": "terraces",
    "x": 879.9,
    "y": 856.0,
    "anchor_x": 879.9,
    "anchor_y": 882.0
+  },
+  {
+   "order": 11,
+   "story": 9,
+   "what": "water tower",
+   "x": 818.3,
+   "y": 1009.6,
+   "anchor_x": 818.3,
+   "anchor_y": 1035.6
   },
   {
    "order": 12,
@@ -166,24 +166,15 @@
   },
   {
    "order": 19,
-   "story": 4,
-   "what": "village",
-   "x": 952.7,
-   "y": 820.2,
-   "anchor_x": 952.7,
-   "anchor_y": 846.2
+   "story": 21,
+   "what": "glacial lake",
+   "x": 952.4,
+   "y": 738.7,
+   "anchor_x": 952.4,
+   "anchor_y": 764.7
   },
   {
    "order": 20,
-   "story": 9,
-   "what": "moraine lake",
-   "x": 935.3,
-   "y": 711.3,
-   "anchor_x": 935.3,
-   "anchor_y": 737.3
-  },
-  {
-   "order": 21,
    "story": 23,
    "what": "retreat lines",
    "x": 965.0,
@@ -192,7 +183,7 @@
    "anchor_y": 667.3
   },
   {
-   "order": 22,
+   "order": 21,
    "story": 1,
    "what": "glacier",
    "x": 906.0,
@@ -201,13 +192,22 @@
    "anchor_y": 590.2
   },
   {
-   "order": 23,
+   "order": 22,
    "story": 3,
    "what": "high station",
    "x": 934.1,
    "y": 465.3,
    "anchor_x": 934.1,
    "anchor_y": 491.3
+  },
+  {
+   "order": 23,
+   "story": 4,
+   "what": "vega",
+   "x": 1269.7,
+   "y": 523.2,
+   "anchor_x": 1269.7,
+   "anchor_y": 549.2
   },
   {
    "order": 24,

@@ -18,17 +18,23 @@ f1 = K.f1
 # --- the stations — (editorial story number, x, y, what stands there) --------
 # listed in route order: the trail visits them in this sequence. Adjust here.
 STATIONS = [
+    # The climb, in order: (story, x, y, what), the place in the block's own
+    # 0–1 coordinates. Stories 4, 5, 9 and 21 moved on 27 Nov 2026 to the
+    # places their bespoke zoom clips show (storyclips.CLIPS), and the order was
+    # redone so the trail still climbs: each went in where it lengthens the
+    # trail least. After any change run tools/restation.py, then
+    # tools/make-ascent-art.py and tools/make-plate-js.py.
     (16, 0.495, 0.095, 'town'),               # Urbanisation & infrastructure
     (10, 0.700, 0.100, 'paddies'),            # Agriculture & food systems
-    (21, 0.895, 0.215, 'mine'),               # Legal action & mountain justice
+    (5,  0.821, 0.246, 'huertas'),            # Water towers & downstream dependencies (was the canal, 0.372 0.300)
     (12, 0.775, 0.270, 'village'),            # Gender & social equity
     (18, 0.835, 0.330, 'pastures'),           # Land tenure & mountain governance
     (19, 0.785, 0.410, 'dam'),                # Hydropower & energy transitions
     (7,  0.620, 0.360, 'forest'),             # Forests, soils & carbon dynamics
     (22, 0.545, 0.275, 'viewpoint'),          # Mountains & the arts
     (11, 0.470, 0.252, 'monastery'),          # Cultural landscapes & heritage
-    (5,  0.372, 0.300, 'canal'),              # Water towers & downstream dependencies
     (8,  0.300, 0.330, 'terraces'),           # Adaptation & resilience
+    (9,  0.190, 0.230, 'water tower'),        # Cascading hazards & risks (was the moraine lake, 0.448 0.505)
     (14, 0.130, 0.305, 'abandoned terraces'), # Demographic change & migration
     (6,  0.205, 0.440, 'restored slope'),     # Ecosystems & nature-based solutions
     (17, 0.255, 0.585, 'herders'),            # Indigenous & local knowledge
@@ -36,11 +42,11 @@ STATIONS = [
     (24, 0.300, 0.812, 'snowfield'),          # Snow dynamics
     (2,  0.355, 0.665, 'weather station'),    # Mountain observation systems
     (13, 0.335, 0.505, 'lodge'),              # Tourism
-    (4,  0.405, 0.405, 'village'),            # Social dimensions of glacier loss
-    (9,  0.448, 0.505, 'moraine lake'),       # Cascading hazards & risks
+    (21, 0.436, 0.459, 'glacial lake'),       # Legal action & mountain justice (was the mine, 0.895 0.215)
     (23, 0.505, 0.560, 'retreat lines'),      # Future scenarios for mountain regions
     (1,  0.530, 0.690, 'glacier'),            # Glaciers
     (3,  0.600, 0.770, 'high station'),       # Elevation-dependent warming
+    (4,  0.783, 0.594, 'vega'),               # Social dimensions of glacier loss (was the village, 0.405 0.405)
     (15, 0.835, 0.650, 'border pass'),        # Peacebuilding & transboundary cooperation
     (20, 0.700, 0.800, 'summit'),             # Mountains in global frameworks
 ]
