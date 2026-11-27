@@ -786,7 +786,7 @@ __THEMES__
      spacing here. */
   [data-mri-hero] {
     padding: clamp(36px, 5vw, 64px) clamp(16px, 3.5vw, 44px) clamp(32px, 4.5vw, 56px);
-    min-height: calc(100vh - var(--mri-bar-h, 64px));   /* the opening has a screen to itself */
+    min-height: calc(100vh - var(--mri-bar-h, 60px));   /* the opening has a screen to itself; TOP_BAR measures the bar, 60px is its usual height */
     display: flex; flex-direction: column; justify-content: center;
   }
   [data-mri-hero] > [data-mri-hero-row] { width: 100%; }
@@ -1266,6 +1266,16 @@ TOP_BAR = """<script>
 
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
+  /* measure the bar as soon as the page has drawn it, not only on the first
+     scroll: until then the opening screen counts a guessed bar height, and
+     everything below it moved when the real one arrived */
+  var tries = 0;
+  (function settle() {
+    var b = bar();
+    if (b && b.offsetHeight) update();
+    else if (++tries < 100) setTimeout(settle, 100);
+  })();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   /* a keyboard reader tabbing into the menu always finds it on screen */
   document.addEventListener('focusin', function (e) {
     var b = bar(), t = document.getElementById('mri-theme');
