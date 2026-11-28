@@ -11,13 +11,15 @@
   position: relative;
   --hh: 120px;                                    /* the reader header's height, set by script */
   --bar: 60px;                                    /* the page bar's height, set by script */
+  --hold: calc(var(--bar) + var(--hh));           /* where a story holds, set by script: below the bar and header, or the very top on a phone */
   --rw: clamp(420px, 42vw, 640px);                /* adjust reader width here */
   --side: clamp(20px, 5vw, 72px);
   font-family: Jost, 'Century Gothic', system-ui, sans-serif;
   color: var(--mri-text);
 }
 
-/* the page's bar stays on throughout: the climb holds everything below it (--bar, set by script) */
+/* on wider screens the page's bar stays on throughout: the climb holds everything below it (--bar, set by script) */
+.climb-probe { position: absolute; top: 0; left: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }   /* measures the screen without the browser's toolbars */
 
 /* ---- the held landscape ---------------------------------------------- */
 .climb-stage {
@@ -72,7 +74,7 @@
 .climb-num.is-passed { color: var(--mri-text); border-color: var(--climb-line); }
 .climb-num.is-current { background: var(--mri-accent); border-color: var(--mri-accent); color: var(--mri-panel); }
 .climb-num.is-out { display: none; }
-.climb-tabs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; }
+.climb-tabs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 12px; }   /* the themes sit above the numbers they filter */
 .climb-tab {
   padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
   font: 400 13.5px Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text-dim);   /* adjust tab type here */
@@ -87,7 +89,7 @@
 
 .climb-wrap { position: relative; }
 .climb-card {
-  position: sticky; top: calc(var(--bar) + var(--hh)); min-height: calc(100vh - var(--bar) - var(--hh));
+  position: sticky; top: var(--hold); min-height: calc(100vh - var(--hold)); min-height: calc(100svh - var(--hold));
   padding: 28px 28px 72px; background: var(--mri-panel); border-left: 1px solid var(--mri-line);
   box-shadow: -18px 0 40px rgba(2, 10, 17, .3); transform-origin: 50% 0;
 }
@@ -205,6 +207,9 @@ html.climb-lock { overflow: hidden; }
   .climb-head { padding: 6px 14px 6px 6px; }                                         /* adjust the pinned line's padding here */
   .climb-head > .climb-nums, .climb-head > .climb-tabs { display: none; }
   .climb-brief { display: flex; align-items: center; gap: 2px; min-height: 44px; }
+  /* reading down, the line slides away with the page bar (tools/apply-content.py, TOP_BAR); any scroll up brings both back */
+  .climb-head { transition: transform .3s ease; }                                  /* the bar's own timing: adjust both together */
+  html[data-mri-bar="hidden"] .climb.is-stuck .climb-head { transform: translateY(calc(-100% - var(--bar))); }
 }
 .climb-step {
   flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
@@ -250,11 +255,31 @@ html.climb-lock { overflow: hidden; }
   flex: none; width: 40px; height: 40px; margin-right: -6px; border-radius: 50%; cursor: pointer;
   border: 1px solid var(--mri-line); background: var(--mri-panel); color: var(--mri-text); font: 400 20px/1 Jost, sans-serif;
 }
-.climb-stops .climb-nums { gap: 8px; min-height: calc(4 * 40px + 3 * 8px); }        /* four rows held open, so filtering never moves the sheet */
+/* the themes, folded into one tab above the numbers until it is tapped */
+.climb-theme {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 16px; cursor: pointer;
+  border: 1px solid var(--mri-line); border-radius: 999px; background: transparent; color: var(--mri-text); text-align: left;
+}
+.climb-theme-k { flex: none; font: 500 13px Inter, system-ui, sans-serif; color: var(--mri-text-dim); }   /* adjust the tab's label here */
+.climb-theme-v {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 15px Jost, 'Century Gothic', system-ui, sans-serif; color: var(--c, var(--mri-text));        /* the theme that is on, in its colour */
+}
+.climb-theme-chev {
+  flex: none; margin-left: auto; font: 400 22px/1 Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text-dim);
+  transform: rotate(90deg); transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+.climb-theme[aria-expanded="true"] { border-color: var(--mri-text-dim); }
+.climb-theme[aria-expanded="true"] .climb-theme-chev { transform: rotate(-90deg); }
+.climb-theme:focus-visible { outline: 2px solid var(--mri-accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .climb-theme:hover { border-color: var(--mri-text-dim); } }
+.climb-themes { padding: 6px 4px 0; }
+.climb-stops .climb-nums { gap: 8px; min-height: calc(4 * 40px + 3 * 8px); margin-top: 18px; }   /* four rows held open, so filtering never moves the sheet */
 .climb-stops .climb-num { width: 40px; height: 40px; font-size: 14px; }             /* adjust the stop buttons here */
-.climb-stops .climb-tabs { gap: 0 18px; margin-top: 18px; }
+.climb-stops .climb-tabs { gap: 0 18px; margin: 0; }
 .climb-stops .climb-tab { padding: 8px 0; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   .climb-stops { transition: opacity .15s linear; }
+  .climb-head, .climb-theme-chev { transition: none; }
   @starting-style { .climb-stops[open] { transform: none; opacity: 0; } }
 }

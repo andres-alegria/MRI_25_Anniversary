@@ -835,8 +835,14 @@ __THEMES__
      here. */
   header[data-screen-label="Top bar"] { transition: transform .3s ease; }
   header[data-screen-label="Top bar"] > div:first-child { min-width: 0; }
-  /* the bar stays on screen throughout (26 Nov 2026); it used to slide away on the way down */
+  /* on wider screens the bar stays on throughout (26 Nov 2026); on a phone it
+     slides away on the way down again (28 Nov 2026), and the climb's pinned
+     line goes with it (ascent.css). Adjust the breakpoint here. */
   #mri-theme { transition: transform .3s ease; }
+  @media (max-width: 959px) {
+    html[data-mri-bar="hidden"] header[data-screen-label="Top bar"] { transform: translateY(-100%); }
+    html[data-mri-bar="hidden"] #mri-theme { transform: translateY(calc(-1 * var(--mri-bar-h, 60px))); }
+  }
   [data-mri-bar-title] {
     display: none; min-width: 0;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1228,8 +1234,8 @@ THEME_TOGGLE = """<script>
 
 # --- 8b. the top bar ---------------------------------------------------------
 # Past the introduction the bar carries the publication's title beside the
-# logo; while the reader scrolls down it slides out of the way, and any scroll
-# up brings it back. The state is written onto <html> (data-mri-past-intro,
+# logo; on a phone, while the reader scrolls down it slides out of the way, and
+# any scroll up brings it back (wider screens keep it on: BRAND_STYLE). The state is written onto <html> (data-mri-past-intro,
 # data-mri-bar) where the page's own re-renders cannot reset it; the look is
 # in BRAND_STYLE. A reader who prefers reduced motion keeps a bar that stays.
 TOP_BAR = """<script>
@@ -1281,7 +1287,10 @@ TOP_BAR = """<script>
     var b = bar(), t = document.getElementById('mri-theme');
     if ((b && b.contains(e.target)) || (t && t.contains(e.target))) flag('data-mri-bar', false);
   });
-  window.MRI_BAR = { update: update };   // for the console
+  /* the bar back on screen, as after a scroll up: for a jump the page makes
+     itself (ascent.js), which is not the reader scrolling down */
+  function show() { lastY = Math.max(0, window.scrollY); flag('data-mri-bar', false); }
+  window.MRI_BAR = { update: update, show: show };   // show() for the climb, update() for the console
 })();
 </script>"""
 

@@ -13,9 +13,11 @@
         scrolly's areas). The route traces itself to each story's station as
         that story opens, and the station's number appears on the path.
      4. The 25 numbers at the top of the reader jump to any story, and the
-        theme tabs below them filter the numbers. On a phone only one line
-        stays pinned (back, the story count, next, "All stops"); the numbers
-        and tabs open in a sheet from the bottom.
+        theme tabs above them filter the numbers. On a phone only one line
+        sits at the top (back, the story count, next, "All stops"); it slides
+        away with the page bar while the reader scrolls down, and any scroll
+        up brings both back. The numbers open in a sheet from the bottom,
+        with the themes folded into one tab above them.
      5. A story's text keeps its authors' numbered citations; its
         "Bibliography" link opens the reference list as a page of its own
         (a modal dialog), and only on that click.
@@ -173,7 +175,7 @@
       '<button type="button" class="climb-step" data-d="1">›</button>' +
       '<span class="climb-on"></span>' +
       '<button type="button" class="climb-all" aria-haspopup="dialog">All stops</button>');   // adjust the button's words here
-    head.append(brief, numsEl, tabsEl);
+    head.append(brief, tabsEl, numsEl);                     // the themes above the numbers they filter
     var cardsEl = el('div');
     reader.append(head, cardsEl);
     climb.append(stage, reader);
@@ -259,6 +261,7 @@
         b.setAttribute('aria-pressed', 'true');
         if (flip) flip.progress(1);
         var state = Flip.getState(nums);
+        foldThemes(false);                                    // in the sheet the themes fold away as the numbers move
         stations.forEach(function (s, k) { nums[k].classList.toggle('is-out', !!t && (byStory[s.story].tags || []).indexOf(t) < 0); });
         if (!still.matches) flip = Flip.from(state, {
           duration: 0.5, ease: 'power1.inOut', scale: true, absolute: true,                    // adjust the slide here
@@ -282,6 +285,10 @@
         '<span class="climb-of"><span aria-hidden="true"> / </span><span class="climb-sr"> of </span>' + N + '</span>';
       onEl.textContent = only ? only.textContent : '';
       onEl.style.setProperty('--c', only ? only.style.getPropertyValue('--c') : '');
+      if (themeVal) {                                         // the folded themes tab names the theme that is on
+        themeVal.textContent = only ? only.textContent : 'All stories';
+        themeVal.style.setProperty('--c', only ? only.style.getPropertyValue('--c') : '');
+      }
       [neighbour(at, -1), neighbour(Math.max(active, -1), 1)].forEach(function (i, s) {
         steps[s].disabled = i < 0;
         steps[s].setAttribute('aria-label', (s ? 'Next story' : 'Previous story') +
@@ -294,8 +301,15 @@
         if (i >= 0) jump(i);
       });
     });
-    function stopsHome() {                                    // the numbers and tabs go back into the header
-      if (numsEl.parentNode !== head) head.append(numsEl, tabsEl);
+    function stopsHome() {                                    // the tabs and numbers go back into the header
+      if (numsEl.parentNode !== head) head.append(tabsEl, numsEl);
+    }
+    // in the sheet the theme tabs fold into one tab above the numbers, and open on a tap
+    var themeBtn = null, themeList = null, themeVal = null;
+    function foldThemes(open) {
+      if (!themeBtn) return;
+      themeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      themeList.hidden = !open;
     }
     // No overflow lock on the page while the sheet is open (unlike the bibliography): with one, the tabs'
     // Flip animation inside the sheet threw the page back to the top. A drag on the backdrop is stopped
@@ -304,18 +318,34 @@
       if (!stopsDlg) {
         stopsDlg = el('dialog', 'climb-stops', '<div class="climb-stops-page"><div class="climb-stops-head">' +
           '<h2 id="climb-stops-title">All stops</h2>' +
-          '<button type="button" class="climb-stops-close" aria-label="Close">×</button></div></div>');
+          '<button type="button" class="climb-stops-close" aria-label="Close">×</button></div>' +
+          '<button type="button" class="climb-theme" aria-expanded="false" aria-controls="climb-themes">' +
+            '<span class="climb-theme-k">Theme</span><span class="climb-theme-v"></span>' +
+            '<span class="climb-theme-chev" aria-hidden="true">›</span></button>' +   // adjust the tab's words here
+          '<div class="climb-themes" id="climb-themes" hidden></div></div>');
         stopsDlg.setAttribute('aria-labelledby', 'climb-stops-title');
+        themeBtn = stopsDlg.querySelector('.climb-theme'); themeList = stopsDlg.querySelector('.climb-themes');
+        themeVal = themeBtn.querySelector('.climb-theme-v');
+        themeBtn.addEventListener('click', function () {      // the numbers make room as the themes open, and close up again
+          var open = themeList.hidden;
+          if (flip) flip.progress(1);
+          var state = Flip.getState(nums);
+          foldThemes(open);
+          if (still.matches) return;
+          flip = Flip.from(state, { duration: 0.28, ease: 'power2.out' });                    // adjust the opening here
+          if (open) gsap.fromTo(themeList, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out', clearProps: 'opacity,transform' });
+        });
+        paintBrief();
         stopsDlg.querySelector('.climb-stops-close').addEventListener('click', function () { stopsDlg.close(); });
         stopsDlg.addEventListener('click', function (e) {
           if (e.target === stopsDlg) stopsDlg.close();                                  // a tap on the backdrop
           else if (e.target.closest('.climb-num')) { stopsHome(); stopsDlg.close(); }    // a stop: close first, then its own jump runs
         }, true);
         stopsDlg.addEventListener('touchmove', function (e) { if (e.target === stopsDlg) e.preventDefault(); }, { passive: false });
-        stopsDlg.addEventListener('close', function () { stopsHome(); allBtn.focus({ preventScroll: true }); });
+        stopsDlg.addEventListener('close', function () { stopsHome(); foldThemes(false); allBtn.focus({ preventScroll: true }); });
         climb.appendChild(stopsDlg);                         // inside the climb, so it takes the route's colours
       }
-      stopsDlg.firstChild.append(numsEl, tabsEl);
+      themeList.append(tabsEl); stopsDlg.firstChild.append(numsEl);
       stopsDlg.showModal();
       var cur = nums[Math.max(active, 0)];
       if (cur) cur.focus({ preventScroll: true });
@@ -338,25 +368,38 @@
     /* ----- geometry: each story holds still while the next climbs over it ----- */
     var desk = matchMedia('(min-width: 960px)');
     var runway = function () { return desk.matches ? innerHeight * CLIMB.runway : 0; };
-    var hh = 0, bar = 0, TOP = 0;                         // reader header, page bar, and where a story holds (their sum)
+    // The screen's height without the browser's own toolbars (100svh). On a phone the address bar comes
+    // and goes each time the reader changes direction, and measuring the stories against it made them jump.
+    var probe = el('div', 'climb-probe'); climb.appendChild(probe);
+    function screenH() { return probe.offsetHeight || innerHeight; }
+    // bar: the page bar; hh: the reader header; LAND: where a story's top lands after a jump, just below
+    // both; TOP: where it holds. On a phone the bar and the header slide away while the reader scrolls
+    // down, so a story holds at the very top and the two cover its first lines only on the way back up.
+    var hh = 0, bar = 0, LAND = 0, TOP = 0, vh = 0, sig = '';
     function absTop(e) { return e.getBoundingClientRect().top + scrollY; }
     function barH() { var b = document.querySelector('header[data-screen-label="Top bar"]'); return b ? b.offsetHeight : 0; }
-    function layout() {
-      bar = barH(); hh = head.offsetHeight; TOP = bar + hh;
+    function layout() {                                   // true when anything moved
+      bar = barH(); hh = head.offsetHeight; vh = screenH();
+      LAND = bar + hh; TOP = desk.matches || still.matches ? LAND : 0;   // with reduced motion the bar never slides away
       climb.style.setProperty('--bar', bar + 'px');
       climb.style.setProperty('--hh', hh + 'px');
-      var vh = innerHeight, Vv = vh - TOP, r = runway();
+      climb.style.setProperty('--hold', TOP + 'px');
+      var Vv = vh - TOP, r = runway(), hs = [];
       cards.forEach(function (c, i) {
         var h = c.offsetHeight, last = i === N - 1;
         c.style.top = Math.min(TOP, vh - h) + 'px';         // a long story scrolls, then holds at its foot
         wraps[i].style.height = (h + (last ? 0 : Vv) + (i === 0 ? r : 0)) + 'px';
         wraps[i].style.marginBottom = last ? '0px' : (-Vv) + 'px';
+        hs.push(h);
       });
+      var now = [innerWidth, vh, bar, hh, r, Math.round(absTop(climb))].concat(hs).join();
+      var moved = now !== sig; sig = now;
+      return moved;
     }
     var queued = false;
-    function relayout() {
+    function relayout() {                                 // after a resize, a font or a photo: refresh only if something moved
       if (queued) return; queued = true;
-      requestAnimationFrame(function () { queued = false; if (!climb.isConnected) return; layout(); ScrollTrigger.refresh(); });
+      requestAnimationFrame(function () { queued = false; if (!climb.isConnected) return; if (layout()) ScrollTrigger.refresh(); });
     }
     cards.forEach(function (c) { c.querySelectorAll('figure img').forEach(function (im) { im.addEventListener('load', relayout); }); });
     addEventListener('resize', relayout);
@@ -384,7 +427,7 @@
       if (!i) return;
       var prev = cards[i - 1], promoted = false;
       ScrollTrigger.create({
-        start: function () { return absTop(w) - innerHeight; },
+        start: function () { return absTop(w) - vh; },
         end: function () { return absTop(w) - TOP; },
         scrub: true,
         onUpdate: function (self) {
@@ -397,12 +440,20 @@
       });
     });
 
+    // on a phone the header slides away with the page bar, but only once it is pinned (ascent.css)
+    ScrollTrigger.create({
+      trigger: reader, start: function () { return 'top ' + bar + 'px'; }, end: 'bottom top',
+      toggleClass: { targets: climb, className: 'is-stuck' }
+    });
+    function barBack() { if (window.MRI_BAR && MRI_BAR.show) MRI_BAR.show(); }   // the bar and the header back on screen
+    head.addEventListener('focusin', barBack);
+
     /* ----- which story is open: the route traces to it ----- */
     var active = -2, path = { p: 0 }, shown = new Array(N).fill(false), traceTw = null, starts = [];
     paintBrief();
     function measure() {
       starts = stations.map(function (_, i) {
-        return i === 0 ? absTop(climb) - bar + runway() * 0.85 : absTop(wraps[i]) - innerHeight * CLIMB.opensAt;
+        return i === 0 ? absTop(climb) - bar + runway() * 0.85 : absTop(wraps[i]) - vh * CLIMB.opensAt;
       });
     }
     ScrollTrigger.addEventListener('refresh', measure);
@@ -441,9 +492,10 @@
     ScrollTrigger.create({ trigger: climb, start: 'top bottom', end: 'bottom top', onUpdate: update, onRefresh: update });
 
     // a number (or a station) jumps straight to its story; the route catches up
-    function jump(k) {
-      var y = k === 0 ? absTop(climb) - bar + runway() : absTop(wraps[k]) - TOP;
+    function jump(k) {                                    // the header stays: a jump is not the reader scrolling down
+      var y = k === 0 ? absTop(climb) - bar + runway() : absTop(wraps[k]) - LAND;
       window.scrollTo({ top: Math.ceil(y) + 1, behavior: 'instant' });
+      barBack();
     }
     function fromHash() {
       var m = /^#climb-(\d+)$/.exec(location.hash);
