@@ -1414,6 +1414,26 @@ def forget_unused(html: str, doc: str) -> str:
     return edit_manifest(html, change)
 
 
+def unpack_scripts(html: str) -> str:
+    """Store the packed scripts (React and the page's own runtime) as they are,
+    not gzipped.
+
+    The bundler can only unzip with DecompressionStream, which Safari before
+    16.4 and Firefox before 113 do not have: there the scripts arrived as
+    gibberish and the page stayed blank under a red error. The server gzips the
+    whole file on its way out in any case, so little is lost on the wire."""
+    import base64
+    import gzip
+
+    def change(assets):
+        for a in assets.values():
+            if a.get('compressed'):
+                a['data'] = base64.b64encode(gzip.decompress(base64.b64decode(a['data']))).decode('ascii')
+                a['compressed'] = False
+
+    return edit_manifest(html, change)
+
+
 def main() -> int:
     html = INDEX.read_text(encoding="utf-8")
     m = TEMPLATE_RE.search(html)
@@ -1433,6 +1453,7 @@ def main() -> int:
     out = html[: m.start(2)] + "\n" + enc + "\n" + html[m.end(2):]
     out = fix_splash(out)
     out = forget_unused(out, patched)
+    out = unpack_scripts(out)
     INDEX.write_text(out, encoding="utf-8")
     print("Wired stories-data.js into index.html.")
     return 0
