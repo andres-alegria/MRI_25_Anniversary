@@ -463,6 +463,12 @@
     cards.forEach(function (c) { c.querySelectorAll('figure img').forEach(function (im) { im.addEventListener('load', relayout); }); });
     addEventListener('resize', relayout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    // A story also changes height when a webfont takes over from its stand-in, and that can come after
+    // the fonts were reported ready: the stories then stayed laid out for the taller text, the page was
+    // some 3,000 px too long on a phone, and a far jump landed in the middle of a story. So any change
+    // in a story's height is measured again (relayout waits for the next frame and refreshes only if
+    // something moved).
+    if (window.ResizeObserver) { var sized = new ResizeObserver(relayout); cards.forEach(function (c) { sized.observe(c); }); }
 
     /* ----- the opening: the landscape gives way to the reader ----- */
     gsap.matchMedia().add('(min-width: 960px)', function () {
