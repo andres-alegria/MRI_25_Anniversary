@@ -1357,6 +1357,63 @@ def fix_splash(html: str) -> str:
     return html
 
 
+# --- 9. what the export ships and the page never uses -----------------------
+# Leftovers of the original design made up 94 % of index.html: four
+# placeholder photographs held in `placeholderImgs`, which no code reads any
+# more; the Source Serif 4 webfonts, which no rule has asked for since the
+# brand pass; and the paper texture that pass took off the page. Every visitor
+# downloaded all of it, 4 MB on the wire, before the page showed.
+PLACEHOLDERS_RE = re.compile(r'this\.placeholderImgs = \[.*?\];', re.S)
+SERIF_FACE_RE = re.compile(r'@font-face\s*\{[^}]*Source Serif 4[^}]*\}\s*')
+MANIFEST_RE = re.compile(
+    r'(<script type="__bundler/manifest"[^>]*>)(.*?)(</script>)', re.S
+)
+EXT_RE = re.compile(
+    r'(<script type="__bundler/ext_resources"[^>]*>)(.*?)(</script>)', re.S
+)
+
+
+def drop_unused(doc: str) -> str:
+    """Empty the placeholder photographs and remove the unused serif faces.
+
+    Stops if either turns out to be in use: a future export may well read
+    them again. The files themselves leave the bundle in forget_unused()."""
+    doc, n = PLACEHOLDERS_RE.subn('this.placeholderImgs = [];', doc, count=1)
+    if n != 1:
+        sys.exit("Could not find the placeholder photographs to empty.")
+    if doc.count('placeholderImgs') != 1:
+        sys.exit("placeholderImgs is read somewhere: those photographs are in use after all.")
+
+    doc = SERIF_FACE_RE.sub('', doc)
+    if 'Source Serif' in doc:
+        sys.exit("Source Serif 4 is still named in the page: its font files are in use after all.")
+    return doc
+
+
+def edit_manifest(html: str, change) -> str:
+    """Run `change` over the bundle's asset list (id -> mime, compressed, data)."""
+    m = MANIFEST_RE.search(html)
+    if not m:
+        sys.exit("No __bundler/manifest block found in index.html.")
+    assets = json.loads(m.group(2))
+    change(assets)
+    return (html[: m.start(2)] + "\n" + json.dumps(assets, separators=(',', ':'))
+            + "\n  " + html[m.end(2):])
+
+
+def forget_unused(html: str, doc: str) -> str:
+    """Take out of the bundle every file that neither the page nor the list of
+    outside scripts (React) names any more."""
+    ext = EXT_RE.search(html)
+    named = doc + (ext.group(2) if ext else '')
+
+    def change(assets):
+        for u in [u for u in assets if u not in named]:
+            del assets[u]
+
+    return edit_manifest(html, change)
+
+
 def main() -> int:
     html = INDEX.read_text(encoding="utf-8")
     m = TEMPLATE_RE.search(html)
@@ -1367,6 +1424,7 @@ def main() -> int:
     patched = patch_template(doc)
     if patched == doc:
         return 0
+    patched = drop_unused(patched)
 
     enc = json.dumps(patched)
     # "</script>" inside the string would close the surrounding <script> tag
@@ -1374,6 +1432,7 @@ def main() -> int:
 
     out = html[: m.start(2)] + "\n" + enc + "\n" + html[m.end(2):]
     out = fix_splash(out)
+    out = forget_unused(out, patched)
     INDEX.write_text(out, encoding="utf-8")
     print("Wired stories-data.js into index.html.")
     return 0
