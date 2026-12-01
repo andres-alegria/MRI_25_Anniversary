@@ -22,7 +22,7 @@
         "Bibliography" link opens the reference list as a page of its own
         (a modal dialog), and only on that click.
 
-   Like embeds.js and motion.js, this file sits outside the page bundle: a
+   Like embeds.js, this file sits outside the page bundle: a
    Claude Design re-export never touches it, and deleting it leaves the page
    working, without the climb. It needs gsap, Flip and ScrollTrigger (all in
    vendor/), stories-data.js, art/route.json and art/stations.json (the stations' plate positions;

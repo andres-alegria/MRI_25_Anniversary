@@ -20,9 +20,9 @@
 
    The page re-renders on its own schedule — switching summary figures
    removes the timeline's host and later draws a fresh one — so each figure
-   is built once and moved into whichever host is on the page. Like
-   motion.js, this file sits outside the bundle: delete it and the page
-   still works, without the live figures.
+   is built once and moved into whichever host is on the page. This file
+   sits outside the bundle: delete it and the page still works, without the
+   live figures.
 --------------------------------------------------------------------------- */
 (function () {
   'use strict';

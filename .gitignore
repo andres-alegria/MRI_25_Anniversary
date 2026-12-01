@@ -14,6 +14,11 @@ tools/noun-cache/
 # READMEs are working notes, not public documentation
 README.md
 
+# Python's compiled files and editor backups
+__pycache__/
+*.pyc
+*.bak
+
 # review batches rendered for my own eyes
 closeups/
 preview.html
