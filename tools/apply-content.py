@@ -588,10 +588,10 @@ UI_RESTYLE = [
 
 ]
 
-FONT_LINK = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-             'family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500'
-             '&family=Jost:wght@300;400;500;600&display=swap">')
+# The webfonts come from this site (fonts/), not from Google: fetching them
+# there sent every reader's IP address to Google. fonts/fonts.css holds the
+# same rules Google served for Inter, IBM Plex Mono and Jost.
+FONT_SHEET = 'fonts/fonts.css'
 
 
 # --- 6. brand: the register developed in Ascent_25Stories -----------------
@@ -986,6 +986,18 @@ def asset(name: str, also=()) -> str:
     return f'<script src="{name}{tag}"></script>'
 
 
+def font_link() -> str:
+    """The stylesheet link for the webfonts, tagged like asset() so a change to
+    the folder reaches readers."""
+    import hashlib
+    h = hashlib.sha1()
+    for q in sorted((ROOT / FONT_SHEET).parent.glob('*')):
+        if q.is_file() and not q.name.startswith('.'):
+            h.update(q.name.encode())
+            h.update(q.read_bytes())
+    return f'<link rel="stylesheet" href="{FONT_SHEET}?v={h.hexdigest()[:10]}">'
+
+
 ARROW_STYLE = "cursor:pointer;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--mri-accent);background:transparent;font:400 16px Jost,sans-serif;color:var(--mri-accent);display:flex;align-items:center;justify-content:center;padding:0"
 ARROW_HOVER = "background:var(--mri-accent);color:var(--mri-panel)"
 
@@ -1093,6 +1105,13 @@ def patch_template(doc: str) -> str:
         sys.exit("Expected one credits placeholder in the footer.")
     doc = doc.replace(credits, '', 1)
 
+    # the export's own hint to open a connection to Google Fonts; the fonts
+    # come from this site now (see FONT_SHEET)
+    hint = '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+    if doc.count(hint) != 1:
+        sys.exit(f"Expected one Google Fonts preconnect hint, found {doc.count(hint)}")
+    doc = doc.replace(hint, '', 1)
+
     # load the content files before the component runs
     head = re.search(r"<head[^>]*>", doc)
     if not head:
@@ -1101,7 +1120,7 @@ def patch_template(doc: str) -> str:
     doc = (doc[:i]
            + f'<title>{PAGE_TITLE}</title>'
            + THEME_BOOT
-           + FONT_LINK
+           + font_link()
            + brand_style()
            + asset('stories-data.js')
            + asset('figures-data.js')
@@ -1474,6 +1493,9 @@ def main() -> int:
     out = forget_unused(out, patched)
     out = unpack_scripts(out)
     out = name_page(out)
+    for host in ('fonts.googleapis.com', 'fonts.gstatic.com'):
+        if host in out:
+            sys.exit(f"The page still names {host}: a visit would contact Google again.")
     INDEX.write_text(out, encoding="utf-8")
     print("Wired stories-data.js into index.html.")
     return 0
