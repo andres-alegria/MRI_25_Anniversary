@@ -65,6 +65,30 @@
     return e;
   }
 
+  /* A point every `step` units along the route, worked out in plain arithmetic. The route is one chain of
+     quadratic curves (make-ascent-art.py writes only M and Q). Asking the browser for each point
+     (getPointAtLength) starts again from the path's first curve on every call: some 1,600 calls froze the
+     page for two to three seconds on a laptop, and for far longer on a phone. Returns null for any other
+     kind of path, so the caller can fall back on the browser. */
+  function alongRoute(d, step) {
+    var cmd = d.match(/[a-zA-Z]/g), n = (d.match(/-?\d*\.?\d+/g) || []).map(Number);
+    if (!cmd || /[^MQ]/.test(cmd.join(''))) return null;
+    var SUB = 32;                                         // chords per curve; the stations land where the browser's own measure puts them
+    var pts = [], k = 0, x0 = 0, y0 = 0, cum = 0, next = 0;
+    for (var c = 0; c < cmd.length; c++) {
+      if (cmd[c] === 'M') { x0 = n[k++]; y0 = n[k++]; continue; }
+      var x1 = n[k++], y1 = n[k++], x2 = n[k++], y2 = n[k++], px = x0, py = y0;
+      for (var j = 1; j <= SUB; j++) {
+        var t = j / SUB, u = 1 - t, qx = u * u * x0 + 2 * u * t * x1 + t * t * x2, qy = u * u * y0 + 2 * u * t * y1 + t * t * y2;
+        var len = Math.sqrt((qx - px) * (qx - px) + (qy - py) * (qy - py));
+        while (next <= cum + len) { var f = len ? (next - cum) / len : 0; pts.push([px + (qx - px) * f, py + (qy - py) * f]); next += step; }
+        cum += len; px = qx; py = qy;
+      }
+      x0 = x2; y0 = y2;
+    }
+    return k === n.length ? pts : null;
+  }
+
   /* ----- a story's blocks (stories-data.js) ----- */
   function attr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   function pic(d, eager) {                                   // width/height hold the layout before the photo arrives
@@ -187,8 +211,11 @@
     [casing, line].forEach(function (p) { p.style.strokeDasharray = total + ' ' + total; p.style.strokeDashoffset = total; });
     // where each station falls along it: sample once, walk forward, and take
     // the first pass of the route that reaches the station's foot
-    var STEP = 3, pts = [];
-    for (var l = 0; l <= total; l += STEP) { var q = line.getPointAtLength(l); pts.push([q.x, q.y]); }
+    var STEP = 3, pts = alongRoute(route.d, STEP);
+    if (!pts) {                                           // not the route's usual shape: the browser measures it
+      pts = [];
+      for (var l = 0; l <= total; l += STEP) { var q = line.getPointAtLength(l); pts.push([q.x, q.y]); }
+    }
     var from = 0;
     var Ls = stations.map(function (s) {
       var best = Infinity, bi = from;
