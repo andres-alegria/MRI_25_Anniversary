@@ -1472,7 +1472,28 @@ def unpack_scripts(html: str) -> str:
     return edit_manifest(html, change)
 
 
+# --- 11. the clips' pictures --------------------------------------------------
+# The climb shows each story's clip as a WebP made from its SVG drawing by
+# tools/make-clip-webp.py, which notes the drawing it used. A clip redrawn
+# since would leave the page showing the old picture with nothing to say so.
+CLIP_DIR = ROOT / "art" / "clips"
+CLIP_RECORD = CLIP_DIR / "webp-made-from.json"
+
+
+def check_clip_pictures() -> None:
+    import hashlib
+    made = json.loads(CLIP_RECORD.read_text()) if CLIP_RECORD.exists() else {}
+    stale = [s.name for s in sorted(CLIP_DIR.glob("story-*.svg"))
+             if not s.with_suffix(".webp").exists()
+             or made.get(s.name) != hashlib.sha1(s.read_bytes()).hexdigest()]
+    if stale:
+        nums = " ".join(str(n) for n in sorted({int(n[6:8]) for n in stale}))
+        sys.exit("These clips were redrawn after their .webp was made, and the page shows the .webp:\n  "
+                 + "\n  ".join(stale) + f"\nRun:  python3 tools/make-clip-webp.py {nums}")
+
+
 def main() -> int:
+    check_clip_pictures()
     html = INDEX.read_text(encoding="utf-8")
     m = TEMPLATE_RE.search(html)
     if not m:

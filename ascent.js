@@ -416,10 +416,11 @@
     /* ----- the theme: the plate, the route's colours and the clips follow it ----- */
     /* The stories the reader has passed lie stacked under the one on screen: hidden, but "in view" as
        far as the browser's lazy loading can tell. Swapping every clip on a change of theme therefore
-       fetched all the clips already seen at once (19 MB after a full read). A covered story keeps the
+       fetched all the clips already seen at once (19 MB after a full read, as SVG). A covered story keeps the
        clip it has and takes the new one as it comes back; the one lying just under the story on screen
        takes it straight away, so it is there before it shows. */
-    function clipSrc(i) { return 'art/clips/story-' + clips[i].getAttribute('data-story') + '-' + theme() + '.svg' + V; }
+    // each clip is a WebP made from the SVG drawing of the same name: tools/make-clip-webp.py
+    function clipSrc(i) { return 'art/clips/story-' + clips[i].getAttribute('data-story') + '-' + theme() + '.webp' + V; }
     function covered(i) { return cards[i].style.visibility === 'hidden'; }
     function freshClip(i) { if (i >= 0 && i < N && clips[i].getAttribute('src') !== clipSrc(i)) clips[i].src = clipSrc(i); }
     function paint() {
