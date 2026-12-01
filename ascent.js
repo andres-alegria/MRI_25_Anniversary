@@ -414,12 +414,20 @@
     });
 
     /* ----- the theme: the plate, the route's colours and the clips follow it ----- */
+    /* The stories the reader has passed lie stacked under the one on screen: hidden, but "in view" as
+       far as the browser's lazy loading can tell. Swapping every clip on a change of theme therefore
+       fetched all the clips already seen at once (19 MB after a full read). A covered story keeps the
+       clip it has and takes the new one as it comes back; the one lying just under the story on screen
+       takes it straight away, so it is there before it shows. */
+    function clipSrc(i) { return 'art/clips/story-' + clips[i].getAttribute('data-story') + '-' + theme() + '.svg' + V; }
+    function covered(i) { return cards[i].style.visibility === 'hidden'; }
+    function freshClip(i) { if (i >= 0 && i < N && clips[i].getAttribute('src') !== clipSrc(i)) clips[i].src = clipSrc(i); }
     function paint() {
       var t = theme(), c = route[t];
       plate.src = 'art/range-' + t + '-bare.svg' + V;
       climb.style.setProperty('--climb-sky0', c.sky[0]); climb.style.setProperty('--climb-sky1', c.sky[1]);
       ['casing', 'line', 'leader', 'fill', 'ring', 'text'].forEach(function (k) { climb.style.setProperty('--climb-' + k, c[k]); });
-      clips.forEach(function (im) { im.src = 'art/clips/story-' + im.getAttribute('data-story') + '-' + t + '.svg' + V; });
+      clips.forEach(function (im, i) { if (!covered(i) || i === N - 1 || !covered(i + 1)) freshClip(i); });
     }
     paint();
     new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -501,6 +509,7 @@
           prev.style.transform = p ? 'scale(' + (1 - CLIMB.recedeScale * p) + ')' : '';
           prev.style.opacity = String(1 - CLIMB.recedeFade * p);
           prev.style.visibility = p >= 1 ? 'hidden' : '';            // fully covered: stop painting it
+          if (p < 1) { freshClip(i - 1); freshClip(i - 2); }         // back in view, and the next to come back: their clips in the theme of the moment
         }
       });
     });
