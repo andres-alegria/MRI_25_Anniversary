@@ -1099,6 +1099,7 @@ def patch_template(doc: str) -> str:
         sys.exit("No <head> in template.")
     i = head.end()
     doc = (doc[:i]
+           + f'<title>{PAGE_TITLE}</title>'
            + THEME_BOOT
            + FONT_LINK
            + brand_style()
@@ -1414,6 +1415,24 @@ def forget_unused(html: str, doc: str) -> str:
     return edit_manifest(html, change)
 
 
+# --- 10. the page's name ----------------------------------------------------
+# The export calls itself "Bundled Page", and the page it unpacks had no title
+# at all: the tab, bookmarks, history and screen readers had nothing to show.
+PAGE_TITLE = "Stories from Our Changing Mountains | MRI 25th Anniversary"   # adjust the browser-tab title here
+if set('<>&') & set(PAGE_TITLE):
+    sys.exit("PAGE_TITLE goes into the markup as it is: write it without <, > or &.")
+
+
+def name_page(html: str) -> str:
+    """The outer document's title, shown while the page unpacks. The page
+    itself gets the same one in patch_template()."""
+    old = '<title>Bundled Page</title>'
+    if old not in html:
+        print("  note: the export's own <title> was not found, skipped.")
+        return html
+    return html.replace(old, f'<title>{PAGE_TITLE}</title>', 1)
+
+
 def unpack_scripts(html: str) -> str:
     """Store the packed scripts (React and the page's own runtime) as they are,
     not gzipped.
@@ -1454,6 +1473,7 @@ def main() -> int:
     out = fix_splash(out)
     out = forget_unused(out, patched)
     out = unpack_scripts(out)
+    out = name_page(out)
     INDEX.write_text(out, encoding="utf-8")
     print("Wired stories-data.js into index.html.")
     return 0
