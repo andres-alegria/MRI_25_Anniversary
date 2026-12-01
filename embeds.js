@@ -71,8 +71,30 @@
     }
   ];
 
+  var RETRY_AFTER = 1500;                                 // ms before the one further try at a file that did not arrive
+  var FAILED = 'The figure could not be loaded. Please reload the page.';   // adjust the notice's words here
+  var FAILED_LOOK = 'margin:0;padding:32px 0;font:italic 400 15px/1.5 Jost,system-ui,sans-serif;color:var(--mri-text-dim)';   // adjust the notice's look here
+
   function load(f) {
-    if (f.loading) return f.loading;
+    if (!f.loading) f.loading = fetchAll(f);
+    return f.loading;
+  }
+
+  function script(src, last) {                            // one script, asked for once more if it does not arrive
+    return new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = ok;
+      s.onerror = function () {
+        s.remove();
+        if (last) return fail();
+        setTimeout(function () { script(src, true).then(ok, fail); }, RETRY_AFTER);
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  function fetchAll(f) {
     /* The figures read their colours from CSS tokens when they mount, so a
        figure must not mount before its stylesheet has applied: on a first,
        uncached visit the scripts could land first, every token read empty,
@@ -88,18 +110,31 @@
         document.head.appendChild(l);
       });
     });
-    /* fetched side by side, run in the order listed: words and data first */
-    f.loading = Promise.all(sheets.concat(f.js.map(function (name) {
-      return new Promise(function (ok, fail) {
-        var s = document.createElement('script');
-        s.src = f.dir + name + V;
-        s.async = false;
-        s.onload = ok;
-        s.onerror = fail;
-        document.head.appendChild(s);
-      });
-    })));
-    return f.loading;
+    /* Fetched side by side (the preload hints), run one after another in the
+       order listed: words and data first. Each waits for the one before it,
+       so a file that arrives only on its second try still runs in its place.
+       (The data files cannot simply be run twice: they declare constants.) */
+    f.js.forEach(function (name) {
+      var l = document.createElement('link');
+      l.rel = 'preload';
+      l.as = 'script';
+      l.href = f.dir + name + V;
+      document.head.appendChild(l);
+    });
+    var scripts = f.js.reduce(function (before, name) {
+      return before.then(function () { return script(f.dir + name + V); });
+    }, Promise.resolve());
+    return Promise.all(sheets.concat([scripts]));
+  }
+
+  function sorry(host) {                                  // in the figure's place when it could not be fetched
+    if (host.querySelector('[data-mri-embed-failed]')) return;
+    var p = document.createElement('p');
+    p.setAttribute('data-mri-embed-failed', '');
+    p.setAttribute('role', 'status');
+    p.style.cssText = FAILED_LOOK;
+    p.textContent = FAILED;
+    host.appendChild(p);
   }
 
   /* A host counts once the page has drawn it. Until then it sits inside the
@@ -125,7 +160,7 @@
         if (f.el.parentNode !== host) host.appendChild(f.el);
         return;
       }
-      if (f.failed) return;
+      if (f.failed) { sorry(host); return; }
       load(f).then(function () {
         if (f.el) return;
         var now = hostOf(f);
@@ -133,7 +168,7 @@
         f.el = document.createElement('div');
         now.appendChild(f.el);
         f.draw(f.el);
-      }).catch(function () { f.failed = true; });
+      }).catch(function () { f.failed = true; place(); });
     });
   }
 

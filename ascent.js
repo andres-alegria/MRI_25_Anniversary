@@ -43,15 +43,15 @@
     opensAt: 0.55,        // a story opens when its top passes this share of the screen
     markerRise: 46,       // marker height above its foot, in plate units
     traceSpeed: 6,        // seconds to trace the whole route (each leg is clamped to 0.5–2.4 s)
-    hintAt: [260, 1300]   // where the "Scroll down to start" sign sits, in plate units: the open sky below the block's left face
+    hintAt: [260, 1300],  // where the "Scroll down to start" sign sits, in plate units: the open sky below the block's left face
+    retryAfter: 1500,     // ms before the one further try at a file that did not arrive
+    failed: 'The stories could not be loaded. Please reload the page.'   // adjust the notice's words here
   };
 
   var me = document.currentScript;
   var tag = (me && /[?&]v=([^&#]+)/.exec(me.src)) || null;
   var V = tag ? '?v=' + tag[1] : '';
-  var C = window.MRI_CONTENT;
-  if (!C || !window.gsap || !window.ScrollTrigger || !window.Flip) return;
-  gsap.registerPlugin(ScrollTrigger, Flip);
+  var C = null;                                           // the stories (stories-data.js), set once everything below is known to be here
 
   var NS = 'http://www.w3.org/2000/svg';
   var still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -145,7 +145,11 @@
     l.onload = ok; l.onerror = ok;
     document.head.appendChild(l);
   });
-  var json = function (u) { return fetch(u + V).then(function (r) { return r.json(); }); };
+  function later() { return new Promise(function (ok) { setTimeout(ok, CLIMB.retryAfter); }); }
+  function json(u, last) {                                // a data file, asked for once more if it does not arrive
+    return fetch(u + V).then(function (r) { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })
+      .catch(function (e) { if (last) throw e; return later().then(function () { return json(u, true); }); });
+  }
 
   /* A host counts once the page has drawn it (see embeds.js): before that it
      sits inside the unrendered <x-dc> template. */
@@ -163,13 +167,41 @@
     if (api) api.relayout();
   }
 
-  Promise.all([sheet, json('art/stations.json'), json('art/route.json')]).then(function (r) {
-    root = build(r[1], r[2]);
+  /* The climb stands on four scripts the page loads before this one, and on two data files. Whatever
+     did not arrive is asked for once more. If it still fails, one line in the climb's place says so:
+     until this, the section simply stayed empty. */
+  var NEEDS = [['MRI_CONTENT', 'stories-data.js'], ['gsap', 'vendor/gsap.min.js'], ['Flip', 'vendor/Flip.min.js'], ['ScrollTrigger', 'vendor/ScrollTrigger.min.js']];
+  function lacking() { return NEEDS.filter(function (n) { return !window[n[0]]; }); }
+  function again(file) {                                  // the page's own tag for it carries the right address
+    return new Promise(function (ok) {
+      var first = document.querySelector('script[src*="' + file + '"]'), s = document.createElement('script');
+      s.src = first ? first.getAttribute('src') : file + V;
+      s.onload = s.onerror = ok;
+      document.head.appendChild(s);
+    });
+  }
+  function show() {
     function go() {
       place();
       new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
     }
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+  }
+  (lacking().length ? later() : Promise.resolve()).then(function () {
+    return lacking().reduce(function (p, n) { return p.then(function () { return again(n[1]); }); }, Promise.resolve());
+  }).then(function () {
+    if (lacking().length) throw new Error('missing ' + lacking().map(function (n) { return n[1]; }).join(', '));
+    C = window.MRI_CONTENT;
+    gsap.registerPlugin(ScrollTrigger, Flip);
+    return Promise.all([sheet, json('art/stations.json'), json('art/route.json')]);
+  }).then(function (r) {
+    root = build(r[1], r[2]);
+    show();
+  }).catch(function (e) {
+    if (window.console) console.warn('[climb] not drawn:', e);
+    root = el('p', 'climb-failed', CLIMB.failed);
+    root.setAttribute('role', 'status');
+    show();
   });
 
   function build(st, route) {

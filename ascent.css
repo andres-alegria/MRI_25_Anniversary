@@ -107,6 +107,8 @@
 .climb-card figure img { width: 100%; height: auto; border-radius: 4px; display: block; background: #fff; }   /* height: auto keeps each photo's proportions; its width and height only reserve the space */
 .climb-card figcaption { margin-top: 8px; font: 400 12.5px/1.45 Inter, system-ui, sans-serif; color: var(--mri-text-dim); }
 .climb-pending { color: var(--mri-text-dim); font-style: italic; }
+/* in the climb's place when its files could not be fetched, after one more try (ascent.js) */
+.climb-failed { margin: 0; padding: 72px 24px; text-align: center; font: italic 400 17px/1.5 Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text-dim); }   /* adjust the notice's look here */
 
 /* the drafts' numbered citations, kept as the authors numbered them */
 .climb-card sup, .climb-bibpage sup {
