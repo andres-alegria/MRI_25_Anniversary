@@ -274,7 +274,7 @@
     hint.style.top = (CLIMB.hintAt[1] / st.height * 100) + '%';
 
     /* ----- the reader: numbers, theme tabs, the stories ----- */
-    var nums = [], wraps = [], cards = [], clips = [];
+    var nums = [], wraps = [], cards = [], clips = [], first = null;
     stations.forEach(function (s, k) {
       var story = byStory[s.story];
       var b = el('button', 'climb-num'); b.type = 'button'; b.textContent = s.order;
@@ -305,7 +305,9 @@
       c.id = 'climb-story-' + s.order;
       var bb = c.querySelector('.climb-bib-open');
       if (bb) bb.addEventListener('click', function () { openBib(story, s.order, bb); });
-      w.appendChild(c); cardsEl.appendChild(w);
+      if (k) w.appendChild(c);
+      else { first = el('div', 'climb-hold'); first.appendChild(c); w.appendChild(first); }   // story 1 has a holder of its own: see layout()
+      cardsEl.appendChild(w);
       wraps.push(w); cards.push(c); clips.push(c.querySelector('.climb-clip img'));
     });
 
@@ -458,6 +460,9 @@
         c.style.top = Math.min(TOP, vh - h) + 'px';         // a long story scrolls, then holds at its foot
         wraps[i].style.height = (h + (last ? 0 : Vv) + (i === 0 ? r : 0)) + 'px';
         wraps[i].style.marginBottom = last ? '0px' : (-Vv) + 'px';
+        // the opening scrolls past story 1: its holder keeps it below the header until the reader is in
+        // place, and only then does a story taller than the screen start to scroll
+        if (i === 0) first.style.height = (h + (last ? 0 : Vv)) + 'px';
         hs.push(h);
       });
       var now = [innerWidth, vh, bar, hh, r, Math.round(absTop(climb))].concat(hs).join();

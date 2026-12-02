@@ -88,7 +88,9 @@
 }
 
 .climb-wrap { position: relative; }
+.climb-hold { position: sticky; top: var(--hold); }   /* story 1 waits here, below the header, while the reader slides in */
 .climb-card {
+  box-sizing: border-box;                          /* the padding counts in the height: without it a short story stood 100px too tall and held with its top under the header */
   position: sticky; top: var(--hold); min-height: calc(100vh - var(--hold)); min-height: calc(100svh - var(--hold));
   padding: 28px 28px 72px; background: var(--mri-panel); border-left: 1px solid var(--mri-line);
   box-shadow: -18px 0 40px rgba(2, 10, 17, .3); transform-origin: 50% 0;
