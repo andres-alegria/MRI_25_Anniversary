@@ -1274,7 +1274,7 @@ TOP_BAR = """<script>
   function update() {
     queued = false;
     var b = bar();
-    if (!b) return;
+    if (!b || !b.offsetHeight) return;      /* not drawn yet: a height of 0 made the opening screen 60px too tall for a moment */
     var bh = b.offsetHeight, y = Math.max(0, window.scrollY);
     root.style.setProperty('--mri-bar-h', bh + 'px');
     /* past the introduction: its title has gone up under the bar */

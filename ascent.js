@@ -164,7 +164,7 @@
     var host = hostOf();
     if (!host || !root || root.parentNode === host) return;
     host.appendChild(root);
-    if (api) api.relayout();
+    if (api) { api.watch(host.parentElement); api.relayout(); }
   }
 
   /* The climb stands on four scripts the page loads before this one, and on two data files. Whatever
@@ -488,7 +488,11 @@
     // some 3,000 px too long on a phone, and a far jump landed in the middle of a story. So any change
     // in a story's height is measured again (relayout waits for the next frame and refreshes only if
     // something moved).
-    if (window.ResizeObserver) { var sized = new ResizeObserver(relayout); cards.forEach(function (c) { sized.observe(c); }); }
+    // The page around the climb is watched too (from place()): when something above it settles late, the
+    // climb moves without any story changing, and on a phone a jump to story 1 landed there without
+    // opening it.
+    var sized = window.ResizeObserver ? new ResizeObserver(relayout) : null;
+    if (sized) cards.forEach(function (c) { sized.observe(c); });
 
     /* ----- the opening: the landscape gives way to the reader ----- */
     gsap.matchMedia().add('(min-width: 960px)', function () {
@@ -590,6 +594,7 @@
     addEventListener('hashchange', fromHash);
 
     api = {
+      watch: function (page) { if (sized && page) sized.observe(page); },
       relayout: function () { layout(); ScrollTrigger.refresh(); measure(); update(); fromHashOnce(); },
       jump: jump, finish: function () { if (traceTw) traceTw.progress(1); gsap.getTweensOf(marks).forEach(function (t) { t.progress(1); }); },
       state: function () { return { active: active, p: path.p }; }
