@@ -100,7 +100,7 @@ STORIES = {
                    out='story-04-planchon-peteroa.jpg',
                    caption='Planchón Peteroa Complex, Campo Potreros de Cordillera (Lana 2022).',
                    alt='A broad green high-mountain wetland below snow-capped volcanic peaks.'),
-        footnotes=True,
+        footnotes=True, mark='a',                 # the draft's "a" becomes the asterisk the other stories use
     ),
     5: dict(
         folder='Mountain Water Towers', start=7,
@@ -385,6 +385,14 @@ def build(num, cfg):
     if cfg.get('footnotes'):
         for runs in footnotes(z):
             notes.append(dict(t='note', x=strip_wrapping_em(to_html(runs))))
+
+    if cfg.get('mark'):                           # the author's own footnote mark, set as * like the rest
+        own = '<sup>%s</sup>' % cfg['mark']
+        for b in body:
+            if 'x' in b:
+                b['x'] = b['x'].replace(own, '*')
+        for b in notes:
+            b['x'] = re.sub('^' + re.escape(own) + r'\s*', '*', b['x'])
 
     lead = body.pop(0)['x']
     refs, n = [], 0
