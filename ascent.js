@@ -274,11 +274,15 @@
     hint.style.top = (CLIMB.hintAt[1] / st.height * 100) + '%';
 
     /* ----- the reader: numbers, theme tabs, the stories ----- */
+    // a story without its final text shows only its number, its clip and the notice: its working
+    // title, authors and themes stay in stories-data.js until the text is in
+    function ready(story) { return story.status === 'draft'; }
+    function name(story) { return ready(story) ? story.title : 'in development'; }
     var nums = [], wraps = [], cards = [], clips = [], first = null;
     stations.forEach(function (s, k) {
       var story = byStory[s.story];
       var b = el('button', 'climb-num'); b.type = 'button'; b.textContent = s.order;
-      b.title = story.title; b.setAttribute('aria-label', 'Story ' + s.order + ': ' + story.title);
+      b.title = name(story); b.setAttribute('aria-label', 'Story ' + s.order + ': ' + name(story));
       b.addEventListener('click', function () { jump(k); });
       numsEl.appendChild(b); nums.push(b);
 
@@ -286,10 +290,12 @@
         return '<span class="climb-pill" style="--c:' + (C.TAG_COLORS[t] || 'var(--mri-text-dim)') + '">' + t + '</span>';
       }).join('');
       var by = (story.authors || []).map(function (a) { return a.name + (a.institution ? ', ' + a.institution : ''); }).join('; ');
-      var html = '<p class="climb-kick">Story ' + s.order + ' of ' + N + pills + '</p>' +
-        '<h3>' + story.title + '</h3>' + (by ? '<p class="climb-by">' + by + '</p>' : '') +
+      var html = (ready(story)
+        ? '<p class="climb-kick">Story ' + s.order + ' of ' + N + pills + '</p>' +
+          '<h3>' + story.title + '</h3>' + (by ? '<p class="climb-by">' + by + '</p>' : '')
+        : '<p class="climb-kick" role="heading" aria-level="3">Story ' + s.order + ' of ' + N + '</p>') +
         '<div class="climb-clip"><img alt="" loading="' + (k < 2 ? 'eager' : 'lazy') + '" data-story="' + pad(s.story) + '"></div>';
-      if (story.status === 'draft') {
+      if (ready(story)) {
         if (story.lead) html += '<p class="climb-lead">' + story.lead + '</p>';
         if (story.image) html += '<figure>' + pic(story.image, k < 2) +
           (story.image.caption ? '<figcaption>' + story.image.caption + '</figcaption>' : '') + '</figure>';
@@ -353,7 +359,7 @@
       [neighbour(at, -1), neighbour(Math.max(active, -1), 1)].forEach(function (i, s) {
         steps[s].disabled = i < 0;
         steps[s].setAttribute('aria-label', (s ? 'Next story' : 'Previous story') +
-          (i < 0 ? '' : ': ' + stations[i].order + ', ' + byStory[stations[i].story].title));
+          (i < 0 ? '' : ': ' + stations[i].order + ', ' + name(byStory[stations[i].story])));
       });
     }
     steps.forEach(function (b) {

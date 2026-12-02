@@ -15,6 +15,10 @@ and saved into images/ without their camera metadata (GPS included).
     python3 tools/import-stories.py              # all stories below
     python3 tools/import-stories.py 5 21         # just these
 
+The numbers here are the stories' own (`num` in stories-data.js). The folders
+and the Word files carry the stop's number on the journey instead (since
+2 Dec 2026), so each folder is found by its name, never by its number.
+
 Re-running overwrites the generated entries, so edit the drafts or the
 STORIES table here rather than the entries in stories-data.js.
 """
@@ -47,7 +51,7 @@ QUALITY = 82         # JPEG quality
 # ---------------------------------------------------------------------------
 STORIES = {
     2: dict(
-        folder='2. ', start=2,
+        folder='Mountain Observation Systems', start=2,
         authors=[('Maria Shahgedanova', 'University of Reading')],
         figures=[dict(
             after='The Central Asia Mountain Observatory Network', kind='gallery',
@@ -68,7 +72,7 @@ STORIES = {
             ])],
     ),
     3: dict(
-        folder='3. ', start=2,
+        folder='Elevation Dependent Climate Change', start=2,
         authors=[('Nick Pepin', 'University of Portsmouth')],
         # The author's brief: one photo per zone, stacked as on the mountain (ice at the top),
         # each labelled with its name and approximate elevation range. The ranges are those of
@@ -89,7 +93,7 @@ STORIES = {
             ])],
     ),
     4: dict(
-        folder='4. ', start=3,
+        folder='Social Dimensions of Glacier Loss', start=3,
         authors=[('Sofia Lana', 'University of California San Diego'),
                  ('Ignacio Palomo', 'Université Grenoble Alpes')],
         image=dict(src='Planchón Peteroa Complex, Campo Potreros de Cordillera (Lana 2022).jpg',
@@ -99,7 +103,7 @@ STORIES = {
         footnotes=True,
     ),
     5: dict(
-        folder='5. ', start=7,
+        folder='Mountain Water Towers', start=7,
         authors=[('Mark Carey', 'University of Oregon'),
                  ('Holly Moulton', 'College of the Holy Cross'),
                  ('Inés Yanac León', 'Independent scholar, Huaraz, Peru'),
@@ -117,7 +121,7 @@ STORIES = {
         ],
     ),
     9: dict(
-        folder='9. ', start=4,
+        folder='Impacts cascading hazards', start=4,
         authors=[('Joyce Kimutai', 'Kenya Meteorological Services Authority and World Weather Attribution, '
                                    'Imperial College London')],
         # Its three photos (a weather station, two rain-gauge scenes) came without captions or a
@@ -141,7 +145,7 @@ STORIES = {
         # ],
     ),
     21: dict(
-        folder='21. ', start=7,
+        folder='Legal Action', start=7,
         authors=[('C. Huggel', 'University of Zurich'), ('L. U. Arenson', 'BGC Engineering'),
                  ('W. Haeberli', 'University of Zurich'), ('M. Mergili', 'University of Graz'),
                  ('R. Muñoz', 'University of Zurich'), ('R. Verheyen', 'Rechtsanwälte Günther'),
@@ -317,7 +321,7 @@ def graphics(folder):
 # one story
 # ---------------------------------------------------------------------------
 def build(num, cfg):
-    folder = next(p for p in BOOK.iterdir() if p.name.startswith(cfg['folder']))
+    folder = next(p for p in BOOK.iterdir() if re.sub(r'^\d+\.\s*', '', p.name).startswith(cfg['folder']))
     docx = next(p for p in folder.glob('*.docx') if not p.name.startswith('~$'))
     z = zipfile.ZipFile(docx)
     ps = paragraphs(z)
