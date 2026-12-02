@@ -320,12 +320,29 @@ def graphics(folder):
 # ---------------------------------------------------------------------------
 # one story
 # ---------------------------------------------------------------------------
+# Names that keep their capital in a title; add to the list when a title brings a new one.
+NAMES = {'Kenya', 'Palcacocha', 'Blatten', 'Mount', 'Sinai', 'Hindu', 'Kush', 'Himalaya', 'Kilimanjaro', 'Andes'}
+
+
+def sentence_case(title):
+    """The drafts capitalise every word of a title; the page sets it as a sentence:
+    a capital on the first word, on the first after a colon, and on names."""
+    out, start = [], True
+    for w in title.split(' '):
+        core = re.sub(r'’s$', '', w.strip('“”‘’"\'?!.,:;()'))
+        if not (start or core in NAMES or core.isupper()):
+            w = w.lower()
+        out.append(w)
+        start = w.endswith(':')
+    return ' '.join(out)
+
+
 def build(num, cfg):
     folder = next(p for p in BOOK.iterdir() if re.sub(r'^\d+\.\s*', '', p.name).startswith(cfg['folder']))
     docx = next(p for p in folder.glob('*.docx') if not p.name.startswith('~$'))
     z = zipfile.ZipFile(docx)
     ps = paragraphs(z)
-    title = html.escape(re.sub(r"(?<=[A-Za-z])'(?=[A-Za-z])", '’', ps[0]['text']), quote=False)
+    title = html.escape(sentence_case(re.sub(r"(?<=[A-Za-z])'(?=[A-Za-z])", '’', ps[0]['text'])), quote=False)
 
     ref_at = next(i for i, p in enumerate(ps) if p['heading'] and p['text'].rstrip('s').lower() == 'reference')
     story, refs_p = ps[cfg['start']:ref_at], ps[ref_at + 1:]

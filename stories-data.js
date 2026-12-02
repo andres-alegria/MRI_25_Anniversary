@@ -92,7 +92,7 @@ const STORIES = [
   {
     // imported from "17. High-elevation monitoring_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 2,
-    title: 'Watching Mountains Change: The Evolution of High-Elevation Observation Systems',
+    title: 'Watching mountains change: The evolution of high-elevation observation systems',
     topic: '(High-elevation) Mountain observation systems',
     label: 'Mountain observation systems',
     tags: ['Climate', 'Knowledge'],
@@ -157,7 +157,7 @@ const STORIES = [
   {
     // imported from "22. EDCC article FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 3,
-    title: 'Mountains on the Move: Understanding Elevation-Dependent Climate Change',
+    title: 'Mountains on the move: Understanding elevation-dependent climate change',
     topic: 'Climate dynamics in mountain regions / elevation-dependent warming',
     label: 'Elevation-dependent warming',
     tags: ['Climate', 'Knowledge'],
@@ -209,7 +209,7 @@ const STORIES = [
   {
     // imported from "23. LanaPalomo_social dimensions of glacier loss - PR complete.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 4,
-    title: 'Welcoming the Social Dimensions of Glacier Loss',
+    title: 'Welcoming the social dimensions of glacier loss',
     topic: 'Social dimensions of glacier loss',
     label: 'Social dimensions of glacier loss',
     tags: ['Glaciers & Ice', 'Equity', 'Knowledge'],
@@ -265,7 +265,7 @@ const STORIES = [
   {
     // imported from "03. Carey_MntWaterTowersPeru_FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 5,
-    title: 'The Fruits of Everyday Women’s Work with Mountain Water – Reframing Glacier Runoff Stories',
+    title: 'The fruits of everyday women’s work with mountain water – reframing glacier runoff stories',
     topic: 'Mountain water towers & downstream dependencies; water scarcity, quality & security beyond mountains',
     label: 'Water towers & downstream dependencies',
     tags: ['Water', 'Livelihoods', 'Equity'],
@@ -311,11 +311,11 @@ const STORIES = [
       { n: 12, x: 'Rasmussen, M. B. (2015). <em>Andean Waterways: Resource Politics in Highland Peru</em>. University of Washington Press.' }
     ]
   },
-  { num: 6,  title: 'Mountain Ecosystems and Nature-Based Solutions', topic: 'Mountain ecosystems & Ecosystem Services & Nature Based Solutions', label: 'Ecosystems & nature-based solutions', tags: ['Ecosystems', 'Land Use'], authors: [{ name: 'Christian Rixen', institution: 'WSL Institute for Snow and Avalanche Research SLF' }], status: 'pending' },
-  { num: 7,  title: 'Forests, Soils and Carbon Dynamics', topic: 'Forests, soils & carbon dynamics', label: 'Forests, soils & carbon dynamics', tags: ['Ecosystems', 'Climate'], authors: [{ name: 'Harald Bugmann', institution: 'ETH Zürich' }], status: 'pending' },
+  { num: 6,  title: 'Mountain ecosystems and nature-based solutions', topic: 'Mountain ecosystems & Ecosystem Services & Nature Based Solutions', label: 'Ecosystems & nature-based solutions', tags: ['Ecosystems', 'Land Use'], authors: [{ name: 'Christian Rixen', institution: 'WSL Institute for Snow and Avalanche Research SLF' }], status: 'pending' },
+  { num: 7,  title: 'Forests, soils and carbon dynamics', topic: 'Forests, soils & carbon dynamics', label: 'Forests, soils & carbon dynamics', tags: ['Ecosystems', 'Climate'], authors: [{ name: 'Harald Bugmann', institution: 'ETH Zürich' }], status: 'pending' },
   {
     num: 8,
-    title: '“This Doesn’t Work Here”',
+    title: '“This doesn’t work here”',
     topic: 'Adaptation & resilience: Communities responding to change',
     label: 'Adaptation & resilience',
     tags: ['Livelihoods', 'Equity', 'Knowledge'],
@@ -328,7 +328,7 @@ const STORIES = [
   {
     // imported from "11. When the Mountains Stop Storing Water_FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 9,
-    title: 'When the Mountains Stop Storing Water: Climate Extremes and the Future of Kenya’s Water Towers',
+    title: 'When the mountains stop storing water: Climate extremes and the future of Kenya’s water towers',
     topic: 'Impacts (e.g. cascading hazards & risks)',
     label: 'Cascading hazards & risks',
     tags: ['Hazards', 'Climate'],
@@ -371,7 +371,7 @@ const STORIES = [
       { n: 11, x: 'Mati, B., Karithi, A. &amp; Kimaiyo, J. (2024). Drought occurrence and community perceptions in the Upper Ewaso Ng’iro Basin, Kenya. Open Access Library Journal, 11, e10604. <a href="https://doi.org/10.4236/oalib.1110604" target="_blank" rel="noopener">https://doi.org/10.4236/oalib.1110604</a>' }
     ]
   },
-  { num: 10, title: 'Agriculture and Food Systems', topic: 'Agriculture & food systems', label: 'Agriculture & food systems', tags: ['Livelihoods', 'Land Use'], authors: [{ name: 'Theresa Tribaldos', institution: 'University of Bern' }], status: 'pending' },
+  { num: 10, title: 'Agriculture and food systems', topic: 'Agriculture & food systems', label: 'Agriculture & food systems', tags: ['Livelihoods', 'Land Use'], authors: [{ name: 'Theresa Tribaldos', institution: 'University of Bern' }], status: 'pending' },
   {
     num: 11,
     title: 'Walking Mount Sinai',
@@ -381,23 +381,23 @@ const STORIES = [
     authors: [{ name: 'Ahmed Shams', institution: 'Sinai Peninsula Research' }],
     status: 'pending'
   },
-  { num: 12, title: 'Gender and Social Equity', topic: 'Gender & social equity', label: 'Gender & social equity', tags: ['Equity', 'Livelihoods'], authors: [{ name: 'Léa Sallenave', institution: 'University of Geneva' }, { name: 'Marie Oiry Varacca', institution: 'Université Gustave Eiffel' }], status: 'pending' },
+  { num: 12, title: 'Gender and social equity', topic: 'Gender & social equity', label: 'Gender & social equity', tags: ['Equity', 'Livelihoods'], authors: [{ name: 'Léa Sallenave', institution: 'University of Geneva' }, { name: 'Marie Oiry Varacca', institution: 'Université Gustave Eiffel' }], status: 'pending' },
   { num: 13, title: 'Tourism', topic: 'Tourism', label: 'Tourism', tags: ['Livelihoods', 'Culture'], authors: [{ name: 'Emmanuel Salim', institution: 'University of Lausanne' }], status: 'pending' },
   {
     num: 14,
-    title: 'Changing Migration Dynamics in the Hindu Kush Himalaya',
+    title: 'Changing migration dynamics in the Hindu Kush Himalaya',
     topic: 'Demographic change & migration',
     label: 'Demographic change & migration',
     tags: ['Livelihoods', 'Equity', 'Hazards'],
     authors: [{ name: 'Amina Maharjan', institution: 'ICIMOD' }],
     status: 'pending'
   },
-  { num: 15, title: 'Conflict, Peacebuilding and Transboundary Cooperation', topic: 'Conflict, peacebuilding & transboundary cooperation', label: 'Peacebuilding & transboundary cooperation', tags: ['Governance', 'Equity'], authors: [{ name: 'Mariana Melnykovych', institution: 'WSL Swiss Federal Institute for Forest, Snow and Landscape Research' }], status: 'pending' },
-  { num: 16, title: 'Urbanisation and Infrastructure', topic: 'Urbanisation & infrastructure challenges', label: 'Urbanisation & infrastructure', tags: ['Land Use', 'Governance'], authors: [{ name: 'Karen Seto', institution: 'Yale University' }], status: 'pending' },
-  { num: 17, title: 'Indigenous and Local Knowledge', topic: 'Indigenous & local knowledge', label: 'Indigenous & local knowledge', tags: ['Knowledge', 'Culture'], authors: [{ name: 'Nand Kishor', institution: '' }], status: 'pending' },
+  { num: 15, title: 'Conflict, peacebuilding and transboundary cooperation', topic: 'Conflict, peacebuilding & transboundary cooperation', label: 'Peacebuilding & transboundary cooperation', tags: ['Governance', 'Equity'], authors: [{ name: 'Mariana Melnykovych', institution: 'WSL Swiss Federal Institute for Forest, Snow and Landscape Research' }], status: 'pending' },
+  { num: 16, title: 'Urbanisation and infrastructure', topic: 'Urbanisation & infrastructure challenges', label: 'Urbanisation & infrastructure', tags: ['Land Use', 'Governance'], authors: [{ name: 'Karen Seto', institution: 'Yale University' }], status: 'pending' },
+  { num: 17, title: 'Indigenous and local knowledge', topic: 'Indigenous & local knowledge', label: 'Indigenous & local knowledge', tags: ['Knowledge', 'Culture'], authors: [{ name: 'Nand Kishor', institution: '' }], status: 'pending' },
   {
     num: 18,
-    title: 'Who Owns the Fallow?',
+    title: 'Who owns the fallow?',
     topic: 'Land tenure and Mountain Governance',
     label: 'Land tenure & mountain governance',
     tags: ['Governance', 'Land Use', 'Knowledge'],
@@ -405,12 +405,12 @@ const STORIES = [
     authors: [{ name: 'Glenn Hunt', institution: '' }, { name: 'Athong Makury', institution: '' }],
     status: 'pending'
   },
-  { num: 19, title: 'Hydropower and Energy Transitions', topic: 'Energy security: Hydropower & energy transitions', label: 'Hydropower & energy transitions', tags: ['Water', 'Governance'], authors: [{ name: 'Marc Landry', institution: 'Tulane University' }, { name: 'Yan Zhong', institution: '' }], status: 'pending' },
-  { num: 20, title: 'Mountains in Global Frameworks', topic: 'Mountains in global frameworks: From UNFCCC/IPCC to SDGs', label: 'Mountains in global frameworks', tags: ['Governance', 'Knowledge'], authors: [{ name: 'Amlan Mishra', institution: '' }], status: 'pending' },
+  { num: 19, title: 'Hydropower and energy transitions', topic: 'Energy security: Hydropower & energy transitions', label: 'Hydropower & energy transitions', tags: ['Water', 'Governance'], authors: [{ name: 'Marc Landry', institution: 'Tulane University' }, { name: 'Yan Zhong', institution: '' }], status: 'pending' },
+  { num: 20, title: 'Mountains in global frameworks', topic: 'Mountains in global frameworks: From UNFCCC/IPCC to SDGs', label: 'Mountains in global frameworks', tags: ['Governance', 'Knowledge'], authors: [{ name: 'Amlan Mishra', institution: '' }], status: 'pending' },
   {
     // imported from "19. Legal Action_Huggel_etal_Palcacocha_MRI_publication_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 21,
-    title: 'Glacier Lakes at the Interface of Risks, Fresh Water and Climate Litigation: The Palcacocha Case',
+    title: 'Glacier lakes at the interface of risks, fresh water and climate litigation: The Palcacocha case',
     topic: 'Legal Action (rights of nature, legal advocacy and mountain justice)',
     label: 'Legal action & mountain justice',
     tags: ['Governance', 'Equity'],
@@ -472,12 +472,12 @@ const STORIES = [
       { n: 21, x: 'Adler, C., Wester, P., Bhatt, I., Huggel, C., Insarov, G. E., Morecroft, M. D., Muccione, V. &amp; Prakash, A. (2022). Cross-Chapter Paper 5: Mountains. In H.-O. Pörtner, D. C. Roberts, M. Tignor, E. S. Poloczanska, K. Mintenbeck, A. Alegría, M. Craig, S. Langsdorf, S. Löschke, V. Möller, A. Okem &amp; B. Rama (Eds.), <em>Climate Change 2022: Impacts, Adaptation and Vulnerability. Contribution of Working Group II to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em> (pp. 2273–2318). Cambridge University Press. <a href="https://doi.org/10.1017/9781009325844.022" target="_blank" rel="noopener">https://doi.org/10.1017/9781009325844.022</a>' }
     ]
   },
-  { num: 22, title: 'Mountains and the Arts', topic: 'Mountains and Arts: connecting and dealing with change', label: 'Mountains & the arts', tags: ['Culture', 'Knowledge'], authors: [{ name: 'Olivier Dangles', institution: 'Institut de Recherche pour le Développement' }], status: 'pending' },
-  { num: 23, title: 'Future Scenarios for Mountain Regions', topic: 'Future scenarios for mountain regions', label: 'Future scenarios for mountain regions', tags: ['Climate', 'Governance'], authors: [{ name: 'Rob Marchant', institution: 'University of York' }], status: 'pending' },
-  { num: 24, title: 'Snow Dynamics', topic: 'Snow dynamics', label: 'Snow dynamics', tags: ['Snow & Permafrost', 'Water'], authors: [], status: 'pending' },
+  { num: 22, title: 'Mountains and the arts', topic: 'Mountains and Arts: connecting and dealing with change', label: 'Mountains & the arts', tags: ['Culture', 'Knowledge'], authors: [{ name: 'Olivier Dangles', institution: 'Institut de Recherche pour le Développement' }], status: 'pending' },
+  { num: 23, title: 'Future scenarios for mountain regions', topic: 'Future scenarios for mountain regions', label: 'Future scenarios for mountain regions', tags: ['Climate', 'Governance'], authors: [{ name: 'Rob Marchant', institution: 'University of York' }], status: 'pending' },
+  { num: 24, title: 'Snow dynamics', topic: 'Snow dynamics', label: 'Snow dynamics', tags: ['Snow & Permafrost', 'Water'], authors: [], status: 'pending' },
   {
     num: 25,
-    title: 'Mountain Permafrost and the Blatten Catastrophe',
+    title: 'Mountain permafrost and the Blatten catastrophe',
     topic: 'Permafrost',
     label: 'Permafrost',
     tags: ['Snow & Permafrost', 'Hazards', 'Knowledge'],
