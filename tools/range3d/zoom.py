@@ -110,7 +110,8 @@ def base_block(name, rng, recover=None):
     # shading at the clip's own ground span
     span = LC.SPAN_M * cfg['size']
     gy, gx = np.gradient(H, span / (H.shape[0] - 1))
-    nx, ny, nz = -gx * 3, -gy * 3, np.ones_like(H)
+    k_ = cfg.get('relief', 3)
+    nx, ny, nz = -gx * k_, -gy * k_, np.ones_like(H)
     hs = (nx * R.LIGHT[0] + ny * R.LIGHT[1] + nz * R.LIGHT[2]) / np.sqrt(nx ** 2 + ny ** 2 + nz ** 2)
     S = np.where(m, V.sample(hs, px, py), 1.0)
     for lv, op in [(0.55, 0.12), (0.40, 0.12), (0.26, 0.13)]:
@@ -445,6 +446,18 @@ def agri_cover(wc, Lc):
     return cls
 
 
+def snow_cover(wc, Lc):
+    """A winter's snow on a rock wall: it lies at the foot and in the gullies,
+    and the ribs between them, where it slides or blows off, stay bare."""
+    H, cls = wc['H'], Lc['cls'].copy()
+    rib = T.blur(H, 4) - T.blur(H, 34)                    # how far a spot stands proud of the ground around it
+    h = (H - H.min()) / (H.max() - H.min())
+    noise = T.fbm(wc['X'] * 6, wc['Y'] * 6, 3, seed=24)
+    bare = rib / rib.std() + 0.3 * noise > SNOW_HOLD + 2.5 * np.clip(1 - h / 0.45, 0, 1)
+    cls[(T.blur(bare.astype(float), 7) < 0.5) & (cls == LC.ROCK)] = LC.SNOW
+    return cls
+
+
 def find(Lc, H, G, cond, rng, n=1, spacing=0.05):
     """Visible places where cond (a world-grid mask) holds, spread apart."""
     js, is_ = np.nonzero(cond)
@@ -669,7 +682,7 @@ MOTIFS = {                      # story number -> the things drawn on its clip
     21: ('lake-works', 'village'),          # Legal action: Palcacocha, the lake and the town
     22: ('painter',),                       # Mountains & the arts
     23: ('springs', 'herd'),                # Future scenarios: Kilimanjaro's underground water
-    24: ('stakes', 'people'),               # Snow dynamics
+    24: ('stakes',),                        # Snow dynamics
     25: ('boulders', 'mast'),               # Permafrost
 }
 BESPOKE = {10: 'agriculture', 16: 'urban'}      # the two clips drawn by hand
@@ -698,6 +711,16 @@ SKIRT_BY = {}
 # the vertical is what trades cut face for ground — the last resort, after
 # reframing, because it also flattens the mountains.
 VE_BY = {20: 0.42, 24: 0.44, 4: 0.6, 13: 0.6, 15: 0.6, 17: 0.6, 19: 0.6}
+# A cover laid for the story where the plate's own does not carry it: stop 16
+# stands on a rock wall, and its story is snow.
+COVER = {24: snow_cover}
+SNOW_HOLD = 0.5                 # how proud a rib may stand and still keep its snow: higher = less bare rock — adjust here
+# How strongly slopes are shaded (default 3). On a wall in its own shade the
+# usual strength turned the snow grey — adjust here.
+RELIEF_BY = {24: 0.5}
+# Where a line of stakes is centred, (x, y) in the clip's own square, when the
+# ground is too steep for the usual search to find it a place — adjust here.
+STAKES_AT = {24: (0.50, 0.22)}
 
 
 def story_cfg(num):
@@ -709,7 +732,7 @@ def story_cfg(num):
     x0 = float(np.clip(st[1] - ax * size, 0.0, 1.0 - size))
     y0 = float(np.clip(st[2] - ay * size, 0.0, 1.0 - size))
     return dict(x0=x0, y0=y0, size=size, title=ST.TOPICS[num],
-                skirt=SKIRT_BY.get(num, SKIRT), ve=VE_BY.get(num, CLIP_VE))
+                skirt=SKIRT_BY.get(num, SKIRT), ve=VE_BY.get(num, CLIP_VE), relief=RELIEF_BY.get(num, 3))
 
 
 def _sites(Lc, H, G, rng, kinds, n=1, spacing=0.09, lo=None, hi=None, smax=None):
@@ -949,7 +972,8 @@ def motif(doc, kind, Lc, H, G, rng, P_, num=None):
         # Stepping down the fall line projects almost vertically on an
         # axonometric slope, which stacked the stakes into a totem; stepping
         # in x alone is what spreads them.
-        for (x, y) in _sites(Lc, H, G, rng, [LC.SNOW, LC.GLACIER, LC.SCREE], 1, smax=40):
+        for (x, y) in ([STAKES_AT[num]] if num in STAKES_AT else
+                       _sites(Lc, H, G, rng, [LC.SNOW, LC.GLACIER, LC.SCREE], 1, smax=40)):
             for i in range(5):
                 xx = float(np.clip(x + (i - 2) * 0.052, 0.04, 0.96))
                 yy = float(np.clip(y + (i - 2) * 0.010, 0.04, 0.96))
@@ -1170,7 +1194,7 @@ def story(order, out):
     keep = R.FACE_RECEDE
     R.FACE_RECEDE = 0.45                                 # the geology sits well back on a clip
     try:
-        cfg, wc, Lc, H, G, doc, hs = base_block(cfg, rng)
+        cfg, wc, Lc, H, G, doc, hs = base_block(cfg, rng, COVER.get(num))
         F.fields(doc, G, H, Lc, P, rng, k=1 / cfg['size'] * 0.75, v_range=(-0.3, 1.3))
         terraces_clip(doc, G, H, Lc, step=18)          # closer in, the risers read again
         F.trees(doc, G, H, Lc, P, rng, scale=2.6, step=0.05)
