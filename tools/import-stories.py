@@ -6,7 +6,7 @@ Reads each story's final .docx from the MRI book's Stories folder and rewrites
 that story's entry in stories-data.js: title, authors, the opening paragraph as
 the lead, the body (paragraphs, the drafts' bold subheadings, figures, notes)
 and the numbered reference list. The topic, label and tags already on the
-entry are kept. Citations stay exactly as the authors numbered them; the
+entry are kept, and so are its link's name and share line (slug, share). Citations stay exactly as the authors numbered them; the
 Unicode superscript digits some drafts use become <sup> like the rest.
 
 The photographs are cropped where the layout needs it, resized for the reader
@@ -541,7 +541,7 @@ def write(entries):
         if num not in entries:
             continue
         kept = []
-        for k in ('topic', 'label', 'tags'):
+        for k in ('slug', 'share', 'topic', 'label', 'tags'):
             m = re.search(r'\b' + k + r":\s*('(?:[^'\\]|\\.)*'|\[[^\]]*\])", obj)
             if m:
                 kept.append((k, m.group(1)))

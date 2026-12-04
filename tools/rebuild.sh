@@ -16,4 +16,5 @@ fi
 git show "$BASE_REF:index.html" > index.html
 python3 tools/apply-content.py
 python3 tools/apply-gate.py
+python3 tools/make-story-pages.py        # the stories' own links
 echo "Rebuilt from $BASE_REF."

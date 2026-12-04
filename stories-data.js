@@ -8,6 +8,11 @@
    Each story:
      num          position in the 25-story sequence (drives placement on the mountain)
      title        headline as it appears on the page
+     slug         the story's name in its own link, stories/<slug>/. Every finished
+                  story needs one (tools/make-story-pages.py makes the page behind
+                  it). Never change it once the link has been shared
+     share        optional: the line networks show under the title when the link is
+                  shared. Without it they get the story's first sentence
      topic        the topic name from the MRI topics spreadsheet
      tags         cross-cutting themes, used by the tag filter (see TAG_VOCABULARY)
      authors      [{ name, institution }] — rendered as "Name, Institution"
@@ -93,6 +98,7 @@ const STORIES = [
     // imported from "17. High-elevation monitoring_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 2,
     title: 'Watching mountains change: The evolution of high-elevation observation systems',
+    slug: 'watching-mountains-change',
     topic: '(High-elevation) Mountain observation systems',
     label: 'Mountain observation systems',
     tags: ['Climate', 'Knowledge'],
@@ -158,6 +164,7 @@ const STORIES = [
     // imported from "22. EDCC article FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 3,
     title: 'Mountains on the move: Understanding elevation-dependent climate change',
+    slug: 'mountains-on-the-move',
     topic: 'Climate dynamics in mountain regions / elevation-dependent warming',
     label: 'Elevation-dependent warming',
     tags: ['Climate', 'Knowledge'],
@@ -210,6 +217,7 @@ const STORIES = [
     // imported from "23. LanaPalomo_social dimensions of glacier loss - PR complete.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 4,
     title: 'Welcoming the social dimensions of glacier loss',
+    slug: 'social-dimensions-of-glacier-loss',
     topic: 'Social dimensions of glacier loss',
     label: 'Social dimensions of glacier loss',
     tags: ['Glaciers & Ice', 'Equity', 'Knowledge'],
@@ -266,6 +274,7 @@ const STORIES = [
     // imported from "03. Carey_MntWaterTowersPeru_FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 5,
     title: 'The fruits of everyday women’s work with mountain water – reframing glacier runoff stories',
+    slug: 'everyday-womens-work-with-mountain-water',
     topic: 'Mountain water towers & downstream dependencies; water scarcity, quality & security beyond mountains',
     label: 'Water towers & downstream dependencies',
     tags: ['Water', 'Livelihoods', 'Equity'],
@@ -329,6 +338,7 @@ const STORIES = [
     // imported from "11. When the Mountains Stop Storing Water_FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 9,
     title: 'When the mountains stop storing water: Climate extremes and the future of Kenya’s water towers',
+    slug: 'when-the-mountains-stop-storing-water',
     topic: 'Impacts (e.g. cascading hazards & risks)',
     label: 'Cascading hazards & risks',
     tags: ['Hazards', 'Climate'],
@@ -411,6 +421,7 @@ const STORIES = [
     // imported from "19. Legal Action_Huggel_etal_Palcacocha_MRI_publication_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 21,
     title: 'Glacier lakes at the interface of risks, fresh water and climate litigation: The Palcacocha case',
+    slug: 'glacier-lakes-the-palcacocha-case',
     topic: 'Legal Action (rights of nature, legal advocacy and mountain justice)',
     label: 'Legal action & mountain justice',
     tags: ['Governance', 'Equity'],

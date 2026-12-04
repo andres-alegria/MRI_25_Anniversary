@@ -138,6 +138,19 @@
     bib.scrollTop = 0;
   }
 
+  /* ----- a story's own link, copied from the line under its authors ----- */
+  var LINK = { label: 'Copy link to this story', done: 'Link copied', shown: 2200 };      // adjust the words here; shown: how long the answer stays, ms
+  function copyLink(story, label) {
+    var url = new URL('stories/' + story.slug + '/', location.href).href;                 // wherever the page lives, its stories/ folder is beside it
+    function ask() { window.prompt('Copy this link:', url); }                             // no clipboard here (a plain http address, an embed): show it instead
+    if (!navigator.clipboard) { ask(); return; }
+    navigator.clipboard.writeText(url).then(function () {
+      label.textContent = LINK.done;
+      clearTimeout(label.back);
+      label.back = setTimeout(function () { label.textContent = LINK.label; }, LINK.shown);
+    }, ask);
+  }
+
   /* the stylesheet first: the layout is measured, so it must have applied */
   var sheet = new Promise(function (ok) {
     var l = document.createElement('link');
@@ -292,7 +305,8 @@
       var by = (story.authors || []).map(function (a) { return a.name + (a.institution ? ', ' + a.institution : ''); }).join('; ');
       var html = (ready(story)
         ? '<p class="climb-kick">Story ' + s.order + ' of ' + N + pills + '</p>' +
-          '<h3>' + story.title + '</h3>' + (by ? '<p class="climb-by">' + by + '</p>' : '')
+          '<h3>' + story.title + '</h3>' + (by ? '<p class="climb-by">' + by + '</p>' : '') +
+        (story.slug ? '<button type="button" class="climb-link"><span aria-live="polite">' + LINK.label + '</span></button>' : '')
         : '<p class="climb-kick" role="heading" aria-level="3">Story ' + s.order + ' of ' + N + '</p>') +
         '<div class="climb-clip"><img alt="" loading="' + (k < 2 ? 'eager' : 'lazy') + '" data-story="' + pad(s.story) + '"></div>';
       if (ready(story)) {
@@ -311,6 +325,8 @@
       c.id = 'climb-story-' + s.order;
       var bb = c.querySelector('.climb-bib-open');
       if (bb) bb.addEventListener('click', function () { openBib(story, s.order, bb); });
+      var lb = c.querySelector('.climb-link');
+      if (lb) lb.addEventListener('click', function () { copyLink(story, lb.firstChild); });
       if (k) w.appendChild(c);
       else { first = el('div', 'climb-hold'); first.appendChild(c); w.appendChild(first); }   // story 1 has a holder of its own: see layout()
       cardsEl.appendChild(w);
@@ -478,7 +494,7 @@
     var queued = false;
     function relayout() {                                 // after a resize, a font or a photo: refresh only if something moved
       if (queued) return; queued = true;
-      requestAnimationFrame(function () { queued = false; if (!climb.isConnected) return; if (layout()) ScrollTrigger.refresh(); });
+      requestAnimationFrame(function () { queued = false; if (!climb.isConnected) return; if (layout()) { ScrollTrigger.refresh(); hold(); } });
     }
     cards.forEach(function (c) { c.querySelectorAll('figure img').forEach(function (im) { im.addEventListener('load', relayout); }); });
     addEventListener('resize', relayout);
@@ -539,6 +555,7 @@
     head.addEventListener('focusin', barBack);
 
     /* ----- which story is open: the route traces to it ----- */
+    var linked = -1, linkStop = -1, linkHash = '';          // a link that opened the page at a story: see fromHash()
     var active = -2, path = { p: 0 }, shown = new Array(N).fill(false), traceTw = null, starts = [];
     paintBrief();
     function measure() {
@@ -546,7 +563,7 @@
         return i === 0 ? absTop(climb) - bar + runway() * 0.85 : absTop(wraps[i]) - vh * CLIMB.opensAt;
       });
     }
-    ScrollTrigger.addEventListener('refresh', measure);
+    ScrollTrigger.addEventListener('refresh', function () { measure(); update(); });   // and which story is open, by the new measures: nothing else says so until the next scroll
     function draw() {
       var off = total - path.p;
       casing.style.strokeDashoffset = off; line.style.strokeDashoffset = off;
@@ -562,6 +579,7 @@
     function setActive(i) {
       if (i === active) return;
       active = i;
+      if (linkHash && linked < 0 && i !== linkStop) dropHash();
       nums.forEach(function (b, k) {
         b.classList.toggle('is-current', k === i); b.classList.toggle('is-passed', k < i);
         if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
@@ -587,15 +605,35 @@
       window.scrollTo({ top: Math.ceil(y) + 1, behavior: 'instant' });
       barBack();
     }
+
+    /* ----- a story's own link: stories/its-name/ sends the reader here as #its-name ----- */
+    // linked: the stop a link has just opened, until the reader does something. The page is still settling
+    // then: a webfont that arrived after the jump shortened every story above, and on a slow phone the
+    // link opened 280 px into the text. So each time the layout moves, the story is put back in place.
     function fromHash() {
-      var m = /^#climb-(\d+)$/.exec(location.hash);
-      if (m && +m[1] >= 1 && +m[1] <= N) jump(+m[1] - 1);
+      var h = location.hash.slice(1), m = /^climb-(\d+)$/.exec(h), k = m ? +m[1] - 1 : -1;      // #climb-23, the stop's number, works too
+      if (h && !m) stations.forEach(function (s, i) { if (byStory[s.story].slug === h) k = i; });
+      if (k < 0 || k >= N) return;
+      linked = linkStop = k; linkHash = location.hash;
+      ScrollTrigger.clearScrollMemory('manual');            // on a reload the browser would put its own remembered place over this one
+      jump(k);
+    }
+    function hold() { if (linked >= 0) jump(linked); }
+    function letGo() { if (linked < 0) return; linked = -1; ScrollTrigger.clearScrollMemory('auto'); }
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (e) {
+      addEventListener(e, letGo, { passive: true, capture: true });
+    });
+    // once the reader is on another story the address stops naming the first one: a reload would throw them
+    // back to it, and phones reload a tab by themselves
+    function dropHash() {
+      if (location.hash === linkHash) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address stays as it was */ }
+      linkHash = '';
     }
     addEventListener('hashchange', fromHash);
 
     api = {
       watch: function (page) { if (sized && page) sized.observe(page); },
-      relayout: function () { layout(); ScrollTrigger.refresh(); measure(); update(); fromHashOnce(); },
+      relayout: function () { layout(); ScrollTrigger.refresh(); measure(); update(); hold(); fromHashOnce(); },
       jump: jump, finish: function () { if (traceTw) traceTw.progress(1); gsap.getTweensOf(marks).forEach(function (t) { t.progress(1); }); },
       state: function () { return { active: active, p: path.p }; }
     };
