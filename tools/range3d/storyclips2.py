@@ -24,7 +24,7 @@ the land cover, the water and the works follow from that ground.
                                        it, a rope team above
     13  Glacier tourism                a glacier far below its old edge, the
                                        cog railway's terrace, its viaduct and
-                                       tunnel, the ice cave under its blankets
+                                       tunnel, a hiker coming to see the ice
     14  Migration                      a hill village emptying, the road down,
                                        the town growing in the valley
     17  Amur falcons, Nagaland         a forested valley, the flock over it, the
@@ -951,11 +951,10 @@ def lookout(rng):
     old_edge(sc, hold['t'], hold['a'], hold['old'], hold['spur'])
     b = on_axis(*ICE_13, *SHOULDER)
     cog_railway(sc, b)
-    ice_cave(sc)
     for (dx, dy, role, fl) in VISITORS_13:
         mark_near(sc, role, b[0] + dx, b[1] + dy, cond=hold['bench'], spread=0.006, flip=fl)
     for (tt, ss, role) in GUESTS_13:
-        tinted(sc, role, *on_axis(*ICE_13, tt, ss + bend_13(tt)), snow=True, pick=0)
+        tinted(sc, role, *on_axis(*ICE_13, tt, ss + bend_13(tt)), flip=True, pick=0)
     # the old snouts, marked on the ground the ice has left
     for tt in (0.175, 0.250, 0.330):
         x, y = on_axis(*ICE_13, tt, 0.075 + bend_13(tt))
@@ -978,7 +977,7 @@ VISITORS_13 = [(0.125, 0.030, 'photographer', False), (0.085, 0.080, 'watcher', 
                (-0.130, 0.030, 'trekker', False)]
 
 
-GUESTS_13 = [(0.556, -0.008, 'trekker')]                 # on the way to the ice cave — adjust here
+GUESTS_13 = [(0.535, 0.175, 'trekker')]                  # on the bare ground, walking towards the ice — adjust here
 
 
 def bend_13(t):
@@ -1113,19 +1112,6 @@ def car(lay, c, e, L=58, h=27):
     for f in (0.14, 0.40, 0.66):
         p, q = a + (b - a) * f, a + (b - a) * (f + 0.18)
         lay.append(f'<path d="{screen_path([p + n * h * 0.45, q + n * h * 0.45, q + n * h * 0.84, p + n * h * 0.84])}Z" fill="{P["solar"]}"/>')
-
-
-def ice_cave(sc):
-    """The ice cave's mouth, under the white blankets that slow its melting."""
-    x, y = on_axis(*ICE_13, SNOUT + 0.090, 0.066 + bend_13(SNOUT + 0.090))
-    q = at(sc.H, x, y)
-    inf = sc.doc.layer('Infrastructure')
-    w = 36
-    inf.append(f'<path d="M{f1(q[0] - w * 1.5)} {f1(q[1] + 4)}Q{f1(q[0] - w * 1.2)} {f1(q[1] - 34)} {f1(q[0])} {f1(q[1] - 40)}Q{f1(q[0] + w * 1.3)} {f1(q[1] - 36)} {f1(q[0] + w * 1.6)} {f1(q[1] - 2)}Z" '
-               f'fill="{P["whitewash"]}" stroke="{P["shade"]}" stroke-width="1.2" stroke-opacity="0.7"/>')
-    inf.append(f'<path d="M{f1(q[0] - w * 0.8)} {f1(q[1] - 24)}q8 12 5 25M{f1(q[0] + w * 0.75)} {f1(q[1] - 27)}q8 12 10 25" fill="none" stroke="{P["inkSoft"]}" stroke-width="1.4"/>')
-    inf.append(f'<path d="M{f1(q[0] - 14)} {f1(q[1] + 3)}l0 -13a14 13 0 0 1 28 0l0 12Z" fill="{P["crevasse"]}" stroke="{P["shade"]}" stroke-width="1.2"/>')
-    sc.claim((q[0] - w * 1.6, q[1] - 42, q[0] + w * 1.7, q[1] + 6), 'ice cave', x, y, *q)
 
 
 # ---- 7 · Forests, soils and carbon ------------------------------------------------

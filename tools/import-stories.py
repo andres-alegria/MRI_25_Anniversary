@@ -273,8 +273,23 @@ STORIES = {
         authors=[('Nand Kishor Agrawal', 'Forest & Biodiversity Management in the Himalaya (Nagaland) Project (FBMP)'),
                  ('Supongnukshi', 'Department of Environment, Forests & Climate Change, Government of Nagaland'),
                  ('S. Chonbenthung Kikon', 'Forest & Biodiversity Management in the Himalaya (Nagaland) Project (FBMP)')],
-        # Its photos came without credits, and the one of the female falcon is marked "John A Wright, All Rights
-        # Reserved" inside the file, so all are held back until the authors clear them (4 Dec 2026).
+        # Three of its photos, chosen and ordered by the editor; the captions are their file names. The credit of
+        # the first is the one inside the file ("John A Wright, All Rights Reserved"); the others carry none.
+        image=dict(src='Female Amur falcon.jpg', out='story-17-female-amur-falcon.jpg',
+                   caption='Female Amur falcon. Photo: John A Wright.',
+                   alt='A falcon seen from below in flight, wings and tail spread wide, its pale breast streaked with black.'),
+        figures=[
+            dict(after='Every autumn, one of the world', kind='fig',
+                 src='Falcons perching on power transmission lines.JPG', out='story-17-falcons-on-power-lines.jpg',
+                 caption='Falcons perching on power transmission lines.',
+                 alt='Hundreds of small falcons sit side by side along a power line against a grey-blue sky, with others '
+                     'flying around it.'),
+            dict(after='What happened next tells a much larger story', kind='fig',
+                 src='Signature campaign to protect the falcons, organized by churches.JPG', out='story-17-signature-campaign.jpg',
+                 caption='Signature campaign to protect the falcons, organised by churches.',
+                 alt='A woman signs a large banner on a wall that reads We welcome our winged visitor and shows a falcon; '
+                     'a girl and a man look on.'),
+        ],
     ),
     18: dict(
         folder='Land Tenure', start=4,
