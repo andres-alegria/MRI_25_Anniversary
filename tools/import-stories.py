@@ -274,7 +274,9 @@ STORIES = {
                  ('Supongnukshi', 'Department of Environment, Forests & Climate Change, Government of Nagaland'),
                  ('S. Chonbenthung Kikon', 'Forest & Biodiversity Management in the Himalaya (Nagaland) Project (FBMP)')],
         # Three of its photos, chosen and ordered by the editor; the captions are their file names. The credit of
-        # the first is the one inside the file ("John A Wright, All Rights Reserved"); the others carry none.
+        # the first is the one inside the file ("John A Wright, All Rights Reserved"); the others carry none. The last
+        # file's name says the campaign was organized by churches, its banner says by Wokha Forest Division, so the
+        # caption names neither until the authors confirm.
         image=dict(src='Female Amur falcon.jpg', out='story-17-female-amur-falcon.jpg',
                    caption='Female Amur falcon. Photo: John A Wright.',
                    alt='A falcon seen from below in flight, wings and tail spread wide, its pale breast streaked with black.'),
@@ -286,7 +288,7 @@ STORIES = {
                      'flying around it.'),
             dict(after='What happened next tells a much larger story', kind='fig',
                  src='Signature campaign to protect the falcons, organized by churches.JPG', out='story-17-signature-campaign.jpg',
-                 caption='Signature campaign to protect the falcons, organised by churches.',
+                 caption='Signature campaign to protect the falcons.',
                  alt='A woman signs a large banner on a wall that reads We welcome our winged visitor and shows a falcon; '
                      'a girl and a man look on.'),
         ],
