@@ -23,10 +23,12 @@ Re-running overwrites the generated entries, so edit the drafts or the
 STORIES table here rather than the entries in stories-data.js.
 """
 import html
+import importlib.util
 import io
 import os
 import re
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -367,9 +369,9 @@ STORIES = {
         figures=[
             dict(cap='Figure 1. Kilimanjaro', kind='fig', media='word/media/image1.jpg', out='story-23-wildebeest.jpg',
                  alt='Wildebeest graze on a golden plain below the broad, flat-topped mass of Kilimanjaro.'),
-            dict(cap='Figure 2. Block schematic', kind='fig', media='word/media/image6.png', out='story-23-block-schematic.jpg',
+            dict(cap='Figure 2. Block schematic', kind='fig', src='Kilimanjaro.svg', out='story-23-block-schematic.jpg',
                  alt='Block drawing: rain falls on the clouded forest belt of Kilimanjaro, seeps down and flows through the '
-                     'rock below the plain to swamps where elephants, buffalo and cattle drink; a borehole, homesteads, '
+                     'rock below the plain to swamps where elephants, hippos and cattle gather; a borehole, homesteads, '
                      'a lodge and an airstrip stand on the plain.'),
             dict(cap='Figure 3. Melting ice', kind='fig', media='word/media/image4.jpg', out='story-23-ice-wall.jpg',
                  alt='A vertical, grooved wall of ice on the summit, partly in shadow, above a sea of cloud.'),
@@ -535,6 +537,19 @@ def photo(im, out, longest, aspect=None, centre=(0.5, 0.5), box=None, px=None):
     return dict(src='images/' + out, w=im.width, h=im.height)
 
 
+def drawing(svg):
+    """A vector figure as a picture, drawn by Chrome at twice the size the page needs.
+    Its fonts have to be installed on this computer (Open Sans for the block drawing)."""
+    spec = importlib.util.spec_from_file_location('clipwebp', ROOT / 'tools' / 'make-clip-webp.py')
+    clips = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(clips)
+    w, h = clips.size_of(svg)
+    with tempfile.TemporaryDirectory() as tmp:
+        png = Path(tmp) / 'drawing.png'
+        clips.render(svg, png, 2 * FULL, round(2 * FULL * h / w), Path(tmp))
+        return Image.open(png).convert('RGB')
+
+
 def graphics(folder):
     return folder / 'Graphics'
 
@@ -591,6 +606,8 @@ def build(num, cfg):
         return re.sub(r'^Pictured:\s*', '', strip_wrapping_em(to_html(p['runs'])))
 
     def picture(f):
+        if f.get('src', '').endswith('.svg'):
+            return drawing(graphics(folder) / f['src'])
         return Image.open(io.BytesIO(z.read(f['media'])) if 'media' in f else graphics(folder) / f['src'])
 
     def figure(f):
