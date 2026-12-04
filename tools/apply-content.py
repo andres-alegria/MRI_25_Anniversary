@@ -495,6 +495,7 @@ REPLACEMENTS = [
 HERO_RE = re.compile(r'<!-- =+ HERO =+ -->\s*<section id="intro".*?</section>\s*', re.S)
 HERO_SECTION = """<!-- ============ HERO ============ -->
 <section id="intro" data-screen-label="Hero" data-mri-hero="">
+  <div data-mri-logo="" role="img" aria-label="Mountain Research Initiative, 25 years"></div>
   <div data-mri-hero-row="">
     <div data-mri-hero-text="">
       <div data-mri-eyebrow="">__EYEBROW__</div>
@@ -790,6 +791,16 @@ __THEMES__
     display: flex; flex-direction: column; justify-content: center;
   }
   [data-mri-hero] > [data-mri-hero-row] { width: 100%; }
+  /* MRI's 25-year logo in the corner, straight on the page: white on the dark
+     theme, its own two blues on the light one (the official transparent
+     versions). It scrolls away with the opening. Adjust its size and place here. */
+  [data-mri-hero] { position: relative; }
+  [data-mri-logo] {
+    position: absolute; top: 12px; left: max(clamp(16px, 3.5vw, 44px), calc((100% - 1240px) / 2));   /* on the title's left edge */
+    width: clamp(104px, 9vw, 128px); aspect-ratio: 182.2 / 152.5;
+    background: url(images/mri-25-logo-white.svg) left top / contain no-repeat;
+  }
+  :root[data-theme="light"] [data-mri-logo] { background-image: url(images/mri-25-logo-blue.svg); }
   [data-mri-ways] { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }   /* adjust the gap between the two buttons */
   [data-mri-hero-row] {
     max-width: 1240px; margin: 0 auto;
@@ -824,10 +835,15 @@ __THEMES__
   @media (max-width: 760px) {                            /* the globe's width in embeds.js (FIGURES) goes with this one */
     [data-mri-globe] { display: none; }
     [data-mri-hero] { box-sizing: border-box; min-height: calc(100vh - var(--mri-bar-h, 60px)); min-height: calc(100svh - var(--mri-bar-h, 60px)); }
-    [data-mri-eyebrow] { letter-spacing: .18em; }                       /* one line on a phone */
+    [data-mri-eyebrow] { letter-spacing: min(.18em, .45vw); }           /* one line on a phone */
     [data-mri-hero] h1 { font-size: clamp(42px, 14vw, 76px); line-height: 1.03; }   /* adjust the phone title size here */
     [data-mri-hero] p { margin-top: 24px; font-size: clamp(19px, 5.4vw, 26px); line-height: 1.5; }   /* adjust the phone subtitle size here */
     [data-mri-ways] { margin-top: 32px; }
+  }
+  @media (max-width: 760px), (max-height: 600px) {        /* where the two could meet, the logo stands above the title instead of over it */
+    [data-mri-hero] { padding-top: 12px; }
+    [data-mri-logo] { position: static; flex: none; }
+    [data-mri-hero] > [data-mri-hero-row] { margin-top: auto; margin-bottom: auto; padding-top: 22px; }
   }
 
   /* --- the top bar ------------------------------------------------------
