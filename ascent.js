@@ -141,7 +141,7 @@
   }
 
   /* ----- a story's own link, copied from the line under its authors ----- */
-  var LINK = { label: 'Copy link to this story', done: 'Link copied', shown: 2200 };      // adjust the words here; shown: how long the answer stays, ms
+  var LINK = { label: 'Copy link to share this story', done: 'Link copied', shown: 2200 };      // adjust the words here; shown: how long the answer stays, ms
   function copyLink(story, label) {
     var url = new URL('stories/' + story.slug + '/', location.href).href;                 // wherever the page lives, its stories/ folder is beside it
     function ask() { window.prompt('Copy this link:', url); }                             // no clipboard here (a plain http address, an embed): show it instead
