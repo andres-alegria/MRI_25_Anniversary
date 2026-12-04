@@ -127,11 +127,13 @@
       document.body.appendChild(bib);
     }
     bibFrom = from;
+    var refs = story.refs || [], more = story.further || [];
     bib.innerHTML = '<div class="climb-bibpage">' +
       '<button type="button" class="climb-bib-close" aria-label="Close the bibliography">×</button>' +
       '<h2 id="climb-bib-title">Bibliography</h2>' +
       '<p class="climb-bib-of">Story ' + order + ': ' + story.title + '</p>' +
-      '<ol>' + story.refs.map(function (r) { return '<li value="' + r.n + '">' + r.x + '</li>'; }).join('') + '</ol></div>';
+      (refs.length ? '<ol>' + refs.map(function (r) { return '<li value="' + r.n + '">' + r.x + '</li>'; }).join('') + '</ol>' : '') +
+      (more.length ? '<h3>Further reading</h3><ul>' + more.map(function (r) { return '<li>' + r.x + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     bib.querySelector('.climb-bib-close').addEventListener('click', function () { bib.close(); });
     document.documentElement.classList.add('climb-lock');
     bib.showModal();
@@ -314,9 +316,9 @@
         if (story.image) html += '<figure>' + pic(story.image, k < 2) +
           (story.image.caption ? '<figcaption>' + story.image.caption + '</figcaption>' : '') + '</figure>';
         html += '<div class="climb-body">' + (story.body || []).map(block).join('') +
-          (story.refs && story.refs.length
+          ((story.refs || []).length + (story.further || []).length
             ? '<p class="climb-bib"><button type="button" class="climb-bib-open" aria-haspopup="dialog">Bibliography</button>' +   // adjust the link's words here
-              '<span>' + story.refs.length + ' references</span></p>'
+              '<span>' + ((story.refs || []).length ? story.refs.length + ' references' : 'Further reading') + '</span></p>'
             : '') + '</div>';
       } else {
         html += '<p class="climb-pending">' + C.PENDING_TEXT + '</p>';
