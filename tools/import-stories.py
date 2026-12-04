@@ -320,12 +320,12 @@ def graphics(folder):
 # ---------------------------------------------------------------------------
 # one story
 # ---------------------------------------------------------------------------
-# Names that keep their capital in a title; add to the list when a title brings a new one.
+# Names that keep their capital in a title or a subheading; add to the list when one brings a new name.
 NAMES = {'Kenya', 'Palcacocha', 'Blatten', 'Mount', 'Sinai', 'Hindu', 'Kush', 'Himalaya', 'Kilimanjaro', 'Andes'}
 
 
 def sentence_case(title):
-    """The drafts capitalise every word of a title; the page sets it as a sentence:
+    """The drafts capitalise every word of a title or a subheading; the page sets it as a sentence:
     a capital on the first word, on the first after a colon, and on names."""
     out, start = [], True
     for w in title.split(' '):
@@ -392,7 +392,7 @@ def build(num, cfg):
         if text.startswith('*') or text.lower().startswith('note:'):
             notes.append(dict(t='note', x=strip_wrapping_em(to_html(p['runs'])))); k += 1; continue
         if p['heading']:
-            body.append(dict(t='sub', x=html.escape(text, quote=False))); k += 1; continue
+            body.append(dict(t='sub', x=html.escape(sentence_case(text), quote=False))); k += 1; continue
         body.append(dict(t='p', x=to_html(p['runs'])))
         for f in figs:
             if f.get('after') and text.startswith(f['after']):
