@@ -137,16 +137,19 @@ FIGURES_SECTION = """
 # The COMPANION VOLUME card in "About the Publication", with its PDF button.
 # Off until the PDF exists (4 Dec 2026). To bring it back: set this to True,
 # and give the button its link and the line under it its date, because the
-# export has "#" and 11 December 2026 there.
+# export has "#" and 11 December 2026 there. Until then the anniversary logo
+# stands in its place.
 PRINT_EDITION = False
 PRINT_CARD_RE = re.compile(
     r'    <div style="flex:1 1 280px;[^"]*">\n'
     r'      <div style="[^"]*">COMPANION VOLUME</div>.*?\n    </div>\n', re.S
 )
-# With the card gone the text would run the full width of the section; this
-# keeps its lines readable. Adjust the text width here.
+END_LOGO = ('    <div data-mri-logo-end="" role="img" '
+            'aria-label="Mountain Research Initiative, 25 years"></div>\n')
+# With the card gone the text would run on towards the logo; this keeps its
+# lines readable. Adjust the text width here.
 ABOUT_TEXT_OLD = '<div style="flex:2 1 380px">'
-ABOUT_TEXT_ALONE = '<div style="flex:0 1 640px">'
+ABOUT_TEXT_ALONE = '<div style="flex:1 1 380px;max-width:640px">'
 
 LABEL_OLD = ("white-space:nowrap;pointer-events:none;font:italic 600 15px 'Source Serif 4',Georgia,serif;color:#134e7f;background:rgba(250,246,236,.88);padding:1px 7px;border-bottom:1px solid #134e7f")
 LABEL_NEW = ("white-space:nowrap;pointer-events:none;font:600 15px 'Source Serif 4',Georgia,serif;color:#DCE8F1;background:rgba(6,26,41,.92);padding:2px 9px;border-radius:2px;border-bottom:1px solid #4FA3D9")
@@ -816,6 +819,14 @@ __THEMES__
     background: url(images/mri-25-logo-white.svg) left top / contain no-repeat;
   }
   :root[data-theme="light"] [data-mri-logo] { background-image: url(images/mri-25-logo-blue.svg); }
+  /* The same logo again beside "About the Publication", about as tall as the
+     text; on a phone it stands under it. Adjust its size here. */
+  [data-mri-logo-end] {
+    flex: 0 0 168px; aspect-ratio: 182.2 / 152.5;
+    background: url(images/mri-25-logo-white.svg) left top / contain no-repeat;
+  }
+  :root[data-theme="light"] [data-mri-logo-end] { background-image: url(images/mri-25-logo-blue.svg); }
+  #about > div { justify-content: space-between; }       /* the logo on the section's right edge */
   [data-mri-ways] { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }   /* adjust the gap between the two buttons */
   [data-mri-hero-row] {
     max-width: 1240px; margin: 0 auto;
@@ -1115,9 +1126,9 @@ def patch_template(doc: str) -> str:
     doc = doc.replace(about, FIGURES_SECTION + about, 1)
 
     if not PRINT_EDITION:
-        doc, n = PRINT_CARD_RE.subn("", doc)
+        doc, n = PRINT_CARD_RE.subn(END_LOGO, doc)
         if n != 1 or doc.count(ABOUT_TEXT_OLD) != 1:
-            sys.exit("Could not find the print edition card to leave out.")
+            sys.exit("Could not find the print edition card to replace.")
         doc = doc.replace(ABOUT_TEXT_OLD, ABOUT_TEXT_ALONE, 1)
 
     # the paper texture tiled behind the journey section — the single
