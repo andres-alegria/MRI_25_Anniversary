@@ -781,9 +781,9 @@ __THEMES__
   }
   /* --- the introduction --------------------------------------------------
      The publication's title opens the page, unboxed, with the mountain globe
-     beside it as context; on a phone the globe drops below the text. The
-     markup is HERO_SECTION in tools/apply-content.py. Adjust sizes and
-     spacing here. */
+     beside it as context. On a phone there is no globe, and the title and the
+     line under it take the room. The markup is HERO_SECTION in
+     tools/apply-content.py. Adjust sizes and spacing here. */
   [data-mri-hero] {
     padding: clamp(36px, 5vw, 64px) clamp(16px, 3.5vw, 44px) clamp(32px, 4.5vw, 56px);
     min-height: calc(100vh - var(--mri-bar-h, 60px));   /* the opening has a screen to itself; TOP_BAR measures the bar, 60px is its usual height */
@@ -821,9 +821,13 @@ __THEMES__
   [data-mri-globe] { flex: 0 0 clamp(240px, 27.5vw, 395px); min-width: 0; }   /* adjust globe size here */
   [data-mri-globe] .mtg { font-family: Inter, system-ui, sans-serif; }
   [data-mri-globe] .mtg-key { font-size: 12px; margin-top: 12px; }
-  @media (max-width: 760px) {
-    [data-mri-hero-row] { flex-direction: column; align-items: stretch; }
-    [data-mri-globe] { flex: none; width: min(240px, 62vw); align-self: center; }   /* globe size on a phone */
+  @media (max-width: 760px) {                            /* the globe's width in embeds.js (FIGURES) goes with this one */
+    [data-mri-globe] { display: none; }
+    [data-mri-hero] { box-sizing: border-box; min-height: calc(100vh - var(--mri-bar-h, 60px)); min-height: calc(100svh - var(--mri-bar-h, 60px)); }
+    [data-mri-eyebrow] { letter-spacing: .18em; }                       /* one line on a phone */
+    [data-mri-hero] h1 { font-size: clamp(42px, 14vw, 76px); line-height: 1.03; }   /* adjust the phone title size here */
+    [data-mri-hero] p { margin-top: 24px; font-size: clamp(19px, 5.4vw, 26px); line-height: 1.5; }   /* adjust the phone subtitle size here */
+    [data-mri-ways] { margin-top: 32px; }
   }
 
   /* --- the top bar ------------------------------------------------------

@@ -34,6 +34,7 @@
   var FIGURES = [
     {
       host: '[data-mri-globe]',
+      not: window.matchMedia('(max-width: 760px)'),       // not on a phone, where the page hides it: its files are not fetched either
       dir: 'figures/globe/',
       css: ['globe.css'],
       js: ['globe-content.js', 'globe-data.js', 'globe.js'],
@@ -155,7 +156,7 @@
     });
     FIGURES.forEach(function (f) {
       var host = hostOf(f);
-      if (!host) return;
+      if (!host || (f.not && f.not.matches && !f.el)) return;
       if (f.el) {
         if (f.el.parentNode !== host) host.appendChild(f.el);
         return;
@@ -175,6 +176,9 @@
   function start() {
     place();
     new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
+    FIGURES.forEach(function (f) {                        // a phone turned on its side, or a window made wider
+      if (f.not && f.not.addEventListener) f.not.addEventListener('change', place);
+    });
   }
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
