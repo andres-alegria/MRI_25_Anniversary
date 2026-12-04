@@ -16,6 +16,7 @@
   --side: clamp(20px, 5vw, 72px);
   font-family: Jost, 'Century Gothic', system-ui, sans-serif;
   color: var(--mri-text);
+  overflow-x: clip;                               /* the reader waits off the right edge during the opening: nothing may be swiped sideways to it */
 }
 
 /* on wider screens the page's bar stays on throughout: the climb holds everything below it (--bar, set by script) */
