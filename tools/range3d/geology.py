@@ -156,7 +156,11 @@ def draw(doc, H, P, rng, tone_of, frame=(0.0, 0.0, 1.0), annotate=True):
         ok = (zfc > V.ZBASE) & (zfc < ztop - 60)
         if ok.sum() > 10:
             pts = np.stack(V.project(x[ok], y[ok], zfc[ok]), 1)
-            lay.append(f'<path d="{K.d_poly(pts, False, 1)}" fill="none" stroke="{P["ink"]}" stroke-width="1.1" stroke-opacity="0.6"/>')
+            # one line per stretch of the face: joined up, it would jump across the
+            # ground wherever a valley cuts down to the fault
+            cut = np.flatnonzero(np.diff(np.flatnonzero(ok)) > 1) + 1
+            d = ''.join(K.d_poly(run, False, 1) for run in np.split(pts, cut) if len(run) > 1)
+            lay.append(f'<path d="{d}" fill="none" stroke="{P["ink"]}" stroke-width="1.1" stroke-opacity="0.6"/>')
             mid = pts[len(pts) // 2]
             if annotate:
                 lab.append(LB.halo(mid[0] + 8, mid[1] - 8, 'thrust fault', P, LB.TYPE['face'], col=P['ink'], op=0.72))

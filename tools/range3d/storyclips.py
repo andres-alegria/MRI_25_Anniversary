@@ -21,6 +21,8 @@ and works in it are the ones the story is about.
     21  Palcacocha                     the moraine-dammed lake under its glacier,
                                        the siphons over the dam, the town below
 
+The stories whose texts came in December 2026 are in storyclips2.py.
+
     python3 storyclips.py 21 OUT.svg [--light]
     python3 storyclips.py all OUTDIR          both themes, story-NN-theme.svg
 

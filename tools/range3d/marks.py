@@ -77,6 +77,20 @@ ROLES = {
     'grower': (('grower',), 1.0, 'figure'),
     'goat': (('goat',), 0.6, 'animal'),
     'horse': (('horse',), 1.0, 'animal'),
+    # the second batch of final texts (storyclips2.py, Dec 2026): the same two
+    # hands again, and one survey drone, which neither of them has drawn
+    'leaver': (('leaver',), 1.0, 'figure'),
+    'backpacker': (('backpacker',), 1.04, 'figure'),
+    'family': (('family',), 1.0, 'figure'),
+    'fodder': (('fodder',), 1.05, 'figure'),
+    'photographer': (('taking-picture',), 0.72, 'figure'),
+    'notes': (('notes',), 1.0, 'figure'),
+    'mapreader': (('mapreader',), 1.0, 'figure'),
+    'picker': (('picker',), 1.04, 'figure'),
+    'spade': (('spade',), 1.0, 'figure'),
+    'villager': (('walker/2',), 1.0, 'figure'),      # the walking woman alone, for a group of women
+    'drone': (('drone',), 0.5, 'figure'),
+    'fish': (('fish',), 0.6, 'waterLine'),
 }
 # How much larger than true scale the library marks are drawn. At true scale a
 # person on a clip is 38 px of an 1800 px drawing, which the page shows at a
