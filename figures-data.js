@@ -67,7 +67,7 @@ const FIGURES = [
 ];
 
 /* Section heading — adjust wording here */
-const FIGURES_EYEBROW = 'SUMMARY FIGURES';
+const FIGURES_EYEBROW = 'DATA VISUALIZATIONS';
 const FIGURES_HEADING = 'The Bigger Picture';
 const FIGURES_STANDFIRST =
   'Four data visualizations that cut across our 25 stories — the policy, the science and the lived experiences and hopes they all carry.';

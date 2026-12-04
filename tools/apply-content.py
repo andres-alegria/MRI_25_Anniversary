@@ -261,7 +261,7 @@ REPLACEMENTS = [
         ">{{ authorLine }}<",
     ),
     # The whole navigation, rewritten in one replacement so the three changes
-    # to it cannot collide: Summary Figures is added between Journey and
+    # to it cannot collide: Data Visualizations is added between Journey and
     # About; Print Edition is dropped, because the theme control now sits in
     # that corner and the print edition is still announced in the About
     # section where it belongs; and About takes the highlight in its place,
@@ -273,7 +273,7 @@ REPLACEMENTS = [
         '    <a href="#about" style="color:#2b2721">About the Publication</a>\n'
         '    <a href="#about" style="color:#0067b2">Print Edition</a>',
         '<a href="#journey" style="color:#dbeaf4">The Journey</a>\n'
-        '    <a href="#figures" style="color:#dbeaf4">Summary Figures</a>\n'
+        '    <a href="#figures" style="color:#dbeaf4">Data Visualizations</a>\n'
         '    <a href="#about" style="color:#fff;font-weight:600">About the Publication</a>',
     ),
     # The figure at the top of every story is its zoom clip, the story's own
