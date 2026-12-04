@@ -273,12 +273,12 @@ STORIES = {
         authors=[('Nand Kishor Agrawal', 'Forest & Biodiversity Management in the Himalaya (Nagaland) Project (FBMP)'),
                  ('Supongnukshi', 'Department of Environment, Forests & Climate Change, Government of Nagaland'),
                  ('S. Chonbenthung Kikon', 'Forest & Biodiversity Management in the Himalaya (Nagaland) Project (FBMP)')],
-        # Three of its photos, chosen and ordered by the editor; the captions are their file names. The credit of
-        # the first is the one inside the file ("John A Wright, All Rights Reserved"); the others carry none. The last
+        # Three of its photos, chosen and ordered by the editor; the captions are their file names. None shows a
+        # credit; the first file is marked "John A Wright, All Rights Reserved" inside, the others name nobody. The last
         # file's name says the campaign was organized by churches, its banner says by Wokha Forest Division, so the
         # caption names neither until the authors confirm.
         image=dict(src='Female Amur falcon.jpg', out='story-17-female-amur-falcon.jpg',
-                   caption='Female Amur falcon. Photo: John A Wright.',
+                   caption='Female Amur falcon.',
                    alt='A falcon seen from below in flight, wings and tail spread wide, its pale breast streaked with black.'),
         figures=[
             dict(after='Every autumn, one of the world', kind='fig',

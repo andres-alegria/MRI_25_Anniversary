@@ -762,7 +762,7 @@ const STORIES = [
       { name: 'S. Chonbenthung Kikon', institution: 'Forest & Biodiversity Management in the Himalaya (Nagaland) Project (FBMP)' }
     ],
     status: 'draft',
-    image: { src: 'images/story-17-female-amur-falcon.jpg', w: 1014, h: 400, alt: 'A falcon seen from below in flight, wings and tail spread wide, its pale breast streaked with black.', caption: 'Female Amur falcon. Photo: John A Wright.' },
+    image: { src: 'images/story-17-female-amur-falcon.jpg', w: 1014, h: 400, alt: 'A falcon seen from below in flight, wings and tail spread wide, its pale breast streaked with black.', caption: 'Female Amur falcon.' },
     lead: 'Nagaland offers important lessons for community conservation: Indigenous leadership can achieve what enforcement alone cannot; customary institutions can effectively govern fragile mountain landscapes; and lasting conservation lies in strengthening, not replacing, existing systems of stewardship.',
     body: [
       { t: 'p', x: 'Every autumn, one of the world’s great wildlife migrations passes through the forested mountains of Nagaland in northeast India. The Amur falcon (<em>Falco amurensis</em>), a small raptor weighing barely 150 grams, travels almost 22,000 kilometres each year between Siberia and southern Africa. For a few weeks, hundreds of thousands of these birds rest in Nagaland before continuing their journey.<sup>1</sup>' },
