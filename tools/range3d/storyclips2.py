@@ -8,10 +8,12 @@ a glaciated valley with a dam across it, a hill country of long ridges — and
 the land cover, the water and the works follow from that ground.
 
      1  25 years of glacier science    a shrinking valley glacier inside the
-                                       moraines it built, stakes, a station,
-                                       a survey drone
+                                       moraines it built, poles on the ice and
+                                       below it, a station, a survey drone and
+                                       a satellite
      6  Alpine biodiversity            a summit with GLORIA's plots on its four
-                                       sides, cushion plants, shrubs moving up
+                                       sides, cushion plants, shrubs moving up,
+                                       ibex and marmots on the meadow
      7  Forests, soils and carbon      one slope from dying trees at the foot to
                                        young ones above the treeline, a burnt
                                        gap, a monitoring plot
@@ -19,9 +21,10 @@ the land cover, the water and the works follow from that ground.
                                        pair of yaks at the plough, neighbours
                                        planting, a water channel on the slope
     12  Mountains for everyone         a resort and its lifts, the village beside
-                                       it, a women's rope team above
+                                       it, a rope team above
     13  Glacier tourism                a glacier far below its old edge, the
-                                       cog railway's terrace, stairs to the ice
+                                       cog railway's terrace, its viaduct and
+                                       tunnel, the ice cave under its blankets
     14  Migration                      a hill village emptying, the road down,
                                        the town growing in the valley
     17  Amur falcons, Nagaland         a forested valley, the flock over it, the
@@ -33,8 +36,8 @@ the land cover, the water and the works follow from that ground.
                                        house, and the slope that may slide
     22  Chimborazo                     the volcano and its streams, the painter
                                        at the easel, fishes at their elevations
-    23  Kilimanjaro and Amboseli       the mountain at the back of the plain it
-                                       waters: forest, farms, swamps, wildlife
+
+Story 23, Kilimanjaro, is not here: its clip is its own Figure 2 (kiliclip.py).
 
     python3 storyclips2.py 19 OUT.svg [--light]
     python3 storyclips2.py all OUTDIR [--light]     story-NN-theme.svg
@@ -80,7 +83,6 @@ S.CLIPS.update({
     18: dict(x0=0.050, y0=0.380, size=0.20, ve=0.85, title='Who owns the fallow?'),
     19: dict(x0=0.700, y0=0.420, size=0.22, ve=0.80, title='Mountain batteries'),
     22: dict(x0=0.560, y0=0.600, size=0.40, ve=2.30, title='Thinking with Chimborazo'),
-    23: dict(x0=0.060, y0=0.040, size=0.60, ve=2.70, title='The water pump of life'),
 })
 
 
@@ -408,114 +410,16 @@ def fish(sc, p, dx=52, dy=-6, k=1.0):
         sc.claim(box, 'fishes')
 
 
-# ---- 23 · The water pump of life ---------------------------------------------
-def water_pump(rng):
-    hold = {}
-    size = S.CLIPS[23]['size']
-    cx, cy, R0 = 0.66, 0.74, 0.62
-
-    def cover(wc, Lc):
-        X, Y = wc['X'], wc['Y']
-        h, t, r, g = volcano(X, Y, cx, cy, R0, 1900, p=2.0, ribs=130, seed=231)
-        H = 1050 + h + 26 * T.fbm(X * 4, Y * 4, 3, seed=232) + 60 * (X * 0.5 + Y * 0.87)
-        H = np.where(h > 1900 * 0.74, H - 0.75 * (h - 1900 * 0.74), H)        # Kibo's flat top
-        H = shape(wc, Lc, H, size, rough=0.8, seed=23)
-        noise = T.fbm(X * 7, Y * 7, 3, seed=233)
-        z = t + 0.045 * noise + 0.12 * (g - 0.5) * np.clip(2.4 * t, 0, 1)
-        cls = np.full(H.shape, LC.DRY, np.int8)                   # Amboseli's plain
-        cls[z > 0.20] = LC.FIELD                                  # farms on the lower slopes
-        cls[z > 0.36] = LC.FOREST                                 # the montane forest, the pump itself
-        cls[z > 0.60] = LC.ALPINE                                 # heath and moorland
-        cls[z > 0.70] = LC.DRYROCK                                # the alpine desert
-        ice = (z > 0.86) & (T.fbm(X * 22, Y * 22, 3, seed=234) > 0.02)
-        cls[soft(ice, 1)] = LC.GLACIER                            # what is left of the ice
-        # the swamps, where the water comes up again
-        swamp = np.zeros(H.shape, bool)
-        for (sx, sy, rx, ry) in SWAMPS:
-            swamp |= ((X - sx) / rx) ** 2 + ((Y - sy) / ry) ** 2 < 1 + 0.5 * noise
-        cls[swamp] = LC.PADDY
-        hold.update(t=t, z=z, swamp=swamp)
-        return cls
-
-    cfg, wc, Lc, H, G, doc, sc = block(23, rng, cover)
-    cls, sl, z = Lc['cls'], Lc['slope'], hold['z']
-    Lf = dict(Lc); Lf['cls'] = np.where(cls == LC.PADDY, LC.DRY, cls).astype(np.int8)
-    F.fields(doc, G, H, Lf, P, rng, k=2.1, v_range=(-0.4, 1.4))
-    swamp = hold['swamp']
-    pools(sc, soft(swamp, 5) & (T.blur(swamp.astype(float), 10) > 0.75), n=34)
-    tussocks(sc, swamp, n=260, col=P['paddyGreen2'])
-    tree_items(sc, {LC.FOREST: 0.95, LC.FIELD: 0.07}, step=0.026, scale=1.9, conifer=lambda z_: False)
-    underground(sc, hold, cx, cy, R0)
-    plain = (cls == LC.DRY) & (sl < 12)
-    wet = swamp | plain
-    (ax, ay, *_), (bx, by, *_) = SWAMPS[0], SWAMPS[1]
-    mark_near(sc, 'elephant', ax - 0.02, ay + 0.02, cond=wet, spread=0.01, flip=False)
-    mark_near(sc, 'elephant', ax + 0.10, ay - 0.02, cond=wet, spread=0.01, flip=True, k=0.72)
-    mark_near(sc, 'buffalo', ax - 0.10, ay - 0.03, cond=wet, spread=0.02, flip=False)
-    mark_near(sc, 'wildebeest', ax + 0.02, ay - 0.10, cond=wet, spread=0.02, flip=False)
-    mark_near(sc, 'zebra', ax + 0.12, ay - 0.12, cond=wet, spread=0.02, flip=True)
-    mark_near(sc, 'egret', ax - 0.05, ay - 0.055, cond=swamp, spread=0.02, flip=False)
-    for dx, dy in ((-0.05, 0.01), (0.04, 0.02), (0.0, -0.05)):
-        mark_near(sc, 'cattle', bx + dx, by + dy, cond=wet, spread=0.02)
-    mark_near(sc, 'walker', bx + 0.09, by - 0.05, cond=plain, spread=0.02, flip=True)
-    farm = (cls == LC.FIELD) & (sl < 26)
-    mark_near(sc, 'pump', 0.40, 0.42, cond=farm, spread=0.03, flip=False, k=0.8)
-    mark_near(sc, 'grower', 0.30, 0.52, cond=farm, spread=0.03, flip=False)
-    acacias(sc, plain, n=7)
-    emit_trees(sc)
-    return doc, sc
-
-
-SWAMPS = [(0.30, 0.20, 0.17, 0.085), (0.80, 0.13, 0.14, 0.060)]     # x, y, radii — adjust the swamps here
-
-
-def underground(sc, hold, cx, cy, R0):
-    """The water's way under the ground: dotted lines from the forest belt to
-    the springs at the swamps' edge."""
-    H, G = sc.H, sc.G
-    lay = sc.doc.layer('Infrastructure')
-    for (sx, sy, rx, ry) in SWAMPS:
-        for off in (-0.55, 0.0, 0.55):
-            end = np.array([sx + off * rx, sy + 0.75 * ry * np.sqrt(1 - off * off)])
-            d = end - (cx, cy); L = np.hypot(*d); d = d / L
-            a = np.array([cx, cy]) + d * 0.50 * R0 + np.array([-d[1], d[0]]) * off * 0.05
-            m = (a + end) / 2 + np.array([-d[1], d[0]]) * 0.03 * np.sign(off or 1)
-            u = np.linspace(0, 1, 60)[:, None]
-            pts = (1 - u) ** 2 * a + 2 * u * (1 - u) * m + u * u * end
-            for r in Z.draped(G, H, pts, 2):
-                p = K.d_smooth(r, False, 1.2)
-                lay.append(f'<path d="{p}" fill="none" stroke="{P["shade"]}" stroke-width="5.5" stroke-opacity="0.35" stroke-dasharray="1 11" stroke-linecap="round"/>')
-                lay.append(f'<path d="{p}" fill="none" stroke="{P["waterLine"]}" stroke-width="3.6" stroke-dasharray="1 11" stroke-linecap="round"/>')
-
-
-def acacias(sc, cond, n=6):
-    for (x, y) in first(sc, cond, n=40, spacing=0.07):
-        if n <= 0:
-            break
-        q = at(sc.H, x, y)
-        if not (0.07 < x < 0.93 and 0.07 < y < 0.93):
-            continue
-        w, h = MK.size('acacia', FIG * 0.34)
-        box = (q[0] - w / 2, q[1] - h, q[0] + w / 2, q[1])
-        if not sc.clear(box, pad=5):
-            continue
-        svg = MK.mark('acacia', q[0], q[1], P, FIG, scale=0.34, halo=False, shadow=False, colour=P['treeLit'])
-        if svg:
-            sc.doc.layer('Trees').append(svg)
-            sc.claim(box, 'acacia', x, y, *q)
-            n -= 1
-
-
 # ---------------------------------------------------------------------------
 # small things people build and keep
 # ---------------------------------------------------------------------------
-def tinted(sc, role, x, y, flip=False, k=1.0, colour=None, dx=0, dy=0, claim=True, snow=False, what=None):
+def tinted(sc, role, x, y, flip=False, k=1.0, colour=None, dx=0, dy=0, claim=True, snow=False, what=None, **kw):
     """A library mark at (x, y), shifted on screen, in a colour of its own.
     snow=True draws it dark with a pale edge: the cream figures of the night
     palette disappear on snow and ice."""
     q = at(sc.H, x, y) + np.array([dx, dy])
     svg = MK.mark(role, q[0], q[1], P, FIG, flip=flip, scale=k, colour=P['tent'] if snow else colour,
-                  halo_colour=P['snow'] if snow else None)
+                  halo_colour=P['snow'] if snow else None, **kw)
     if not svg:
         return None
     sc.doc.layer('People-animals').append(svg)
@@ -903,10 +807,18 @@ def summit(rng):
     for (x, y, role, fl) in ((cx - 0.275, cy - 0.085, 'planter', False), (cx + 0.130, cy - 0.215, 'photographer', True),
                              (cx - 0.130, cy - 0.300, 'notes', False), (cx + 0.150, cy - 0.320, 'mapreader', False)):
         mark_near(sc, role, x, y, cond=(cls != LC.SNOW), spread=0.006, flip=fl)
+    for (dx, dy, role, fl, pick) in ANIMALS_6:
+        tinted(sc, role, cx + dx, cy + dy, flip=fl, pick=pick)
+    doc.layer('People-animals').append(MK.mark('eagle', *EAGLE_6, P, FIG, anchor='centre', shadow=False, halo=False, flip=True))
     emit_trees(sc)
     return doc, sc
 
 
+# the animals of the high slopes, around the summit, and the eagle above them
+# (px on the drawing) — adjust here
+ANIMALS_6 = [(-0.420, -0.085, 'ibex', False, 0), (-0.330, -0.215, 'ibex', False, 0), (0.270, -0.395, 'ibex', True, 0),
+             (0.020, -0.430, 'marmot', False, 0), (0.085, -0.475, 'marmot', True, 1)]
+EAGLE_6 = (560, 300)
 PLOTS_6 = ((-0.180, -0.040), (0.015, -0.190), (0.195, -0.02), (0.0, 0.165))   # around the summit — adjust here
 
 
@@ -1012,10 +924,22 @@ def lookout(rng):
         if lk.any():
             H[lk] = float(np.quantile(H[lk], 0.3))
             cls[lk] = LC.WATER
+        # the rock spur that comes down the wall between the terrace and the
+        # ice, across the railway's way, which the tunnel goes through
+        c = on_axis(*ICE_13, *SPUR)
+        al, ac = axis(c, c + RAIL_DIR, X, Y)                       # along the railway from the tunnel's mouth, and across it
+        cut = 430 * np.exp(-((al + 0.064) / 0.048) ** 4) * np.clip(1 - np.abs(ac - 0.03) / 0.13, 0, 1) ** 0.7     # the gully the viaduct crosses
+        H[~lk] = np.maximum(np.minimum(H, floor + 60), H - cut)[~lk]
+        crest = RAIL_Z + 450 + 350 * np.clip(-ac - 0.02, 0, 1) - 4200 * np.clip(ac - 0.030, 0, 1) - 60000 * np.clip(ac - 0.072, 0, 1) ** 1.6 + 420 * (ribs - 0.5) + 160 * noise
+        off = al - 0.055 - 0.018 * noise
+        top = crest - np.where(off < 0, 7600, 8200) * np.abs(off) - 16000 * np.clip(-off - 0.058, 0, 1) + 240 * (T.ridged(X * 9, Y * 9, 3, seed=133) - 0.5)
+        spur = (top > H + 8) & (np.abs(off) < 0.16) & (ac > -0.30) & (ac < 0.20) & (rb > 0.185)
+        H[spur] = top[spur]
+        cls[soft(spur, 1)] = LC.ROCK
         Lc['slope'][:] = slope_of(H, size)
         bench = rb < 0.165
         cls[bench] = LC.ALPINE
-        hold.update(t=t, s=s, a=a, ice=ice, lake=lk, old=old, bench=bench)
+        hold.update(t=t, s=s, a=a, ice=ice & ~spur, lake=lk, old=old, bench=bench, spur=T.blur(spur.astype(float), 6) > 0.05)
         return cls
 
     cfg, wc, Lc, H, G, doc, sc = block(13, rng, cover)
@@ -1024,13 +948,14 @@ def lookout(rng):
     ice_lines(sc, hold['ice'], ICE_13)
     run = downhill(H, *on_axis(*ICE_13, SNOUT - 0.15, bend_13(SNOUT - 0.15)))
     stream(sc, run, 2.0, 4.0)
-    old_edge(sc, hold['t'], hold['a'], hold['old'])
+    old_edge(sc, hold['t'], hold['a'], hold['old'], hold['spur'])
     b = on_axis(*ICE_13, *SHOULDER)
     cog_railway(sc, b)
-    stairs(sc, b)
     ice_cave(sc)
     for (dx, dy, role, fl) in VISITORS_13:
         mark_near(sc, role, b[0] + dx, b[1] + dy, cond=hold['bench'], spread=0.006, flip=fl)
+    for (tt, ss, role) in GUESTS_13:
+        tinted(sc, role, *on_axis(*ICE_13, tt, ss + bend_13(tt)), snow=True, pick=0)
     # the old snouts, marked on the ground the ice has left
     for tt in (0.175, 0.250, 0.330):
         x, y = on_axis(*ICE_13, tt, 0.075 + bend_13(tt))
@@ -1042,9 +967,18 @@ def lookout(rng):
     return doc, sc
 
 
+# the railway beyond the terrace: the tunnel's mouth (along the valley, across
+# it), the line's direction there, its height and the viaduct's length — adjust here
+SPUR = (0.530, -0.085)
+RAIL_DIR = np.array([0.976, 0.218])
+RAIL_Z = 2110.0
+VIADUCT = 0.130
 SHOULDER = (0.42, -0.315)                                # the terrace: along the valley, and to its left — adjust here
 VISITORS_13 = [(0.125, 0.030, 'photographer', False), (0.085, 0.080, 'watcher', False),
                (-0.130, 0.030, 'trekker', False)]
+
+
+GUESTS_13 = [(0.556, -0.008, 'trekker')]                 # on the way to the ice cave — adjust here
 
 
 def bend_13(t):
@@ -1068,12 +1002,12 @@ def ice_lines(sc, ice, ax, n=9):
     lay.append(f'<path d="{d}" fill="none" stroke="{P["crevasse"]}" stroke-width="2.2" stroke-opacity="0.8" stroke-linecap="round"/>')
 
 
-def old_edge(sc, t, a, old):
+def old_edge(sc, t, a, old, spur):
     """The line the ice once reached along both walls."""
     H, G = sc.H, sc.G
     lay = sc.doc.layer('Fields')
     D = H - old
-    for _, seg in R.world_lines(D, [0.0], (a < 0.42) & (t > -0.05) & (t < 0.95)):
+    for _, seg in R.world_lines(D, [0.0], (a < 0.42) & (t > -0.05) & (t < 0.95) & ~spur):
         if len(seg) < 30:
             continue
         for r in Z.draped(G, H, seg, 2):
@@ -1081,16 +1015,29 @@ def old_edge(sc, t, a, old):
 
 
 def cog_railway(sc, b):
-    """The terrace's station and hotel, and the rack railway coming up to it."""
+    """The rack railway: up from the valley to the terrace's station, and on over
+    a viaduct into the tunnel through the spur, one unbroken line."""
     H, G = sc.H, sc.G
     inf = sc.doc.layer('Infrastructure')
-    line = F.densify(np.array([on_axis(*ICE_13, 0.02, -0.235), on_axis(*ICE_13, 0.16, -0.265), b + (-0.140, -0.095), b + (-0.120, -0.010), b + (-0.060, -0.005), b + (0.085, -0.090)]), 0.004)
-    line = line[(line[:, 0] > 0.004) & (line[:, 1] > 0.004)]
-    q = np.stack(V.project(line[:, 0], line[:, 1], V.sample(H, line[:, 0], line[:, 1]) + 2), -1)
+    mouth = on_axis(*ICE_13, *SPUR)                      # the tunnel's mouth
+    edge = mouth - RAIL_DIR * VIADUCT                    # where the viaduct leaves the terrace
+    ground = np.array([on_axis(*ICE_13, -0.07, -0.222), on_axis(*ICE_13, 0.02, -0.235), on_axis(*ICE_13, 0.16, -0.265),
+                       b + (-0.140, -0.095), b + (-0.120, -0.010), b + (-0.060, -0.005), b + (0.040, -0.062), edge - RAIL_DIR * 0.030, edge])
+    line = F.densify(ground, 0.004)
     k = np.ones(21) / 21
-    q = np.stack([np.convolve(np.pad(q[:, i], 10, mode='edge'), k, 'valid') for i in (0, 1)], 1)
+    line = np.stack([np.convolve(np.pad(line[:, i], 10, mode='edge'), k, 'valid') for i in (0, 1)], 1)
+    line = line[(line[:, 0] > 0.002) & (line[:, 1] > 0.0005)]                     # it leaves over the block's edge
+    z = V.sample(H, line[:, 0], line[:, 1])
+    z = np.convolve(np.pad(z, 10, mode='edge'), k, 'valid')
+    m = len(line)
+    span = edge + (mouth - edge) * np.linspace(0, 1, 40)[1:, None]
+    zs = z[-1] + (RAIL_Z - z[-1]) * T.smoothstep(0, 1, np.linspace(0, 1, 40)[1:])
+    line, z = np.vstack([line, span]), np.concatenate([z, zs])
+    q = np.stack(V.project(line[:, 0], line[:, 1], z + 2), -1)
+    tunnel_mouth(sc, mouth, RAIL_Z)
+    viaduct(sc, line[m - 1:], z[m - 1:])
     d = screen_path(q)
-    inf.append(f'<path d="{d}" fill="none" stroke="{P["shade"]}" stroke-width="11" stroke-opacity="0.55" stroke-linejoin="round"/>')
+    inf.append(f'<path d="{screen_path(q[:m])}" fill="none" stroke="{P["shade"]}" stroke-width="11" stroke-opacity="0.55" stroke-linejoin="round"/>')
     inf.append(f'<path d="{d}" fill="none" stroke="{P["waste"]}" stroke-width="8" stroke-linejoin="round"/>')
     inf.append(f'<path d="{d}" fill="none" stroke="{P["pitShadow"]}" stroke-width="6.5" stroke-dasharray="1.8 4.4"/>')
     for o in (-2.2, 2.2):
@@ -1098,14 +1045,60 @@ def cog_railway(sc, b):
     for a0, a1 in zip(q[:-1:8], q[8::8]):
         sc.claim((min(a0[0], a1[0]) - 8, min(a0[1], a1[1]) - 8, max(a0[0], a1[0]) + 8, max(a0[1], a1[1]) + 6), 'railway')
     # the train: two red cars on the line
-    n = len(q)
     cum = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))])
-    for back in (100, 38):                               # standing at the platform, this many px from the line's end — adjust here
-        c = q[int(np.argmin(np.abs(cum - (cum[-1] - back))))]; f = np.argmin(np.abs(cum - (cum[-1] - back))) / n; e = q[min(n - 1, int(f * n) + 6)] - q[max(0, int(f * n) - 6)]; e = e / np.hypot(*e)
+    for back in (168, 106):                               # standing at the platform, this many px before the viaduct — adjust here
+        i = int(np.argmin(np.abs(cum - (cum[m - 1] - back)))); c = q[i]; e = q[i + 6] - q[i - 6]; e = e / np.hypot(*e)
         car(inf, c, e)
         sc.claim((c[0] - 32, c[1] - 40, c[0] + 34, c[1] + 4), 'train')
     house(sc, b[0] - 0.020, b[1] + 0.085, 9.5, 4.6, 5.4, 'gable', dict(wallLit=P['whitewash'], wallShade=P['concrete'], roof=P['roof']))
     windows(sc, b[0] - 0.020, b[1] + 0.085, 9.5, 4.6, 5.4, rows=2, cols=5)
+
+
+def viaduct(sc, line, z, n=5):
+    """Stone arches carrying the line from the terrace to the spur."""
+    H = sc.H
+    inf = sc.doc.layer('Infrastructure')
+    m = len(line)
+    deck = np.stack(V.project(line[:, 0], line[:, 1], z), -1)
+    foot = np.stack(V.project(line[:, 0], line[:, 1], np.minimum(V.sample(H, line[:, 0], line[:, 1]), z)), -1)
+    at_ = np.linspace(0, m - 1, n + 1)
+    pt = lambda f, A: np.array([np.interp(f, np.arange(m), A[:, i]) for i in (0, 1)])
+    d = screen_path([pt(f, deck) for f in np.linspace(0, m - 1, 24)])
+    thick, pier = 13, 4.2                                # px: the deck's depth and half a pier's width — adjust here
+    for a, b in list(zip(at_[:-1], at_[1:]))[::-1]:      # back along the underside, arch by arch
+        A, B = pt(a, deck), pt(b, deck)
+        fa, fb = pt(a, foot), pt(b, foot)
+        x0, x1 = A[0] + pier, B[0] - pier
+        r = (x1 - x0) / 2
+        y0, y1 = A[1] + thick + r, B[1] + thick + r
+        fy = lambda x: np.interp(x, foot[:, 0], foot[:, 1])
+        d += f'L{f1(B[0])} {f1(max(fb[1], B[1] + thick))}L{f1(x1)} {f1(max(fy(x1) + 2, B[1] + thick))}'
+        if fy(x1) > y1 and fy(x0) > y0:
+            d += f'L{f1(x1)} {f1(y1)}A{f1(r)} {f1(r)} 0 0 0 {f1(x0)} {f1(y0)}'
+        d += f'L{f1(x0)} {f1(max(fy(x0) + 2, A[1] + thick))}L{f1(A[0])} {f1(max(fa[1], A[1] + thick))}'
+    inf.append(f'<path d="{d}Z" fill="{P["concrete"]}" stroke="{P["shade"]}" stroke-width="1.2" stroke-linejoin="round"/>')
+    inf.append(f'<path d="{screen_path([p + (0, 6) for p in deck])}" fill="none" stroke="{P["whitewash"]}" stroke-width="2.4" stroke-opacity="0.85"/>')
+    for a0, a1, b0 in zip(deck[:-1:6], deck[6::6], foot[::6]):
+        sc.claim((a0[0] - 4, a1[1] - 6, a1[0] + 4, b0[1]), 'viaduct')
+
+
+def tunnel_mouth(sc, c, z, half=0.027, wall=0.046):
+    """The tunnel's stone portal, facing back down the line."""
+    inf = sc.doc.layer('Infrastructure')
+    across = np.array([RAIL_DIR[1], -RAIL_DIR[0]])       # along the portal's face, to the right
+    dz = 1 / float(V.project(0.5, 0.5, 0.0)[1] - V.project(0.5, 0.5, 1.0)[1])       # metres to a px
+    def p(u, h):                                          # u across the face, h px up from the rails
+        q = c + across * u
+        return np.array(V.project(q[0], q[1], z + h * dz), float)
+    th = np.linspace(0, np.pi, 17)
+    front = [p(-wall, -16), p(-wall, 37), p(-wall * 0.55, 49), p(wall * 0.55, 49), p(wall, 37), p(wall, -16)]
+    hole = [p(-half, -3)] + [p(-half * np.cos(t), 16 + 19 * np.sin(t)) for t in th] + [p(half, -3)]
+    ring = [p(-half * 1.28, -3)] + [p(-half * 1.28 * np.cos(t), 16 + 24 * np.sin(t)) for t in th] + [p(half * 1.28, -3)]
+    inf.append(f'<path d="{screen_path(front)}Z" fill="{P["concrete"]}" stroke="{P["shade"]}" stroke-width="1.2" stroke-linejoin="round"/>')
+    inf.append(f'<path d="{screen_path(ring)}Z" fill="{P["whitewash"]}"/>')
+    inf.append(f'<path d="{screen_path(hole)}Z" fill="{P["shade"]}" stroke="{P["shade"]}" stroke-width="1"/>')
+    xs, ys = zip(*front)
+    sc.claim((min(xs), min(ys), max(xs), max(ys)), 'tunnel')
 
 
 def car(lay, c, e, L=58, h=27):
@@ -1122,27 +1115,9 @@ def car(lay, c, e, L=58, h=27):
         lay.append(f'<path d="{screen_path([p + n * h * 0.45, q + n * h * 0.45, q + n * h * 0.84, p + n * h * 0.84])}Z" fill="{P["solar"]}"/>')
 
 
-def stairs(sc, b):
-    """The steps from the terrace down to the ice, longer every year."""
-    H, G = sc.H, sc.G
-    inf = sc.doc.layer('Infrastructure')
-    end = on_axis(*ICE_13, SNOUT + 0.10, -0.085 + bend_13(SNOUT + 0.10))
-    pts = F.densify(np.array([b + (0.120, -0.015), end]), 0.004)
-    q = np.stack(V.project(pts[:, 0], pts[:, 1], V.sample(H, pts[:, 0], pts[:, 1]) + 4), -1)
-    k = np.ones(11) / 11
-    q = np.stack([np.convolve(np.pad(q[:, i], 5, mode='edge'), k, 'valid') for i in (0, 1)], 1)
-    d = screen_path(q)
-    inf.append(f'<path d="{d}" fill="none" stroke="{P["shade"]}" stroke-width="12" stroke-opacity="0.5" stroke-linejoin="round"/>')
-    inf.append(f'<path d="{d}" fill="none" stroke="{P["penstock"]}" stroke-width="8.4" stroke-dasharray="2 3.4" stroke-linejoin="round"/>')
-    for o in (-4.6, 4.6):
-        inf.append(f'<path d="{screen_path(q + np.array([o * 0.5, o]))}" fill="none" stroke="{P["whitewash"]}" stroke-width="1.4" stroke-linejoin="round"/>')
-    for a0, a1 in zip(q[:-1:8], q[8::8]):
-        sc.claim((min(a0[0], a1[0]) - 8, min(a0[1], a1[1]) - 8, max(a0[0], a1[0]) + 8, max(a0[1], a1[1]) + 6), 'stairs')
-
-
 def ice_cave(sc):
     """The ice cave's mouth, under the white blankets that slow its melting."""
-    x, y = on_axis(*ICE_13, SNOUT + 0.085, 0.015 + bend_13(SNOUT + 0.085))
+    x, y = on_axis(*ICE_13, SNOUT + 0.090, 0.066 + bend_13(SNOUT + 0.090))
     q = at(sc.H, x, y)
     inf = sc.doc.layer('Infrastructure')
     w = 36
@@ -1330,7 +1305,7 @@ def everyone(rng):
     for (x, y, rf) in VILLAGE_12:
         house(sc, x, y, 5.4, 4.4, 3.6, 'gable', dict(roof=P[rf]))
     chairlift(sc, LIFT_12)
-    # a women's rope team on the snow
+    # a rope team on the snow
     rope_team(sc, ROPE_12)
     # whose mountains: hikers of every kind on the meadow path, a worker arriving
     # with a suitcase, and people seeking refuge, coming over the pass
@@ -1353,7 +1328,9 @@ ROPE_12 = [(0.520, 0.735), (0.610, 0.760), (0.700, 0.785)]
 PASS_12 = (0.330, 0.830)
 VILLAGE_12 = [(0.075, 0.555, 'thatch'), (0.170, 0.515, 'metalRoof'), (0.085, 0.460, 'roof')]
 PEOPLE_12 = [(0.235, 0.255, 'villager', False), (0.175, 0.300, 'trekker', False), (0.115, 0.320, 'walker', False),
-             (0.470, 0.120, 'leaver', True), (0.200, 0.790, 'family', False)]
+             (0.470, 0.120, 'leaver', True),
+             # a hiker, a child and someone taking a photograph, up by the flag
+             (0.130, 0.830, 'backpacker', False), (0.180, 0.800, 'child', False), (0.232, 0.772, 'photographer', False)]
 
 
 def bus(sc, x, y):
@@ -1391,9 +1368,10 @@ def chairlift(sc, pts):
 
 
 def rope_team(sc, pts):
-    """Three women on one rope."""
+    """Three hikers with their packs, on one rope."""
     H = sc.H
-    qs = [tinted(sc, 'villager', x, y, flip=False, snow=True, what='rope team') for (x, y) in pts]
+    qs = [tinted(sc, role, x, y, flip=False, snow=True, what='rope team')
+          for (x, y), role in zip(pts, ('trekker', 'backpacker', 'trekker'))]
     hips = [q[0] - (0, q[2] * 0.50) for q in qs if q]
     d = ''
     for a, b in zip(hips[:-1], hips[1:]):
@@ -1516,6 +1494,8 @@ def phone_mast(sc, x, y):
 # ---- 1 · Vanishing ice, expanding knowledge ------------------------------------------
 ICE_1 = ((0.10, 0.02), (0.86, 0.98))                     # the glacier's line, from the plain to its head
 SNOUT_1 = 0.50                                           # where it ends now — adjust here
+STAKES_1 = ((0.700, -0.010), (0.590, 0.045), (0.325, 0.050), (0.205, 0.060))   # along the valley, across it — adjust here
+SATELLITE_1 = (270, 300)                                 # px on the drawing — adjust here
 OLD_1 = (0.135, 0.255, 0.365)                            # where it ended before: the moraines — adjust here
 
 
@@ -1573,8 +1553,8 @@ def glacier_science(rng):
     run = downhill(H, *P1(SNOUT_1 - 0.12, 0.0))
     stream(sc, run, 1.8, 4.0)
     crevasses_1(sc, hold['ice'])
-    # ablation stakes, down the middle of the tongue
-    for tt, ss in ((0.565, 0.050), (0.635, 0.015), (0.705, -0.015), (0.775, -0.045)):
+    # a line of poles from the ice down onto the ground it has left
+    for tt, ss in STAKES_1:
         x, y = P1(tt, ss)
         q = at(H, x, y)
         doc.layer('Infrastructure').append(Z.stake(q[0], q[1], 0.44 * ICON))
@@ -1583,6 +1563,8 @@ def glacier_science(rng):
     q = at(H, x, y)
     doc.layer('Infrastructure').append(on_ice(Z.mast, q[0], q[1], 0.42 * ICON))
     sc.claim((q[0] - 6 * ICON, q[1] - 25 * ICON, q[0] + 6 * ICON, q[1]), 'weather station', x, y, *q)
+    # the satellite that maps the world's glaciers, up in the corner of the sky
+    doc.layer('People-animals').append(MK.mark('satellite', *SATELLITE_1, P, FIG, anchor='centre', shadow=False, halo=False))
     tinted(sc, 'trekker', *P1(0.575, -0.045), flip=False, snow=True)
     tinted(sc, 'trekker', *P1(0.700, -0.110), flip=False, snow=True)
     # the drone's pilot on the youngest moraine, and the drone over the snout
@@ -1707,7 +1689,7 @@ def flock(sc, n=170):
 
 
 STORIES = {1: glacier_science, 6: summit, 7: forests, 10: ghunsa, 12: everyone, 13: lookout, 14: migration, 17: falcons,
-           18: naga, 19: hydropower, 22: chimborazo, 23: water_pump}
+           18: naga, 19: hydropower, 22: chimborazo}
 
 
 def make(num, out):

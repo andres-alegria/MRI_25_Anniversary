@@ -73,6 +73,19 @@
   "permalink": "/icon/bull-8416673/",
   "term": "bull"
  },
+ "child": {
+  "attribution": "HAPPY CHILD by Gan Khoon Lay from Noun Project",
+  "collections": [
+   [
+    "80876",
+    "Indoor Children Playground"
+   ]
+  ],
+  "creator": "Gan Khoon Lay",
+  "id": 2751439,
+  "note": "clips: story 12, a happy child",
+  "term": "HAPPY CHILD"
+ },
  "digger": {
   "attribution": "Farmer with Spade by Gan Khoon Lay from Noun Project",
   "collections": [
@@ -98,6 +111,19 @@
   "id": 5411336,
   "note": "clips: stories 1 and 7, a survey drone",
   "term": "drone camera"
+ },
+ "eagle": {
+  "attribution": "Golden eagle by Lars Meiertoberens from Noun Project",
+  "collections": [
+   [
+    "148183",
+    "Mountain & Valley"
+   ]
+  ],
+  "creator": "Lars Meiertoberens",
+  "id": 4454363,
+  "note": "clips: story 6, a golden eagle over the summit",
+  "term": "Golden eagle"
  },
  "egret": {
   "attribution": "Stork by yogi rista from Noun Project",
@@ -316,6 +342,14 @@
   "permalink": "/icon/safari-house-5369039/",
   "term": "safari house"
  },
+ "ibex": {
+  "attribution": "Ibex by Sophia Lee from Noun Project",
+  "collections": [],
+  "creator": "Sophia Lee",
+  "id": 58418,
+  "note": "clips: story 6, alpine ibex, solid",
+  "term": "Ibex"
+ },
  "leaver": {
   "attribution": "Business Man Moving by Gan Khoon Lay from Noun Project",
   "collections": [
@@ -359,6 +393,22 @@
   "id": 1034008,
   "note": "clips: stories 6, 7 and 19, reading a map or a plan",
   "term": "Reading map"
+ },
+ "marmot/1": {
+  "attribution": "marmot by Philipp Lehmann from Noun Project",
+  "collections": [],
+  "creator": "Philipp Lehmann",
+  "id": 2140235,
+  "note": "clips: story 6, a marmot",
+  "term": "marmot"
+ },
+ "marmot/2": {
+  "attribution": "marmot standing by Philipp Lehmann from Noun Project",
+  "collections": [],
+  "creator": "Philipp Lehmann",
+  "id": 2140234,
+  "note": "clips: story 6, a marmot on the lookout",
+  "term": "marmot standing"
  },
  "notes": {
   "attribution": "Backpacker Reading Info by Gan Khoon Lay from Noun Project",
@@ -421,6 +471,19 @@
   "note": "figure 6 (story 23): borehole pump on the lower slopes",
   "permalink": "/icon/hand-pump-4496953/",
   "term": "hand pump"
+ },
+ "satellite": {
+  "attribution": "Satellite Observation by Keenan Kugy from Noun Project",
+  "collections": [
+   [
+    "296261",
+    "Space Glyph"
+   ]
+  ],
+  "creator": "Keenan Kugy",
+  "id": 8408996,
+  "note": "clips: story 1, the satellite that maps the glaciers",
+  "term": "Satellite Observation"
  },
  "spade": {
   "attribution": "Hard Labor by Gan Khoon Lay from Noun Project",

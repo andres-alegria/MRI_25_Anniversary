@@ -91,6 +91,11 @@ ROLES = {
     'villager': (('walker/2',), 1.0, 'figure'),      # the walking woman alone, for a group of women
     'drone': (('drone',), 0.5, 'figure'),
     'fish': (('fish',), 0.6, 'waterLine'),
+    'child': (('child',), 0.74, 'figure'),            # arms up, so its head reaches about 0.55
+    'ibex': (('ibex',), 0.84, 'animal'),
+    'marmot': (('marmot/1', 'marmot/2'), 0.40, 'animal'),
+    'eagle': (('eagle',), 0.62, 'ink'),
+    'satellite': (('satellite',), 1.05, 'ink'),
 }
 # How much larger than true scale the library marks are drawn. At true scale a
 # person on a clip is 38 px of an 1800 px drawing, which the page shows at a

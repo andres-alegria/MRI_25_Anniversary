@@ -889,7 +889,7 @@ def mendoza(rng):
             for k_ in range(6):
                 mark_near(sc, 'goat', cx + sc.rng.normal(0, 0.03), cy + sc.rng.normal(0, 0.02), cond=vega, spread=0.025)
             mark_near(sc, 'horse', cx + 0.05, cy - 0.02, cond=vega, spread=0.02)
-            mark_near(sc, 'walker', cx - 0.03, cy - 0.04, cond=vega | ((cls == LC.DRY) & (sl < 30)), spread=0.03, flip=True)
+            mark_near(sc, 'walker', cx - 0.03, cy - 0.04, cond=vega | ((cls == LC.DRY) & (sl < 30)), spread=0.03, flip=False)
     # the mine's road: switchbacks up the bare periglacial slope above the vega,
     # out over the ridge toward the pit across the border — adjust its bends here
     rock = np.isin(cls, [LC.DRYROCK, LC.DRY]) & (Lc['glacier_d'] > 0.05)
@@ -1102,7 +1102,7 @@ def kilimanjaro(rng):
             # one station per zone up the line, as on the real mountain
             zones_on = V.nearest(code, pts[:, 0], pts[:, 1])
             last = None
-            for z in (1, 2, 3, 4, 5):
+            for z in (1, 2, 3, 4):
                 idx = np.nonzero(zones_on == z)[0]
                 if not len(idx):
                     continue
@@ -1120,6 +1120,10 @@ def kilimanjaro(rng):
                         doc.layer('Infrastructure').append(Z.mast(q[0], q[1], 0.3 * ICON))   # adjust station size here
                         sc.claim(box, 'station', x, y, *q)
                         break
+            # and the highest one, on the right-hand peak, against the sky
+            q = at(H, *PEAK_3)
+            doc.layer('Infrastructure').append(sky_mast(q[0], q[1], 0.3 * ICON))
+            sc.claim((q[0] - 4.5 * ICON, q[1] - 17 * ICON, q[0] + 4.5 * ICON, q[1]), 'station', *PEAK_3, *q)
             # walkers on the trail in the moorland
             for z in (2, 4, 5):                                  # walkers in the forest, the moorland, the desert
                 idx = np.nonzero(zones_on == z)[0]
@@ -1127,6 +1131,19 @@ def kilimanjaro(rng):
                     mark_near(sc, 'trekker', *pts[idx[len(idx) // 3]], spread=0.01, flip=False)
     emit_trees(sc)
     return doc, sc
+
+
+PEAK_3 = (0.922, 0.728)                                  # the station on the right-hand peak — adjust here
+
+
+def sky_mast(x, y, k):
+    """The weather station again, in the colour of what stands against the sky."""
+    keep = P['light']
+    P['light'] = P['ink']
+    try:
+        return Z.mast(x, y, k)
+    finally:
+        P['light'] = keep
 
 
 STORIES = {2: camon, 3: kilimanjaro, 4: mendoza, 5: huertas, 9: kenya, 21: palcacocha}
