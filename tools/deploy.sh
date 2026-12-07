@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Re-apply the story wiring and the access gate to index.html.
+# Re-apply the story wiring to index.html, and the access gate as GATE in
+# tools/apply-gate.py says (off since 7 Dec 2026: the gate is then removed).
 #
 # Run this after dropping a fresh Claude Design export over index.html: the
-# export overwrites both, and this puts them back. It changes index.html and
+# export overwrites the wiring, and this puts it back. It changes index.html and
 # nothing else. Committing and pushing are left to you: this script used to do
 # both on its own, and the site goes live from whatever reaches main.
 set -euo pipefail

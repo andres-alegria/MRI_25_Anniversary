@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Inject the soft access gate into the bundled index.html.
+"""Put the soft access gate (the passphrase screen) on the bundled index.html,
+or take it off, as GATE below says.
 
 Safe to re-run: any previously injected gate is stripped first, so this can be
-applied to a freshly exported bundle on every deploy.
+applied to a freshly exported bundle on every deploy. The pristine export
+(rebuild.sh's BASE_REF) already carries a gate, so this script has to run on
+every rebuild even while the gate is off.
 
 Usage:  python3 tools/apply-gate.py [index.html]
 """
@@ -10,6 +13,12 @@ Usage:  python3 tools/apply-gate.py [index.html]
 import re
 import sys
 from pathlib import Path
+
+# False: no passphrase screen. The gate and its one-line hook are both removed, and
+# the build stops if a trace of either is left: the hook without the gate leaves
+# the page stuck on "Unpacking...". True puts the screen back, with the passphrase
+# whose hash is in tools/password.hash (python3 tools/set-password.py changes it).
+GATE = False   # off since 7 Dec 2026
 
 ROOT = Path(__file__).resolve().parent.parent
 GATE_JS = ROOT / "tools" / "gate.js"
@@ -24,8 +33,23 @@ HOOK = "await window.__gate(); /* __GATE_HOOK__ */\n  "
 ANCHOR = "document.addEventListener('DOMContentLoaded', async function() {\n  "
 
 
+def strip(html: str) -> str:
+    """Take off a previously injected gate (so the script is idempotent) and its hook."""
+    html = re.sub(re.escape(START) + ".*?" + re.escape(END) + "\n?", "", html, flags=re.S)
+    return html.replace(HOOK, "")
+
+
 def main() -> int:
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "index.html"
+
+    if not GATE:
+        html = strip(target.read_text(encoding="utf-8"))
+        left = [t for t in ("__GATE", "__gate") if t in html]
+        if left:
+            sys.exit(f"The gate is off, but {target.name} still holds {left}: the page could stay stuck on 'Unpacking...'.")
+        target.write_text(html, encoding="utf-8")
+        print(f"No gate on {target.name} (GATE = False in tools/apply-gate.py)")
+        return 0
 
     if not HASH_FILE.exists():
         sys.exit("No tools/password.hash found. Run: python3 tools/set-password.py")
@@ -34,11 +58,7 @@ def main() -> int:
     if not re.fullmatch(r"[0-9a-f]{64}", pw_hash):
         sys.exit(f"tools/password.hash is not a SHA-256 hex digest: {pw_hash!r}")
 
-    html = target.read_text(encoding="utf-8")
-
-    # Strip a previously injected gate so the script is idempotent.
-    html = re.sub(re.escape(START) + ".*?" + re.escape(END), "", html, flags=re.S)
-    html = html.replace(HOOK, "")
+    html = strip(target.read_text(encoding="utf-8"))
 
     if html.count("</head>") != 1:
         sys.exit("Expected exactly one literal </head> in the bundle.")
