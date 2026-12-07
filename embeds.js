@@ -75,6 +75,7 @@
   var RETRY_AFTER = 1500;                                 // ms before the one further try at a file that did not arrive
   var FAILED = 'The figure could not be loaded. Please reload the page.';   // adjust the notice's words here
   var FAILED_LOOK = 'margin:0;padding:32px 0;font:italic 400 15px/1.5 Jost,system-ui,sans-serif;color:var(--mri-text-dim)';   // adjust the notice's look here
+  var CARDS_FAILED = 'The data visualisations could not be loaded. Please reload the page.';   // adjust the section's notice here
 
   function load(f) {
     if (!f.loading) f.loading = fetchAll(f);
@@ -148,6 +149,7 @@
   }
 
   function place() {
+    if (cardsFailed) cardsSorry();
     /* if a slot was reused for a different figure (its data attribute
        changed under us), pull the old figure out before placing anything */
     FIGURES.forEach(function (f) {
@@ -173,7 +175,40 @@
     });
   }
 
+  /* The figures section is drawn by figcards.js from figures-data.js, both loaded by the page before
+     this file. If either did not arrive, each is asked for once more (by the page's own tagged address);
+     if the section still could not be drawn, one line in its place says so. */
+  var cardsFailed = false;
+  function pageScript(file) {
+    var s = document.querySelector('script[src*="' + file + '"]');
+    return s ? s.getAttribute('src') : file + V;
+  }
+  function cardsCheck() {
+    if (window.MRI_FIGCARDS) return;
+    setTimeout(function () {
+      if (window.MRI_FIGCARDS) return;
+      (window.MRI_FIGURES ? Promise.resolve() : script(pageScript('figures-data.js'), true))
+        .then(function () { if (!window.MRI_FIGCARDS) return script(pageScript('figcards.js'), true); })
+        .catch(function () { })
+        .then(function () { if (!window.MRI_FIGCARDS) { cardsFailed = true; place(); } });
+    }, RETRY_AFTER);
+  }
+  function cardsSorry() {
+    var all = document.querySelectorAll('[data-mri-figcards]');
+    for (var i = 0; i < all.length; i++) {
+      var host = all[i];
+      if (host.closest('x-dc') || host.querySelector('[data-mri-embed-failed]')) continue;
+      var p = document.createElement('p');
+      p.setAttribute('data-mri-embed-failed', '');
+      p.setAttribute('role', 'status');
+      p.style.cssText = FAILED_LOOK + ';padding:72px 24px;text-align:center';
+      p.textContent = CARDS_FAILED;
+      host.appendChild(p);
+    }
+  }
+
   function start() {
+    cardsCheck();                                         // the page runs its scripts in order: figcards.js has run, or failed, by now
     place();
     new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
     FIGURES.forEach(function (f) {                        // a phone turned on its side, or a window made wider

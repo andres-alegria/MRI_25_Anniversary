@@ -20,7 +20,8 @@
   var tag = (me && /[?&]v=([^&#]+)/.exec(me.src)) || null;
   var V = tag ? '?v=' + tag[1] : '';
   var F = window.MRI_FIGURES;
-  if (!F) return;
+  if (!F || window.MRI_FIGCARDS) return;                 // no data yet: embeds.js asks for it once more and runs this file again
+  window.MRI_FIGCARDS = true;
   function el(t, cls, html) { var e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
   var l = document.createElement('link');

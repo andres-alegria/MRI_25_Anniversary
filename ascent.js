@@ -46,7 +46,9 @@
     hintX: 1780,          // the plate's x (of 2400) the "Scroll down to start" sign is centred on: above the "open-pit mine" label.
                           // Its height lines up with the chapter title (ascent.css, .climb-hint) — adjust both there and here
     retryAfter: 1500,     // ms before the one further try at a file that did not arrive
-    failed: 'The stories could not be loaded. Please reload the page.'   // adjust the notice's words here
+    failed: 'The stories could not be loaded. Please reload the page.',  // adjust the notice's words here
+    // the notice's look when ascent.css itself did not arrive: keep in step with .climb-failed in ascent.css
+    failedLook: "margin:0;padding:72px 24px;text-align:center;font:italic 400 17px/1.5 Jost,'Century Gothic',system-ui,sans-serif;color:var(--mri-text-dim)"
   };
 
   var me = document.currentScript;
@@ -154,13 +156,24 @@
     }, ask);
   }
 
-  /* the stylesheet first: the layout is measured, so it must have applied */
-  var sheet = new Promise(function (ok) {
-    var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = 'ascent.css' + V;
-    l.onload = ok; l.onerror = ok;
-    document.head.appendChild(l);
-  });
+  /* the stylesheet first: the layout is measured, so it must have applied. Asked for once more if it
+     does not arrive; without it the climb would be drawn unstyled, so it then gives way to the notice. */
+  var styled = false;
+  function sheetFrom(last) {
+    return new Promise(function (ok, fail) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = 'ascent.css' + V;
+      l.onload = function () { styled = true; ok(); };
+      l.onerror = function () {
+        l.remove();
+        if (last) return fail(new Error('ascent.css did not arrive'));
+        later().then(function () { return sheetFrom(true); }).then(ok, fail);
+      };
+      document.head.appendChild(l);
+    });
+  }
+  var sheet = sheetFrom(false);
+  sheet.catch(function () { });                         // reported below, with the rest
   function later() { return new Promise(function (ok) { setTimeout(ok, CLIMB.retryAfter); }); }
   function json(u, last) {                                // a data file, asked for once more if it does not arrive
     return fetch(u + V).then(function (r) { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })
@@ -217,6 +230,7 @@
     if (window.console) console.warn('[climb] not drawn:', e);
     root = el('p', 'climb-failed', CLIMB.failed);
     root.setAttribute('role', 'status');
+    if (!styled) root.style.cssText = CLIMB.failedLook;
     show();
   });
 
@@ -235,6 +249,17 @@
     var ov = svg('svg', { viewBox: '0 0 ' + st.width + ' ' + st.height });
     var hint = el('div', 'climb-hint', '<span class="climb-pulse label">Scroll down to start</span><span class="climb-pulse arrow" aria-hidden="true">↓</span>');
     land.append(plate, ov);
+    // the landscape picture, asked for once more if it does not arrive; if it still fails, the land stays
+    // empty rather than showing the route and markers over nothing (ascent.css, .climb-land.is-missing)
+    plate.addEventListener('load', function () { land.classList.remove('is-missing'); });
+    plate.addEventListener('error', function () {
+      var src = plate.getAttribute('src');
+      if (!src) return;
+      if (plate.retried !== src) {
+        plate.retried = src;
+        later().then(function () { if (plate.getAttribute('src') === src) { plate.removeAttribute('src'); plate.src = src; } });
+      } else land.classList.add('is-missing');
+    });
     stage.append(title, land, hint);                       // the sign sits on the stage, level with the title, over the plate's right side
     var reader = el('div', 'climb-reader');
     var head = el('div', 'climb-head');
