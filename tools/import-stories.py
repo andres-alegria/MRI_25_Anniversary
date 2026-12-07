@@ -212,6 +212,20 @@ STORIES = {
                  alt='A narrow irrigation channel with clear water, edged with stones, runs along a steep flowery meadow.'),
         ],
     ),
+    11: dict(
+        folder='Cultural Landscapes', start=3,
+        # The author's affiliation is still to be confirmed (7 Dec 2026): the draft names none.
+        authors=[('Ahmed Shams', '')],
+        # Figure 1 is sharper inside the Word file (1378 px) than in Graphics (602 px).
+        image=dict(cap='Figure 1. Historic orchards', media='word/media/image1.jpg', out='story-11-wadi-el-zuweitin.jpg',
+                   alt='A stone-walled orchard of green trees in a rocky granite valley, with a bare peak behind '
+                       'under a blue sky.'),
+        figures=[dict(cap='Figure 2. Mapping the cultural', kind='fig', media='word/media/image2.jpg',
+                      out='story-11-cultural-landscape-maps.jpg',
+                      alt='Ten small maps of the same mountain area in two rows: mountains and roads, Bedouin localities, '
+                          'wells and springs, palm groves, orchards, archaeological sites, chapels and monasteries, sheikh '
+                          'tombs and cemeteries, places of historical photographs, and protected-area zones.')],
+    ),
     12: dict(
         folder='Gender and Social Equity', start=4,
         authors=[('Mari Oiry Varacca', 'Gustave Eiffel University'), ('Léa Sallenave', 'University of Geneva')],
@@ -267,6 +281,22 @@ STORIES = {
                           alt='The same place as a dense town, with fields left only at its edges.'),
                  ]),
         ],
+    ),
+    15: dict(
+        folder='Conflict', start=6,
+        # the draft sets its question as a second heading under the title
+        title='When War Reaches the Mountains: What Can the Carpathians Teach Us About Cooperation, Recovery, '
+              'and Peacebuilding?',
+        authors=[('Mariana Melnykovych', 'Bern University of Applied Sciences (HAFL) and Science for the Carpathians (S4C)')],
+        image=dict(cap='Pictured: The Ukrainian Carpathians', src='vitalik-zhtvE8s2Hxo-unsplash.jpg',
+                   out='story-15-ukrainian-carpathians.jpg',
+                   alt='View from a rocky, grassy ridge over a valley with a small lake, forested slopes and rounded '
+                       'mountain ranges fading into haze.'),
+    ),
+    16: dict(
+        folder='Urbanisation', start=5,
+        authors=[('Tzu-Hsin Karen Chen', 'University of Washington'), ('Karen Seto', 'Yale University')],
+        # No figure came with it: its Graphics folder holds the two papers it draws on.
     ),
     17: dict(
         folder='Indigenous and Local Knowledge', start=5,
@@ -348,6 +378,19 @@ STORIES = {
                      'river, in September with the valley floor buried under debris and the plant gone.'),
         ],
     ),
+    20: dict(
+        folder='Mountains in Global', start=3,
+        authors=[('Amlan Mishra', 'International Centre for Integrated Mountain Development (ICIMOD)')],
+        # Figure 1 is the staircase inside the Word file (Graphics holds the same drawing as Figure2_Staircase.svg).
+        # The timeline in Graphics (602 px wide) is not in the text and is held back.
+        figures=[dict(cap='Figure 1. A conceptual view', kind='fig', media='word/media/image1.png',
+                      out='story-20-recognition-to-delivery.jpg',
+                      alt='Four steps rising from left to right. Named: mountains appear in IPCC reports, COP decisions '
+                          'and the SDGs; largely achieved. Measured: mountain-relevant indicators and transparency '
+                          'systems; in progress. Funded: adaptation finance that reaches high-risk mountain areas; the '
+                          'widest gap. Acted on: resilience delivered on the ground for mountain communities; the real '
+                          'test. The first two steps are solid, the last two hatched.')],
+    ),
     21: dict(
         folder='Legal Action', start=7,
         authors=[('C. Huggel', 'University of Zurich'), ('L. U. Arenson', 'BGC Engineering'),
@@ -398,6 +441,52 @@ STORIES = {
                  alt='A buffalo with a white egret on its back stands in shallow water at dusk, the mountain in cloud behind.'),
             dict(cap='Figure 6. The lower slopes', kind='fig', media='word/media/image3.jpg', out='story-23-farmer.jpg',
                  alt='A farmer with a sprayer on their back walks through a planted field below acacias and Kilimanjaro.'),
+        ],
+    ),
+    24: dict(
+        folder='Snow Dynamics', start=5,
+        authors=[('Wolfgang Schöner', 'University of Graz'), ('Carlo Marin', 'Eurac Research'),
+                 ('Mariano Masiokas', 'Argentinean Institute for Snow, Ice and Environmental Research (IANIGLA), CONICET')],
+        # The two Unsplash photos came without a caption or a place in the text: the captions are their credits,
+        # from the file names, and where they sit is the editor's choice.
+        image=dict(src='simon-SD68VmEjzdA-unsplash.jpg', out='story-24-snowfall.jpg', caption='Photo: Simon/Unsplash.',
+                   alt='Snow falls on a white valley floor with a small wooden hut and snow-laden trees, below '
+                       'mountains half hidden in cloud.'),
+        figures=[
+            dict(after='The Alps provide another striking example', kind='fig',
+                 src='tamas-tuzes-katai-Yz5BaPVxxdQ-unsplash.jpg', out='story-24-snowy-ridges.jpg',
+                 caption='Photo: Tamas Tuzes-Katai/Unsplash.',
+                 alt='Snow-covered mountain ridges with dark rock showing through, under a grey sky.'),
+            dict(cap='Figure 1. The sensitivity', kind='fig', src='Snow Dynamics_Graphic 1.png',
+                 out='story-24-snow-depth-sensitivity.jpg',
+                 alt='Four line charts, one per elevation band (0–500, 500–1,000, 1,000–1,500 and above 1,500 metres), '
+                     'of snow depth as a percentage of normal against a temperature anomaly from −2 to 5 °C, each for 80, '
+                     '100 and 120 per cent of normal precipitation. In the lowest band snow depth falls to zero at about '
+                     '3 °C of warming; in the highest it declines only gradually, and precipitation makes more '
+                     'difference.'),
+        ],
+    ),
+    25: dict(
+        folder='Permafrost', start=6,
+        authors=[('Wilfried Haeberli', 'University of Zurich'), ('Lukas U. Arenson', 'BGC Engineering'),
+                 ('Pratima Pandey', 'Indian Institute of Remote Sensing, ISRO')],
+        image=dict(cap='Figure 1: The rock-ice avalanche',
+                   src='Fig 1_Mountain Permafrost and the Blatten Catastrophe 2025_A Wake-Up Call_Haeberli, Arenson, Pandey.jpg',
+                   out='story-25-blatten.jpg',
+                   alt='Aerial view of a snow-capped peak whose flank has collapsed: a broad brown track of rock and ice '
+                       'runs down into the green valley floor and buries it.'),
+        figures=[
+            dict(cap='Figure 2: (a) Glaciers', kind='fig',
+                 src='Fig 2_Mountain Permafrost and the Blatten Catastrophe 2025_A Wake-Up Call_Haeberli, Arenson, Pandey.png',
+                 out='story-25-karakoram-permafrost.jpg',
+                 alt='Three panels: (a) a Google Earth view of glaciers, rock glaciers and two small lakes among bare '
+                     'peaks above Sumur in Ladakh; (b) and (c) two maps of the same area coloured by modelled permafrost, '
+                     'which covers most of the terrain except the valley floor.'),
+            dict(cap='Figure 3: Chamlang', kind='fig',
+                 src='Fig 3_Mountain Permafrost and the Blatten Catastrophe 2025_A Wake-Up Call_Haeberli, Arenson, Pandey.png',
+                 out='story-25-chamlang.jpg',
+                 alt='A Google Earth view of steep, snow-streaked rock walls rising above two new glacial lakes, one '
+                     'turquoise and one dark blue.'),
         ],
     ),
 }
@@ -576,7 +665,9 @@ def graphics(folder):
 # ---------------------------------------------------------------------------
 # Names that keep their capital in a title or a subheading; add to the list when one brings a new name.
 NAMES = {'Kenya', 'Palcacocha', 'Blatten', 'Mount', 'Sinai', 'Hindu', 'Kush', 'Himalaya', 'Kilimanjaro', 'Andes',
-         'Chimborazo', 'Humboldt', 'Tableau', 'Physique', 'Naga', 'Hills', 'Nagaland', 'Indigenous', 'Europe'}
+         'Chimborazo', 'Humboldt', 'Tableau', 'Physique', 'Naga', 'Hills', 'Nagaland', 'Indigenous', 'Europe',
+         'Nepal', 'Langtang', 'Lirung', 'August', 'Carpathians', 'Russian', 'Ukraine', 'Himalayan', 'Alps', 'Rio',
+         'Kalapatthar', 'Paris'}
 
 
 def sentence_case(title):
@@ -620,7 +711,10 @@ def build(num, cfg):
         if 'cap' not in f:
             return f.get('caption', '')
         p = next(p for p in ps if p['text'].startswith(f['cap']))
-        return re.sub(r'^Pictured:\s*', '', strip_wrapping_em(to_html(p['runs'])))
+        s = to_html(p['runs'])
+        if re.fullmatch(r'\s*(?:<em>.*?</em>\s*)+', re.sub(r'<sup>[^<]*</sup>', '', s), re.S):
+            s = s.replace('<em>', '').replace('</em>', '')    # set all in italics, broken only by its citations
+        return re.sub(r'^Pictured:\s*', '', strip_wrapping_em(s))
 
     def picture(f):
         if f.get('src', '').endswith('.svg'):
