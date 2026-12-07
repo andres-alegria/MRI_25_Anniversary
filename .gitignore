@@ -22,3 +22,6 @@ __pycache__/
 # review batches rendered for my own eyes
 closeups/
 preview.html
+
+# the presentation video's build scripts stay on this computer
+video/
