@@ -280,8 +280,9 @@
       var cy = s.anchor_y - CLIMB.markerRise;
       svg('line', { class: 'leader', x1: s.anchor_x, y1: s.anchor_y, x2: s.anchor_x, y2: cy + 24 }, g);
       svg('circle', { class: 'foot', cx: s.anchor_x, cy: s.anchor_y, r: 3.5 }, g);
-      svg('circle', { class: 'ring', cx: s.anchor_x, cy: cy, r: 24 }, g);           // adjust marker size here
-      svg('text', { x: s.anchor_x, y: cy + 8 }, g).textContent = s.order;
+      var badge = svg('g', { class: 'badge' }, g);                                  // circle + number: grows when current (ascent.css)
+      svg('circle', { class: 'ring', cx: s.anchor_x, cy: cy, r: 24 }, badge);       // adjust marker size here
+      svg('text', { x: s.anchor_x, y: cy + 8 }, badge).textContent = s.order;
       gsap.set(g, { svgOrigin: s.anchor_x + ' ' + s.anchor_y, scale: 0.6 });
       g.addEventListener('click', function () { jump(k); });
       return g;
@@ -611,6 +612,7 @@
         if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       });
       marks.forEach(function (g, k) { g.classList.toggle('is-current', k === i); });
+      if (i >= 0) ov.appendChild(marks[i]);          // the larger current marker is drawn over its neighbours
       paintBrief();
       var target = i < 0 ? 0 : Ls[i], span = Math.abs(target - path.p) / total;
       traceTw = gsap.to(path, {

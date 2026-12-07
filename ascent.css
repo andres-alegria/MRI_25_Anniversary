@@ -44,6 +44,10 @@
 .climb-st .foot { fill: var(--climb-leader); }
 .climb-st.is-current .ring { fill: var(--mri-accent); stroke: var(--climb-fill); }
 .climb-st.is-current text { fill: var(--mri-panel); }
+/* the current story's circle and number grow about their own centre; the leader and foot stay put */
+.climb-st .badge { transform-box: fill-box; transform-origin: center; transition: transform .25s cubic-bezier(.23, 1, .32, 1); }
+.climb-st.is-current .badge { transform: scale(1.25); }   /* adjust how much larger the current marker is here */
+@media (prefers-reduced-motion: reduce) { .climb-st .badge { transition: none; } }
 
 .climb-title { position: absolute; left: var(--side); top: var(--title-top); max-width: 30ch; z-index: 1; }
 .climb-title h2 { margin: 0 0 6px; font: 600 var(--title-size)/1.15 Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text); }
