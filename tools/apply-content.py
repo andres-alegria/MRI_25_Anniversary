@@ -126,7 +126,8 @@ RENDER_CODE = """
 # --- 4. the cross-cutting figures section ---------------------------------
 # Four quiet cards, each a still of its figure; a card opens that figure, live,
 # full screen with its introduction (figcards.js draws both into this empty
-# host). Nothing moves until a reader asks for it. Sits before "About".
+# host). Nothing moves until a reader asks for it. Sits between the
+# introduction and the journey (his order since 7 Dec 2026: the figures first).
 FIGURES_SECTION = """
 <!-- ============ FIGURES ============ -->
 <section id="figures" data-screen-label="Figures" data-mri-figcards="" style="scroll-margin-top:80px"></section>
@@ -134,7 +135,7 @@ FIGURES_SECTION = """
 """
 
 # --- the print edition ----------------------------------------------------
-# The COMPANION VOLUME card in "About the Publication", with its PDF button.
+# The COMPANION VOLUME card in "About This Publication", with its PDF button.
 # Off until the PDF exists (4 Dec 2026). To bring it back: set this to True,
 # and give the button its link and the line under it its date, because the
 # export has "#" and 11 December 2026 there. Until then the anniversary logo
@@ -279,8 +280,8 @@ REPLACEMENTS = [
         ">{{ authorLine }}<",
     ),
     # The whole navigation, rewritten in one replacement so the three changes
-    # to it cannot collide: Data Visualisations is added between Journey and
-    # About; Print Edition is dropped, because the theme control now sits in
+    # to it cannot collide: Data Visualisations is added first, before the
+    # Journey, in the order of the page's sections; Print Edition is dropped, because the theme control now sits in
     # that corner and the print edition belongs in the About section
     # (see PRINT_EDITION); and About takes the highlight in its place,
     # so the menu keeps exactly one highlighted item. The bar is MRI blue in
@@ -290,10 +291,12 @@ REPLACEMENTS = [
         '<a href="#journey" style="color:#2b2721">The Journey</a>\n'
         '    <a href="#about" style="color:#2b2721">About the Publication</a>\n'
         '    <a href="#about" style="color:#0067b2">Print Edition</a>',
-        '<a href="#journey" style="color:#dbeaf4">The Journey</a>\n'
-        '    <a href="#figures" style="color:#dbeaf4">Data Visualisations</a>\n'
-        '    <a href="#about" style="color:#fff;font-weight:600">About the Publication</a>',
+        '<a href="#figures" style="color:#dbeaf4">Data Visualisations</a>\n'
+        '    <a href="#journey" style="color:#dbeaf4">The Journey</a>\n'
+        '    <a href="#about" style="color:#fff;font-weight:600">About This Publication</a>',
     ),
+    # the About section's heading, renamed like its menu item (7 Dec 2026) — adjust the words here
+    ('>About the Publication</h2>', '>About This Publication</h2>'),
     # The figure at the top of every story is its zoom clip, the story's own
     # corner of the mountain. A story that brings its own image (a photo, a
     # map) keeps it, as a captioned figure after the lead — see the next
@@ -826,7 +829,7 @@ __THEMES__
     background: url(images/mri-25-logo-white.svg) left top / contain no-repeat;
   }
   :root[data-theme="light"] [data-mri-logo] { background-image: url(images/mri-25-logo-blue.svg); }
-  /* The same logo again beside "About the Publication", about as tall as the
+  /* The same logo again beside "About This Publication", about as tall as the
      text; on a phone it stands under it. Adjust its size here. */
   [data-mri-logo-end] {
     flex: 0 0 168px; aspect-ratio: 182.2 / 152.5;
@@ -919,7 +922,7 @@ __THEMES__
     header[data-screen-label="Top bar"], #mri-theme, [data-mri-bar-title] { transition: none; }
   }
 
-  /* the journey follows the introduction, under a hairline */
+  /* the journey follows the figures, under a hairline */
   #journey { border-top: 1px solid var(--mri-line); }
 
   /* live figures among the summary figures: interface text in the page's
@@ -1126,11 +1129,11 @@ def patch_template(doc: str) -> str:
     # the title opens the page
     doc = move_hero(doc)
 
-    # the figures section, ahead of "About the Publication"
-    about = "<!-- ============ ABOUT"
-    if doc.count(about) != 1:
-        sys.exit(f"Expected one ABOUT section marker, found {doc.count(about)}")
-    doc = doc.replace(about, FIGURES_SECTION + about, 1)
+    # the figures section, right after the introduction and ahead of the journey
+    journey = "<!-- ============ JOURNEY"
+    if doc.count(journey) != 1:
+        sys.exit(f"Expected one JOURNEY section marker, found {doc.count(journey)}")
+    doc = doc.replace(journey, FIGURES_SECTION + journey, 1)
 
     if not PRINT_EDITION:
         doc, n = PRINT_CARD_RE.subn(END_LOGO, doc)
