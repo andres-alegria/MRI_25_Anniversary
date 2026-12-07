@@ -621,9 +621,10 @@ def dam_and_siphons(sc, lake, river=None):
     return (ox, oy), path
 
 
-def trail(sc, pts, col=None):
-    """A footpath: a dotted line on the ground."""
-    lay = sc.doc.layer('Route')
+def trail(sc, pts, col=None, layer='Route'):
+    """A footpath: a dotted line on the ground. layer='Streams' draws it under
+    the trees, buildings and people instead of over them."""
+    lay = sc.doc.layer(layer)
     for r in Z.draped(sc.G, sc.H, F.densify(np.asarray(pts, float), 0.002), 2):
         lay.append(f'<path d="{K.d_smooth(r, False, 1.2)}" fill="none" stroke="{col or P["road"]}" stroke-width="2.2" '
                    f'stroke-dasharray="1 5" stroke-linecap="round" stroke-opacity="0.95"/>')

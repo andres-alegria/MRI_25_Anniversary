@@ -268,12 +268,14 @@ def landslides(rng):
 # ===========================================================================
 WADI_11 = lambda d: 0.16 + 0.07 * np.sin(3.1 * d + 0.5)    # the wadi's line, across, by depth — adjust its course here
 FLOOR_11 = lambda d: 0.060 + 0.020 * np.sin(5.0 * d)       # half its floor's width
-SUMMIT_11 = (0.20, 1.12)                                   # the summit and its chapel — adjust here
+SUMMIT_11 = (0.20, 1.12)                                   # the summit — adjust here
+CHAPEL_11 = (0.21, 1.04)                                   # the chapel and the path's end: just below the summit, so the
+                                                           # whole building stands against the land, not the sky — adjust here
 KNOB_11 = (-0.30, 0.98)                                    # the second summit, behind the wadi's left wall
 MONASTERY_11 = (0.10, 0.36)
 ORCHARDS_11 = [(0.47, 0.075, 0.050), (0.61, 0.070, 0.048), (0.75, 0.062, 0.045)]   # depth, half across, half deep
 PATH_11 = [(0.20, 0.36), (0.25, 0.50), (0.255, 0.66), (0.33, 0.76), (0.22, 0.83), (0.34, 0.90), (0.21, 0.97),
-           (0.31, 1.03), (0.21, 1.09)]
+           (0.31, 1.00), CHAPEL_11]
 DAMS_11 = [0.86, 0.92, 0.98]                               # small new dams across the dry bed above the orchards (depth)
 
 
@@ -336,10 +338,10 @@ def sinai(rng):
                                                                      roof=P['metalRoof']), what='church')
     house(sc, mx + 0.032, my - 0.006, 1.8, 1.8, 9.5, 'tower', dict(wallLit=P['whitewash'], wallShade=P['concrete'],
                                                                      roof=P['metalRoof']), what='bell tower')
-    # the path up to the summit, and the chapel on it
+    # the path up to the summit, and the chapel at its end; the path runs under the people, trees and buildings
     walk = vline(PATH_11, smooth=5)
-    trail(sc, walk, col=P['whitewash'])
-    sx, sy = from_view(*SUMMIT_11)
+    trail(sc, walk, col=P['whitewash'], layer='Streams')
+    sx, sy = from_view(*CHAPEL_11)
     house(sc, sx, sy, 3.6, 2.6, 3.4, 'gable', dict(wallLit=P['whitewash'], wallShade=P['concrete'], roof=P['whitewash']),
           what='chapel')
     # a Jabaliya guide with his camel leading walkers up the path; more walkers higher up; a gardener; goats
