@@ -279,7 +279,7 @@ REPLACEMENTS = [
         ">{{ authorLine }}<",
     ),
     # The whole navigation, rewritten in one replacement so the three changes
-    # to it cannot collide: Data Visualizations is added between Journey and
+    # to it cannot collide: Data Visualisations is added between Journey and
     # About; Print Edition is dropped, because the theme control now sits in
     # that corner and the print edition belongs in the About section
     # (see PRINT_EDITION); and About takes the highlight in its place,
@@ -291,7 +291,7 @@ REPLACEMENTS = [
         '    <a href="#about" style="color:#2b2721">About the Publication</a>\n'
         '    <a href="#about" style="color:#0067b2">Print Edition</a>',
         '<a href="#journey" style="color:#dbeaf4">The Journey</a>\n'
-        '    <a href="#figures" style="color:#dbeaf4">Data Visualizations</a>\n'
+        '    <a href="#figures" style="color:#dbeaf4">Data Visualisations</a>\n'
         '    <a href="#about" style="color:#fff;font-weight:600">About the Publication</a>',
     ),
     # The figure at the top of every story is its zoom clip, the story's own
@@ -511,6 +511,12 @@ REPLACEMENTS = [
 # read out of the export's own hero, so a re-export that rewords it still
 # carries through. Styling lives in BRAND_STYLE ([data-mri-hero]).
 HERO_RE = re.compile(r'<!-- =+ HERO =+ -->\s*<section id="intro".*?</section>\s*', re.S)
+# The standfirst under the title is set here rather than read from the export
+# (rewritten 7 Dec 2026). UK spelling throughout the interface, as in the
+# stories — adjust the words here.
+STANDFIRST = ('Twenty-five stories from a quarter-century of mountain research. Journey from the lowlands '
+              'to the highest peaks to discover how our mountains are changing, what we have learned, '
+              'and what lies ahead.')
 HERO_SECTION = """<!-- ============ HERO ============ -->
 <section id="intro" data-screen-label="Hero" data-mri-hero="">
   <div data-mri-logo="" role="img" aria-label="Mountain Research Initiative, 25 years"></div>
@@ -544,7 +550,8 @@ def move_hero(doc: str) -> str:
 
     eyebrow = inner(r'<div style="[^"]*letter-spacing:\.3em[^"]*">(.*?)</div>')
     title = inner(r'<h1[^>]*>(.*?)</h1>')
-    standfirst = inner(r'<p[^>]*>(.*?)</p>')
+    inner(r'<p[^>]*>(.*?)</p>')                     # the export's own standfirst must still be there
+    standfirst = STANDFIRST
     # the button's words only: the export's arrow is dropped
     ascent = re.sub(r'\s*[\u2190-\u21ff]\s*', ' ',
                     inner(r'<a href="#journey"[^>]*>(.*?)</a>')).strip()

@@ -67,9 +67,9 @@ const FIGURES = [
 ];
 
 /* Section heading — adjust wording here */
-const FIGURES_EYEBROW = 'DATA VISUALIZATIONS';
+const FIGURES_EYEBROW = 'DATA VISUALISATIONS';
 const FIGURES_HEADING = 'The Bigger Picture';
 const FIGURES_STANDFIRST =
-  'Four data visualizations that cut across our 25 stories — the policy, the science and the lived experiences and hopes they all carry.';
+  'Four data visualisations that cut across our 25 stories — the policy, the science and the lived experiences and hopes they all carry.';
 
 window.MRI_FIGURES = { FIGURES, FIGURES_EYEBROW, FIGURES_HEADING, FIGURES_STANDFIRST };
