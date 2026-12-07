@@ -529,6 +529,7 @@ HERO_SECTION = """<!-- ============ HERO ============ -->
       <h1>__TITLE__</h1>
       <p>__STANDFIRST__</p>
       <div data-mri-ways="">
+        <a href="#figures" data-mri-trends="">Chart the trends</a>
         <a href="#journey" data-mri-ascent="">Begin the ascent</a>
       </div>
     </div>
@@ -856,13 +857,14 @@ __THEMES__
     margin: 20px 0 0; max-width: 34em; color: var(--mri-text-dim); text-wrap: pretty;
     font: 400 clamp(16px, 1.7vw, 19px)/1.6 Jost, 'Century Gothic', system-ui, sans-serif;
   }
-  [data-mri-ascent] {
+  /* the two ways in: the data visualisations, then the journey; one style for both */
+  [data-mri-trends], [data-mri-ascent] {
     display: inline-block;
     font: 500 13.5px Inter, system-ui, sans-serif; letter-spacing: .12em;
     color: var(--mri-accent); border: 1.5px solid var(--mri-accent);
     border-radius: 999px; padding: 11px 24px;
   }
-  [data-mri-ascent]:hover {
+  [data-mri-trends]:hover, [data-mri-ascent]:hover {            /* adjust the buttons' hover colour here */
     color: #fff; background: #0067b2; border-color: #0067b2; text-decoration: none;
   }
   [data-mri-globe] { flex: 0 0 clamp(240px, 27.5vw, 395px); min-width: 0; }   /* adjust globe size here */
@@ -874,7 +876,8 @@ __THEMES__
     [data-mri-eyebrow] { letter-spacing: min(.18em, .45vw); }           /* one line on a phone */
     [data-mri-hero] h1 { font-size: clamp(42px, 14vw, 76px); line-height: 1.03; }   /* adjust the phone title size here */
     [data-mri-hero] p { margin-top: 24px; font-size: clamp(19px, 5.4vw, 26px); line-height: 1.5; }   /* adjust the phone subtitle size here */
-    [data-mri-ways] { margin-top: 32px; }
+    [data-mri-ways] { margin-top: 32px; gap: 10px; }
+    [data-mri-trends], [data-mri-ascent] { padding: 11px 15px; letter-spacing: .07em; }   /* side by side on a phone; adjust here */
   }
   @media (max-width: 760px), (max-height: 600px) {        /* where the two could meet, the logo stands above the title instead of over it */
     [data-mri-hero] { padding-top: 12px; }
