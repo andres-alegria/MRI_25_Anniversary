@@ -43,7 +43,8 @@
     opensAt: 0.55,        // a story opens when its top passes this share of the screen
     markerRise: 46,       // marker height above its foot, in plate units
     traceSpeed: 6,        // seconds to trace the whole route (each leg is clamped to 0.5–2.4 s)
-    hintAt: [260, 1300],  // where the "Scroll down to start" sign sits, in plate units: the open sky below the block's left face
+    hintX: 1780,          // the plate's x (of 2400) the "Scroll down to start" sign is centred on: above the "open-pit mine" label.
+                          // Its height lines up with the chapter title (ascent.css, .climb-hint) — adjust both there and here
     retryAfter: 1500,     // ms before the one further try at a file that did not arrive
     failed: 'The stories could not be loaded. Please reload the page.'   // adjust the notice's words here
   };
@@ -233,8 +234,8 @@
     var plate = el('img'); plate.alt = 'The mountain range the 25 stories climb, from the valley town to the summit glacier';
     var ov = svg('svg', { viewBox: '0 0 ' + st.width + ' ' + st.height });
     var hint = el('div', 'climb-hint', '<span class="climb-pulse label">Scroll down to start</span><span class="climb-pulse arrow" aria-hidden="true">↓</span>');
-    land.append(plate, ov, hint);
-    stage.append(title, land);
+    land.append(plate, ov);
+    stage.append(title, land, hint);                       // the sign sits on the stage, level with the title, over the plate's right side
     var reader = el('div', 'climb-reader');
     var head = el('div', 'climb-head');
     var numsEl = el('div', 'climb-nums'); numsEl.setAttribute('aria-label', 'Jump to a story');
@@ -285,8 +286,7 @@
       g.addEventListener('click', function () { jump(k); });
       return g;
     });
-    hint.style.left = (CLIMB.hintAt[0] / st.width * 100) + '%';
-    hint.style.top = (CLIMB.hintAt[1] / st.height * 100) + '%';
+    hint.style.setProperty('--fx', String(CLIMB.hintX / st.width));
 
     /* ----- the reader: numbers, theme tabs, the stories ----- */
     // a story without its final text shows only its number, its clip and the notice: its working
@@ -334,6 +334,17 @@
       cardsEl.appendChild(w);
       wraps.push(w); cards.push(c); clips.push(c.querySelector('.climb-clip img'));
     });
+    // after the last number, on its line: back to the journey's opening screen, as the page bar's "The Journey" does.
+    // The last stop and the button wrap as one, so they always share a line.
+    var backBtn = el('button', 'climb-back', 'Back to the start'); backBtn.type = 'button';   // adjust the button's words here
+    backBtn.addEventListener('click', function () {
+      var a = document.querySelector('header a[href="#journey"]'), j = document.getElementById('journey');
+      if (a) a.click(); else if (j) j.scrollIntoView();
+    });
+    var endEl = el('span', 'climb-nums-end');
+    endEl.append(nums[N - 1], backBtn);
+    numsEl.appendChild(endEl);
+    var moving = nums.concat([backBtn]);                    // what slides when a theme filters the numbers
 
     // the theme tabs filter the numbers, the way GSAP's flexbox-filtering demo does
     var flip = null;
@@ -345,7 +356,7 @@
         tabsEl.querySelectorAll('.climb-tab').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
         b.setAttribute('aria-pressed', 'true');
         if (flip) flip.progress(1);
-        var state = Flip.getState(nums);
+        var state = Flip.getState(moving);
         foldThemes(false);                                    // in the sheet the themes fold away as the numbers move
         stations.forEach(function (s, k) { nums[k].classList.toggle('is-out', !!t && (byStory[s.story].tags || []).indexOf(t) < 0); });
         if (!still.matches) flip = Flip.from(state, {
@@ -414,7 +425,7 @@
         themeBtn.addEventListener('click', function () {      // the numbers make room as the themes open, and close up again
           var open = themeList.hidden;
           if (flip) flip.progress(1);
-          var state = Flip.getState(nums);
+          var state = Flip.getState(moving);
           foldThemes(open);
           if (still.matches) return;
           flip = Flip.from(state, { duration: 0.28, ease: 'power2.out' });                    // adjust the opening here
@@ -424,7 +435,7 @@
         stopsDlg.querySelector('.climb-stops-close').addEventListener('click', function () { stopsDlg.close(); });
         stopsDlg.addEventListener('click', function (e) {
           if (e.target === stopsDlg) stopsDlg.close();                                  // a tap on the backdrop
-          else if (e.target.closest('.climb-num')) { stopsHome(); stopsDlg.close(); }    // a stop: close first, then its own jump runs
+          else if (e.target.closest('.climb-num, .climb-back')) { stopsHome(); stopsDlg.close(); }    // a stop or the way back: close first, then its own jump runs
         }, true);
         stopsDlg.addEventListener('touchmove', function (e) { if (e.target === stopsDlg) e.preventDefault(); }, { passive: false });
         stopsDlg.addEventListener('close', function () { stopsHome(); foldThemes(false); allBtn.focus({ preventScroll: true }); });
@@ -472,7 +483,20 @@
     var hh = 0, bar = 0, LAND = 0, TOP = 0, vh = 0, sig = '';
     function absTop(e) { return e.getBoundingClientRect().top + scrollY; }
     function barH() { var b = document.querySelector('header[data-screen-label="Top bar"]'); return b ? b.offsetHeight : 0; }
+    // The numbers hold the room that all 25 and the button take, so a theme filter never moves the stories
+    // (at some widths the button needs a third line). The phone's sheet keeps its own room (ascent.css).
+    function holdNums() {
+      if (flip && flip.isActive()) return;                 // mid-slide the numbers are lifted out of the flow: keep the last measure
+      numsEl.style.minHeight = '';
+      if (numsEl.parentNode !== head || !numsEl.offsetParent) return;
+      var out = nums.filter(function (b) { return b.classList.contains('is-out'); });
+      out.forEach(function (b) { b.classList.remove('is-out'); });
+      var h = numsEl.offsetHeight;
+      out.forEach(function (b) { b.classList.add('is-out'); });
+      numsEl.style.minHeight = h + 'px';
+    }
     function layout() {                                   // true when anything moved
+      holdNums();
       bar = barH(); hh = head.offsetHeight; vh = screenH();
       LAND = bar + hh; TOP = desk.matches || still.matches ? LAND : 0;   // with reduced motion the bar never slides away
       climb.style.setProperty('--bar', bar + 'px');

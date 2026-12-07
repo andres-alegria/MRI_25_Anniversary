@@ -14,6 +14,8 @@
   --hold: calc(var(--bar) + var(--hh));           /* where a story holds, set by script: below the bar and header, or the very top on a phone */
   --rw: clamp(420px, 42vw, 640px);                /* adjust reader width here */
   --side: clamp(20px, 5vw, 72px);
+  --title-top: clamp(28px, 5vh, 48px);            /* the chapter title's place and size: the scroll sign lines up with it */
+  --title-size: clamp(26px, 3vw, 40px);
   font-family: Jost, 'Century Gothic', system-ui, sans-serif;
   color: var(--mri-text);
   overflow-x: clip;                               /* the reader waits off the right edge during the opening: nothing may be swiped sideways to it */
@@ -43,13 +45,18 @@
 .climb-st.is-current .ring { fill: var(--mri-accent); stroke: var(--climb-fill); }
 .climb-st.is-current text { fill: var(--mri-panel); }
 
-.climb-title { position: absolute; left: var(--side); top: clamp(28px, 5vh, 48px); max-width: 30ch; z-index: 1; }
-.climb-title h2 { margin: 0 0 6px; font: 600 clamp(26px, 3vw, 40px)/1.15 Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text); }
+.climb-title { position: absolute; left: var(--side); top: var(--title-top); max-width: 30ch; z-index: 1; }
+.climb-title h2 { margin: 0 0 6px; font: 600 var(--title-size)/1.15 Jost, 'Century Gothic', system-ui, sans-serif; color: var(--mri-text); }
 .climb-title p { margin: 0; font-size: 17px; color: var(--mri-text-dim); }
 
-/* the sign in the open sky, blinking until the reader starts to scroll */
+/* the sign in the open sky at the top right, blinking until the reader starts to scroll. It is centred over the
+   plate's "open-pit mine" (--fx, the plate's x as a share of its width, set by script; the plate is centred on the
+   stage, as wide as .climb-land), and the middle of its label sits on the middle of the title's first line */
 .climb-hint {
-  position: absolute; transform: translate(-50%, -50%); z-index: 1; pointer-events: none;
+  position: absolute; z-index: 1; pointer-events: none;
+  left: calc(50% + (var(--fx, .74) - .5) * min(100vw, calc((100vh - var(--bar)) * 1.5)));
+  top: calc(var(--title-top) + var(--title-size) * 1.15 / 2 - (13px * 1.2 + 14px) / 2);   /* 13px * 1.2 + 14px: the label's height (type, padding, border) */
+  transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   font: 500 13px/1.2 Inter, system-ui, sans-serif; letter-spacing: .02em; color: var(--mri-text);   /* adjust sign text here */
 }
@@ -75,6 +82,14 @@
 .climb-num.is-passed { color: var(--mri-text); border-color: var(--climb-line); }
 .climb-num.is-current { background: var(--mri-accent); border-color: var(--mri-accent); color: var(--mri-panel); }
 .climb-num.is-out { display: none; }
+.climb-nums-end { display: flex; gap: inherit; flex: none; }   /* stop 25 and the button wrap as one */
+.climb-back {
+  height: 28px; padding: 0 12px; border-radius: 999px; cursor: pointer; flex: none; white-space: nowrap;
+  font: 500 12px/1 Inter, system-ui, sans-serif; color: var(--mri-text-dim);   /* adjust the button's type here */
+  background: transparent; border: 1px solid var(--mri-line);
+  transition: color .2s ease, border-color .2s ease;
+}
+.climb-back:focus-visible { outline: 2px solid var(--mri-accent); outline-offset: 2px; }
 .climb-tabs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 12px; }   /* the themes sit above the numbers they filter */
 .climb-tab {
   padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
@@ -86,6 +101,7 @@
 @media (hover: hover) and (pointer: fine) {
   .climb-tab:hover { color: var(--mri-text); }
   .climb-num:hover { border-color: var(--mri-text-dim); }
+  .climb-back:hover { color: var(--mri-text); border-color: var(--mri-text-dim); }
 }
 
 .climb-wrap { position: relative; }
@@ -290,6 +306,7 @@ html.climb-lock { overflow: hidden; }
 .climb-themes { padding: 6px 4px 0; }
 .climb-stops .climb-nums { gap: 8px; min-height: calc(4 * 40px + 3 * 8px); margin-top: 18px; }   /* four rows held open, so filtering never moves the sheet */
 .climb-stops .climb-num { width: 40px; height: 40px; font-size: 14px; }             /* adjust the stop buttons here */
+.climb-stops .climb-back { height: 40px; padding: 0 16px; font-size: 14px; }
 .climb-stops .climb-tabs { gap: 0 18px; margin: 0; }
 .climb-stops .climb-tab { padding: 8px 0; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
