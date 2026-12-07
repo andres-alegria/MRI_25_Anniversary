@@ -666,11 +666,9 @@ NAMES = {'Kenya', 'Palcacocha', 'Blatten', 'Mount', 'Sinai', 'Hindu', 'Kush', 'H
          'Kalapatthar', 'Paris'}
 
 
-def sentence_case(title, after_colon=True):
+def sentence_case(title):
     """The drafts capitalise every word of a title or a subheading; the page sets it as a sentence:
-    a capital on the first word, on the first after a question mark, on names, and (after_colon)
-    on the first after a colon. Story titles pass after_colon=False (7 Dec 2026): a capital on
-    the first word only, so "Kilimanjaro: the water pump of life"."""
+    a capital on the first word, on the first after a colon or a question mark, and on names."""
     title = re.sub(r"(?<=[A-Za-z])'(?=[A-Za-z])", '’', title)
     out, start = [], True
     for w in title.split(' '):
@@ -680,7 +678,7 @@ def sentence_case(title, after_colon=True):
         elif start:                                               # "Twenty-Five" to "Twenty-five"
             w = re.sub(r'(?<=-)([A-Z])(?=[a-z])', lambda m: m.group(1).lower(), w)
         out.append(w)
-        start = w.endswith('?') or (after_colon and w.endswith(':'))
+        start = w.endswith((':', '?'))
     return ' '.join(out)
 
 
@@ -690,7 +688,7 @@ def build(num, cfg):
     z = zipfile.ZipFile(docx)
     ps = paragraphs(z)
     title = cfg.get('title', ps[0]['text'])
-    title = html.escape(sentence_case(title, after_colon=False), quote=False)
+    title = html.escape(sentence_case(title), quote=False)
 
     # the numbered references, and a "Further reading" list after them or in their place
     heads = [i for i, p in enumerate(ps) if p['heading'] and
