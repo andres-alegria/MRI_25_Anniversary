@@ -38,7 +38,7 @@ OUT = ROOT / 'stories'
 # ---------------------------------------------------------------------------
 # The publication's full address, with the slash at the end. The networks need
 # it whole to find the picture; the links themselves work at any address.
-BASE = 'https://andres-alegria.github.io/MRI_25_Anniversary/'
+BASE = 'https://25.mountainresearchinitiative.org/'
 # False keeps the pages out of search engines, like index.html before the launch.
 SEARCHABLE = False
 
