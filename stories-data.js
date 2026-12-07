@@ -138,7 +138,7 @@ const STORIES = [
   {
     // imported from "17. High-elevation monitoring_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 2,
-    title: 'Watching mountains change: The evolution of high-elevation observation systems',
+    title: 'Watching mountains change: the evolution of high-elevation observation systems',
     slug: 'watching-mountains-change',
     topic: '(High-elevation) Mountain observation systems',
     label: 'Mountain observation systems',
@@ -204,7 +204,7 @@ const STORIES = [
   {
     // imported from "22. EDCC article FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 3,
-    title: 'Mountains on the move: Understanding elevation-dependent climate change',
+    title: 'Mountains on the move: understanding elevation-dependent climate change',
     slug: 'mountains-on-the-move',
     topic: 'Climate dynamics in mountain regions / elevation-dependent warming',
     label: 'Elevation-dependent warming',
@@ -364,7 +364,7 @@ const STORIES = [
   {
     // imported from "13. Mountains and Biodiversity_Trap or Refuge for Alpine Species - FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 6,
-    title: 'Mountains and biodiversity: Trap or refuge for alpine species?',
+    title: 'Mountains and biodiversity: trap or refuge for alpine species?',
     slug: 'mountains-and-biodiversity',
     topic: 'Mountain ecosystems & Ecosystem Services & Nature Based Solutions',
     label: 'Ecosystems & nature-based solutions',
@@ -482,7 +482,7 @@ const STORIES = [
   {
     // imported from "11. When the Mountains Stop Storing Water_FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 9,
-    title: 'When the mountains stop storing water: Climate extremes and the future of Kenya’s water towers',
+    title: 'When the mountains stop storing water: climate extremes and the future of Kenya’s water towers',
     slug: 'when-the-mountains-stop-storing-water',
     topic: 'Impacts (e.g. cascading hazards & risks)',
     label: 'Cascading hazards & risks',
@@ -572,7 +572,7 @@ const STORIES = [
   {
     // imported from "9. Walking Mount Sinai_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 11,
-    title: 'Walking Mount Sinai: The cultural landscape and local knowledge',
+    title: 'Walking Mount Sinai: the cultural landscape and local knowledge',
     slug: 'walking-mount-sinai',
     topic: 'Cultural landscapes & heritage',
     label: 'Cultural landscapes & heritage',
@@ -641,7 +641,7 @@ const STORIES = [
   {
     // imported from "4. Mountains for everyone_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 12,
-    title: 'Thinking about the mountains for everyone: A matter of spatial justice',
+    title: 'Thinking about the mountains for everyone: a matter of spatial justice',
     slug: 'mountains-for-everyone',
     topic: 'Gender & social equity',
     label: 'Gender & social equity',
@@ -699,7 +699,7 @@ const STORIES = [
   {
     // imported from "18. Glacier_tourism_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 13,
-    title: 'Twenty-five years of glacier tourism in transition: Between adaptation, collapse, and last-chance',
+    title: 'Twenty-five years of glacier tourism in transition: between adaptation, collapse, and last-chance',
     slug: 'glacier-tourism-in-transition',
     topic: 'Tourism',
     label: 'Tourism',
@@ -809,7 +809,7 @@ const STORIES = [
   {
     // imported from "24. When War Reaches the Mountains_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 15,
-    title: 'When war reaches the mountains: What can the Carpathians teach us about cooperation, recovery, and peacebuilding?',
+    title: 'When war reaches the mountains: what can the Carpathians teach us about cooperation, recovery, and peacebuilding?',
     slug: 'when-war-reaches-the-mountains',
     topic: 'Conflict, peacebuilding & transboundary cooperation',
     label: 'Peacebuilding & transboundary cooperation',
@@ -919,7 +919,7 @@ const STORIES = [
   {
     // imported from "14. Amur Falcons_22112026_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 17,
-    title: 'When the falcons returned: What Nagaland teaches the world about Indigenous stewardship in mountainous territories',
+    title: 'When the falcons returned: what Nagaland teaches the world about Indigenous stewardship in mountainous territories',
     slug: 'when-the-falcons-returned',
     topic: 'Indigenous & local knowledge',
     label: 'Indigenous & local knowledge',
@@ -1017,7 +1017,7 @@ const STORIES = [
   {
     // imported from "6. Mountain Batteries - Landry and Zhong_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 19,
-    title: 'Mountain batteries: The world’s high peaks as energy landscapes',
+    title: 'Mountain batteries: the world’s high peaks as energy landscapes',
     slug: 'mountain-batteries',
     topic: 'Energy security: Hydropower & energy transitions',
     label: 'Hydropower & energy transitions',
@@ -1071,7 +1071,7 @@ const STORIES = [
   {
     // imported from "25. UNFCCC_story_Amlan Mishra_FINAL.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 20,
-    title: 'A place in the text: Mountains and the UN climate regime, 1992–2026',
+    title: 'A place in the text: mountains and the UN climate regime, 1992–2026',
     slug: 'a-place-in-the-text',
     topic: 'Mountains in global frameworks: From UNFCCC/IPCC to SDGs',
     label: 'Mountains in global frameworks',
@@ -1160,7 +1160,7 @@ const STORIES = [
   {
     // imported from "19. Legal Action_Huggel_etal_Palcacocha_MRI_publication_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 21,
-    title: 'Glacier lakes at the interface of risks, fresh water and climate litigation: The Palcacocha case',
+    title: 'Glacier lakes at the interface of risks, fresh water and climate litigation: the Palcacocha case',
     slug: 'glacier-lakes-the-palcacocha-case',
     topic: 'Legal Action (rights of nature, legal advocacy and mountain justice)',
     label: 'Legal action & mountain justice',
@@ -1226,7 +1226,7 @@ const STORIES = [
   {
     // imported from "8. Mountains and the Arts_Chimborazo_Dangles_Ospina_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 22,
-    title: 'Thinking with Chimborazo: Science, art, and the making of a mountain',
+    title: 'Thinking with Chimborazo: science, art, and the making of a mountain',
     slug: 'thinking-with-chimborazo',
     topic: 'Mountains and Arts: connecting and dealing with change',
     label: 'Mountains & the arts',
@@ -1274,7 +1274,7 @@ const STORIES = [
   {
     // imported from "20. Kilimanjaro pump of life - FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 23,
-    title: 'Kilimanjaro: The water pump of life',
+    title: 'Kilimanjaro: the water pump of life',
     slug: 'kilimanjaro-the-water-pump-of-life',
     topic: 'Future scenarios for mountain regions',
     label: 'Future scenarios for mountain regions',
@@ -1327,7 +1327,7 @@ const STORIES = [
   {
     // imported from "16. Mountain_Snow_Perspectives_Schöner Marin Masiokas_FINAL.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 24,
-    title: 'Mountain snow: A dwindling water reservoir',
+    title: 'Mountain snow: a dwindling water reservoir',
     slug: 'mountain-snow',
     topic: 'Snow dynamics',
     label: 'Snow dynamics',
@@ -1378,7 +1378,7 @@ const STORIES = [
   {
     // imported from "15. Mountain permafrost - Wilfried Haberli - FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 25,
-    title: 'Mountain permafrost and the Blatten (2025) and Nepal (2026) catastrophes: A wake-up call',
+    title: 'Mountain permafrost and the Blatten (2025) and Nepal (2026) catastrophes: a wake-up call',
     slug: 'mountain-permafrost-a-wake-up-call',
     topic: 'Permafrost',
     label: 'Permafrost',

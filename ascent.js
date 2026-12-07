@@ -243,7 +243,7 @@
     /* ----- markup ----- */
     var climb = el('div', 'climb');
     var stage = el('div', 'climb-stage');
-    var title = el('div', 'climb-title', '<h2>The Mountain Journey</h2><p>Twenty-five stories, from the valley floor to the summit ice.</p>');   // adjust the chapter's words here
+    var title = el('div', 'climb-title', '<h2>The mountain journey</h2><p>Twenty-five stories, from the valley floor to the summit ice.</p>');   // adjust the chapter's words here
     var land = el('div', 'climb-land');
     var plate = el('img'); plate.alt = 'The mountain range the 25 stories climb, from the valley town to the summit glacier';
     var ov = svg('svg', { viewBox: '0 0 ' + st.width + ' ' + st.height });

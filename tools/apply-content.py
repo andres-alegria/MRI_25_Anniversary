@@ -135,7 +135,7 @@ FIGURES_SECTION = """
 """
 
 # --- the print edition ----------------------------------------------------
-# The COMPANION VOLUME card in "About This Publication", with its PDF button.
+# The COMPANION VOLUME card in "About this publication", with its PDF button.
 # Off until the PDF exists (4 Dec 2026). To bring it back: set this to True,
 # and give the button its link and the line under it its date, because the
 # export has "#" and 11 December 2026 there. Until then the anniversary logo
@@ -291,12 +291,13 @@ REPLACEMENTS = [
         '<a href="#journey" style="color:#2b2721">The Journey</a>\n'
         '    <a href="#about" style="color:#2b2721">About the Publication</a>\n'
         '    <a href="#about" style="color:#0067b2">Print Edition</a>',
-        '<a href="#figures" style="color:#dbeaf4">Data Visualisations</a>\n'
-        '    <a href="#journey" style="color:#dbeaf4">The Journey</a>\n'
-        '    <a href="#about" style="color:#fff;font-weight:600">About This Publication</a>',
+        # the menu's words, in sentence case like the headings they lead to (7 Dec 2026) — adjust them here
+        '<a href="#figures" style="color:#dbeaf4">Data visualisations</a>\n'
+        '    <a href="#journey" style="color:#dbeaf4">The journey</a>\n'
+        '    <a href="#about" style="color:#fff;font-weight:600">About this publication</a>',
     ),
     # the About section's heading, renamed like its menu item (7 Dec 2026) — adjust the words here
-    ('>About the Publication</h2>', '>About This Publication</h2>'),
+    ('>About the Publication</h2>', '>About this publication</h2>'),
     # The figure at the top of every story is its zoom clip, the story's own
     # corner of the mountain. A story that brings its own image (a photo, a
     # map) keeps it, as a captioned figure after the lead — see the next
@@ -520,6 +521,8 @@ HERO_RE = re.compile(r'<!-- =+ HERO =+ -->\s*<section id="intro".*?</section>\s*
 STANDFIRST = ('Twenty-five stories from a quarter-century of mountain research. Journey from the lowlands '
               'to the highest peaks to discover how our mountains are changing, what we have learned, '
               'and what lies ahead.')
+# The page's main title, in sentence case (7 Dec 2026); the export's own is Title Case. Adjust the words here.
+HEADLINE = 'Stories from our changing mountains'
 HERO_SECTION = """<!-- ============ HERO ============ -->
 <section id="intro" data-screen-label="Hero" data-mri-hero="">
   <div data-mri-logo="" role="img" aria-label="Mountain Research Initiative, 25 years"></div>
@@ -553,7 +556,9 @@ def move_hero(doc: str) -> str:
         return hit.group(1).strip()
 
     eyebrow = inner(r'<div style="[^"]*letter-spacing:\.3em[^"]*">(.*?)</div>')
-    title = inner(r'<h1[^>]*>(.*?)</h1>')
+    if inner(r'<h1[^>]*>(.*?)</h1>').lower() != HEADLINE.lower():   # a reworded export title must not be overwritten unseen
+        sys.exit("The export's main title is no longer the HEADLINE's words: update HEADLINE.")
+    title = HEADLINE
     inner(r'<p[^>]*>(.*?)</p>')                     # the export's own standfirst must still be there
     standfirst = STANDFIRST
     # the button's words only: the export's arrow is dropped
@@ -830,7 +835,7 @@ __THEMES__
     background: url(images/mri-25-logo-white.svg) left top / contain no-repeat;
   }
   :root[data-theme="light"] [data-mri-logo] { background-image: url(images/mri-25-logo-blue.svg); }
-  /* The same logo again beside "About This Publication", about as tall as the
+  /* The same logo again beside "About this publication", about as tall as the
      text; on a phone it stands under it. Adjust its size here. */
   [data-mri-logo-end] {
     flex: 0 0 168px; aspect-ratio: 182.2 / 152.5;
@@ -1502,7 +1507,7 @@ def forget_unused(html: str, doc: str) -> str:
 # --- 10. the page's name ----------------------------------------------------
 # The export calls itself "Bundled Page", and the page it unpacks had no title
 # at all: the tab, bookmarks, history and screen readers had nothing to show.
-PAGE_TITLE = "Stories from Our Changing Mountains | MRI 25th Anniversary"   # adjust the browser-tab title here
+PAGE_TITLE = "Stories from our changing mountains | MRI 25th anniversary"   # adjust the browser-tab title here
 if set('<>&') & set(PAGE_TITLE):
     sys.exit("PAGE_TITLE goes into the markup as it is: write it without <, > or &.")
 

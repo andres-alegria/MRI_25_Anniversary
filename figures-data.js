@@ -28,7 +28,7 @@
 const FIGURES = [
   {
     id: 'policy',
-    title: 'Policy Process',
+    title: 'Policy process',
     subtitle: 'Mountains in global policy through time',
     intro: 'Since the Alpine Convention of 1991, mountains have found a growing place in global environmental policy: 24 agreements have been written specifically for them, 10 in the past 25 years alone. Hover over a year to see what was agreed, or open the panels below the chart for the mountain-specific agreements by family.',
     embed: 'timeline',
@@ -44,7 +44,7 @@ const FIGURES = [
   },
   {
     id: 'populations',
-    title: 'Populations & Hazards',
+    title: 'Populations & hazards',
     subtitle: 'Living with risk in the world’s mountains',
     intro: 'In 2015, 1.28 billion people lived in mountain regions. As the climate warms, ' +
            'the risks they face from hazards such as landslides, floods and changing water ' +
@@ -68,7 +68,7 @@ const FIGURES = [
 
 /* Section heading — adjust wording here */
 const FIGURES_EYEBROW = 'DATA VISUALISATIONS';
-const FIGURES_HEADING = 'The Bigger Picture';
+const FIGURES_HEADING = 'The bigger picture';
 const FIGURES_STANDFIRST =
   'Four data visualisations that cut across our 25 stories — the policy, the science and the lived experiences and hopes they all carry.';
 

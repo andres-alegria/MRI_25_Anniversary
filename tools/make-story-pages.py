@@ -46,7 +46,7 @@ BASE = 'https://mountainresearchinitiative.org/MRI_25_Anniversary/'   # the site
 # False keeps the story pages and the main page out of search engines.
 SEARCHABLE = False
 
-SITE = 'Stories from Our Changing Mountains'               # adjust the publication's name here
+SITE = 'Stories from our changing mountains'               # adjust the publication's name here
 OWNER = 'Mountain Research Initiative'
 
 # ---------------------------------------------------------------------------
