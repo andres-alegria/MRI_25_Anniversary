@@ -42,7 +42,7 @@ OUT = ROOT / 'stories'
 # ---------------------------------------------------------------------------
 # The publication's full address, with the slash at the end. The networks need
 # it whole to find the picture; the links themselves work at any address.
-BASE = 'https://25.mountainresearchinitiative.org/'
+BASE = 'https://mountainresearchinitiative.org/MRI_25_Anniversary/'   # the site's final address (7 Dec 2026), case-sensitive, ends in /
 # False keeps the story pages and the main page out of search engines.
 SEARCHABLE = False
 
