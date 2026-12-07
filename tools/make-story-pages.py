@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""A link of its own for every finished story.
+"""A link of its own for every finished story, and the main page's own preview.
 
     stories/<slug>/index.html     what a shared link opens
     stories/<slug>/preview.jpg    the picture a network shows with it
+    images/preview.jpg            the picture for a link to the main page, whose
+                                  title, description and picture tags this also
+                                  writes into the head of index.html
 
 A link to a place inside the page (index.html#...) is one address to LinkedIn,
 Facebook or WhatsApp: they drop everything after the #, so all 25 stories would
@@ -22,6 +25,7 @@ import base64
 import hashlib
 import html
 import importlib.util
+import json
 import re
 import shutil
 import sys
@@ -39,7 +43,7 @@ OUT = ROOT / 'stories'
 # The publication's full address, with the slash at the end. The networks need
 # it whole to find the picture; the links themselves work at any address.
 BASE = 'https://25.mountainresearchinitiative.org/'
-# False keeps the pages out of search engines, like index.html before the launch.
+# False keeps the story pages and the main page out of search engines.
 SEARCHABLE = False
 
 SITE = 'Stories from Our Changing Mountains'               # adjust the publication's name here
@@ -56,6 +60,41 @@ CLIP_AT = (70, -72)                                        # its top left corner
 LOGO_W = 150                                               # the logo's width, px — adjust here
 LOGO_AT = (44, 462)                                        # its top left corner: at the bottom left the block never reaches it
 QUALITY = 88                                               # JPEG quality
+
+
+# ---------------------------------------------------------------------------
+# The main page's picture: the whole landscape of the journey, as the page draws
+# it, with the logo in the empty corner under the block. No title in it either.
+# ---------------------------------------------------------------------------
+MAIN_ART = 'art/range-%s-bare.svg' % THEME                 # the landscape without the route and stops
+MAIN_PICTURE = 'images/preview.jpg'
+MAIN_ART_H = 700                                           # the landscape's height in the picture, px — adjust its size here
+MAIN_ART_AT = (79, -38)                                    # its top left corner — adjust its place here
+MAIN_LOGO_W = 140                                          # the logo's width, px — adjust here
+MAIN_LOGO_AT = (34, 486)                                   # its top left corner, below the block's left face
+MAIN_ALT = ('A composite mountain landscape, from rice paddies and a town in the valley to forests, '
+            'a glacier and snow peaks, with the Mountain Research Initiative’s 25-year logo.')
+
+MAIN_START, MAIN_END = '<!-- __SHARE_START__ -->', '<!-- __SHARE_END__ -->'
+MAIN_TAGS = """{start}
+<!-- made by tools/make-story-pages.py: edit it there. The networks read these, never the page the script unpacks -->
+{robots}<meta name="description" content="{text}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{owner}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{text}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{url}{picture}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="{w}">
+<meta property="og:image:height" content="{h}">
+<meta property="og:image:alt" content="{alt}">
+<meta name="twitter:card" content="summary_large_image">
+{end}"""
+# The page the script unpacks brings its own noindex tag, for search engines
+# that run the script; it goes when SEARCHABLE does.
+UNPACKED_NOINDEX = 'noIndexMeta + resourceScript'
 
 
 def tool(name):
@@ -187,6 +226,74 @@ def picture(s, out, again):
     return True
 
 
+def svg_picture(parts, out, made_from, again):
+    """A JPEG of SIZE from an SVG of image parts, drawn when missing or when what it is made from changed."""
+    if out.exists() and not again and Image.open(out).info.get('comment', b'').decode('latin-1') == made_from:
+        return False
+    W, H = SIZE
+    tmp = Path(tempfile.mkdtemp(prefix='story-page-'))
+    try:
+        drawing = tmp / 'picture.svg'
+        drawing.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">%s</svg>' % (W, H, parts))
+        shot = tmp / 'picture.png'
+        tool('make-clip-webp').render(drawing, shot, W, H, tmp)
+        im = Image.open(shot).convert('RGB')
+        if im.size != SIZE:
+            sys.exit('%s: drawn at %dx%d, expected %dx%d' % ((out,) + im.size + SIZE))
+        im.save(out, 'JPEG', quality=QUALITY, optimize=True, progressive=True, comment=made_from.encode())
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return True
+
+
+def main_picture(again):
+    """images/preview.jpg. The landscape's own sky is carried on past its sides. True when drawn."""
+    art = ROOT / MAIN_ART
+    logo = ROOT / 'images' / ('mri-25-logo-%s.svg' % ('white' if THEME == 'dark' else 'blue'))
+    src = art.read_text()
+    vw, vh = map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', src).groups())
+    sky = re.search(r'<linearGradient id="sky"[^>]*>(.*?)</linearGradient>', src, re.S)
+    if not sky:
+        sys.exit('%s: no "sky" gradient to carry on past its sides' % MAIN_ART)
+    aw = MAIN_ART_H * vw / vh
+    y0, y1 = MAIN_ART_AT[1], MAIN_ART_AT[1] + MAIN_ART_H
+    box = re.search(r'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"', logo.read_text())
+    lh = MAIN_LOGO_W * float(box.group(2)) / float(box.group(1))
+    data = lambda p: 'data:image/svg+xml;base64,' + base64.b64encode(p.read_bytes()).decode()
+    look = '%s %s %s %s %s' % (MAIN_ART_H, MAIN_ART_AT, MAIN_LOGO_W, MAIN_LOGO_AT, SIZE)
+    made_from = '%s %s' % (art.name, hashlib.sha1(art.read_bytes() + logo.read_bytes() + look.encode()).hexdigest()[:12])
+    parts = (
+        f'<defs><linearGradient id="s" gradientUnits="userSpaceOnUse" x1="0" y1="{y0}" x2="0" y2="{y1}">'
+        f'{sky.group(1)}</linearGradient></defs>'
+        f'<rect width="{SIZE[0]}" height="{SIZE[1]}" fill="url(#s)"/>'
+        f'<image href="{data(art)}" x="{MAIN_ART_AT[0]}" y="{y0}" width="{aw:.1f}" height="{MAIN_ART_H}"/>'
+        f'<image href="{data(logo)}" x="{MAIN_LOGO_AT[0]}" y="{MAIN_LOGO_AT[1]}" width="{MAIN_LOGO_W}" height="{lh:.1f}"/>')
+    return svg_picture(parts, ROOT / MAIN_PICTURE, made_from, again)
+
+
+def main_tags():
+    """The main page's share tags, in the head of index.html; its description is the line under its title."""
+    page = ROOT / 'index.html'
+    doc = page.read_text(encoding='utf-8')
+    doc = re.sub(re.escape(MAIN_START) + '.*?' + re.escape(MAIN_END) + '\n?', '', doc, flags=re.S)
+    m = re.search(r'data-mri-hero-text=\\"\\">.*?<p>(.*?)<\\u002Fp>', doc, re.S)
+    if not m:
+        sys.exit('index.html: the line under the title was not found, so the main page has no description')
+    text = html.unescape(re.sub(r'<[^>]+>', '', json.loads('"%s"' % m.group(1))))
+    e = lambda t: html.escape(t, quote=True)
+    tags = MAIN_TAGS.format(
+        start=MAIN_START, end=MAIN_END, text=e(text), url=e(BASE), owner=e(OWNER), title=e(SITE),
+        picture=MAIN_PICTURE, w=SIZE[0], h=SIZE[1], alt=e(MAIN_ALT),
+        robots='' if SEARCHABLE else '<meta name="robots" content="noindex, nofollow">\n')
+    if doc.count('</title>') != 1:
+        sys.exit('index.html: expected one </title> to put the share tags after')
+    doc = doc.replace('</title>', '</title>\n' + tags, 1)
+    if SEARCHABLE and doc.count(UNPACKED_NOINDEX):
+        doc = doc.replace(UNPACKED_NOINDEX, 'resourceScript', 1)
+    page.write_text(doc, encoding='utf-8')
+    return text
+
+
 def main():
     again = '--images' in sys.argv[1:]
     todo = finished()
@@ -197,6 +304,8 @@ def main():
         (d / 'index.html').write_text(page(s))
         drawn += picture(s, d / 'preview.jpg', again)
     print('%d story pages in stories/, %d preview pictures drawn. Their address: %s' % (len(todo), drawn, BASE))
+    print('main page: share tags in index.html, %s %s' % (MAIN_PICTURE, 'drawn' if main_picture(again) else 'unchanged'))
+    main_tags()
     # a link that has been shared must go on working, so a page is never deleted here
     for d in sorted(p.name for p in OUT.iterdir() if p.is_dir()):
         if d not in {s['slug'] for s in todo}:
