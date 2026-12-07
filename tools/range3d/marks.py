@@ -96,6 +96,9 @@ ROLES = {
     'marmot': (('marmot/1', 'marmot/2'), 0.40, 'animal'),
     'eagle': (('eagle',), 0.62, 'ink'),
     'satellite': (('satellite',), 1.05, 'ink'),
+    # the third batch (storyclips3.py, Dec 2026): Sinai's camel, from the same
+    # Mammal Glyph set as the goat
+    'camel': (('camel',), 1.15, 'animal'),
 }
 # How much larger than true scale the library marks are drawn. At true scale a
 # person on a clip is 38 px of an 1800 px drawing, which the page shows at a
