@@ -343,14 +343,10 @@ STORIES = {
         folder='Energy Security', start=4,
         authors=[('Marc Landry', 'Austrian Marshall Plan Center for European Studies, LSU New Orleans'),
                  ('Yan Zhong', 'University of Geneva')],
-        # Captions and credits: the authors' Word file for the two historical pictures, the file names for the rest.
+        # Captions and credits: the authors' Word file for the historical picture, the file names for the rest.
+        # The draft's first picture ('Landry 1 Goering.jpg', the 1938 Kaprun groundbreaking) is left out on purpose
+        # (decision of 7 Dec 2026): do not add it back.
         figures=[
-            dict(after='Though not widely known, this episode', kind='fig', src='Landry 1 Goering.jpg',
-                 out='story-19-kaprun-1938.jpg', box=(0.036, 0.056, 0.955, 0.938),        # without the scan's white border
-                 caption='Hermann Göring at the ceremonial groundbreaking for the Tauern Works in Kaprun. Courtesy of the '
-                         'Austrian National Library, Vienna, S 108/67.',
-                 alt='Black-and-white photograph: Hermann Göring swings a shovel before rows of uniformed men, with Nazi '
-                     'flags and a forested slope behind.'),
             dict(after='The intensive use of fossil fuels', kind='fig', src='Landry 2 white coal.jpg',
                  out='story-19-white-coal.jpg',
                  caption='Allegorical depiction of “white coal” (“houille blanche”), the newly valuable energy resource '
