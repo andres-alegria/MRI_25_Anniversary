@@ -173,6 +173,12 @@ STORIES = {
                  alt='Araucaria trees along a bare volcanic slope above a blue lake, with a snow-streaked volcano behind.'),
         ],
     ),
+    8: dict(
+        folder='Adaptation', start=3,
+        # The final draft (9 Dec 2026) names one author; Gerard Imani, listed while it was pending, is not on it.
+        # No references, figures or photos came with it: the page shows no Bibliography link for it.
+        authors=[('Aida Cuni-Sanchez', 'Norwegian University of Life Sciences')],
+    ),
     9: dict(
         folder='Impacts cascading hazards', start=4,
         authors=[('Joyce Kimutai', 'Kenya Meteorological Services Authority and World Weather Attribution, '
@@ -213,9 +219,10 @@ STORIES = {
         ],
     ),
     11: dict(
-        folder='Cultural Landscapes', start=3,
-        # The author's affiliation is still to be confirmed (7 Dec 2026): the draft names none.
-        authors=[('Ahmed Shams', '')],
+        folder='Cultural Landscapes', start=6,
+        # The affiliation came with the draft of 8 Dec 2026, below the byline with an address, an e-mail
+        # address and an ORCID; the page names the school only, like the other authors' institutions.
+        authors=[('Ahmed Shams', 'Henley Business School')],
         # Figure 1 is sharper inside the Word file (1378 px) than in Graphics (602 px).
         image=dict(cap='Figure 1. Historic orchards', media='word/media/image1.jpg', out='story-11-wadi-el-zuweitin.jpg',
                    alt='A stone-walled orchard of green trees in a rocky granite valley, with a bare peak behind '
@@ -693,7 +700,7 @@ def build(num, cfg):
     # the numbered references, and a "Further reading" list after them or in their place
     heads = [i for i, p in enumerate(ps) if p['heading'] and
              p['text'].rstrip('s').lower() in ('reference', 'further reading')]
-    story, refs_p, more_p = ps[cfg['start']:heads[0]], [], []
+    story, refs_p, more_p = ps[cfg['start']:(heads[0] if heads else len(ps))], [], []   # some drafts have no list
     for i, j in zip(heads, heads[1:] + [len(ps)]):
         if ps[i]['text'].lower().startswith('ref'):
             refs_p = ps[i + 1:j]

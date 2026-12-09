@@ -468,16 +468,44 @@ const STORIES = [
     ]
   },
   {
+    // imported from "10. Beyond Mainstream Adaptation_FINAL_LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
     num: 8,
-    title: '“This doesn’t work here”',
+    title: '“This doesn’t work here”: Beyond mainstream adaptation',
+    slug: 'this-doesnt-work-here',
     topic: 'Adaptation & resilience: Communities responding to change',
     label: 'Adaptation & resilience',
     tags: ['Livelihoods', 'Equity', 'Knowledge'],
     authors: [
-      { name: 'Aida Cuni-Sanchez', institution: 'Norwegian University of Life Sciences' },
-      { name: 'Gerard Imani', institution: '' }
+      { name: 'Aida Cuni-Sanchez', institution: 'Norwegian University of Life Sciences' }
     ],
-    status: 'pending'
+    status: 'draft',
+    lead: '“Nothing,” the translator said to me in French.',
+    body: [
+      { t: 'p', x: 'Nothing? How could “nothing” be the answer? I was shocked. The old man and the translator had been speaking for at least five minutes. “The translator must be tired. We should take a break,” I thought.' },
+      { t: 'p', x: 'I was leading a small research project on local observations of climatic changes and impacts in African mountains, which brought me to the mountains of the eastern Democratic Republic of the Congo (DRC). Local people’s knowledge of climatic changes is a vital source of evidence, especially where meteorological records are scarce. Their observations help us scientists understand not only how temperature, rainfall, snow, fog, and other climatic conditions have changed over recent decades, particularly through the experiences of older residents, but also how these changes have affected rivers, animals, plants, crops, and their livelihoods.' },
+      { t: 'p', x: 'We also ask interviewees what strategies they have adopted to adapt to these changes. For example, if crop yields decline because of reduced rainfall, a farmer might cultivate more land to compensate for lower yields, introduce manual irrigation, or try growing short-cycle crop varieties, if they can afford the seeds. We expected everyone to be trying something. It is human nature to adapt.' },
+      { t: 'p', x: 'The old man had mentioned several climatic changes, such as rising temperatures, declining annual rainfall, later starts to the rainy season, dry spells during the wet season, and even more frequent showers (or short rainfall events) during the dry season. These, according to him, had contributed to lower cassava yields, cassava being the main staple crop in the area. How could he not be trying something to adapt?' },
+      { t: 'p', x: 'Tembo farmers, from a neighbouring community, reported eight different adaptation strategies, from drying cassava over the fire instead of in the sun (because it now rains more often in the dry season) to diversifying livelihoods by growing new crops such as pineapples to be sold to the army for “good money”.' },
+      { t: 'p', x: 'But the old Batwa man said that they (the Batwa of eastern DRC) had not changed anything. Although we try not to prompt answers, we asked whether he had started drying cassava over the fire instead of the sun in the dry season. Again, he said no.' },
+      { t: 'p', x: '“This doesn’t work here,” said the Batwa man. “We have no spare cassava to dry. Everything we get, we eat. We have not changed anything because of climatic changes.”' },
+      { t: 'p', x: 'Strikingly, the other 99 Batwa we interviewed all gave the same answer. Why were the Batwa not attempting the adaptation strategies mentioned by their neighbours, the Tembo?' },
+      { t: 'p', x: 'The answer is complicated. And it took me a while to figure it out.' },
+      { t: 'sub', x: 'When adaptation is not an option' },
+      { t: 'p', x: 'The Batwa, traditionally hunter-gatherers, were expelled from their ancestral forest lands 30 years ago, when a national park was created. Most remain landless. With no land to farm, they have little opportunity to implement many of the adaptation strategies described by their neighbours.' },
+      { t: 'p', x: 'Their culture and livelihoods have long centred on activities related to the forest, such as hunting, gathering plants, and exchanging forest products with farmers for cassava. Many told us they did not want to adopt a sedentary lifestyle, or become farmers.' },
+      { t: 'p', x: 'Diversifying livelihoods is also difficult due to limited access to schooling, which makes starting a business or a shop challenging. And even if they could grow pineapples, selling them to the army would be difficult without speaking French.' },
+      { t: 'sub', x: 'The limits of conventional adaptation' },
+      { t: 'p', x: 'In our study across ten African mountains, few or no adaptation strategies were reported in several cases, often due to context-specific circumstances, particularly armed conflict. For example, in the Bamboutos Mountains (Cameroon), farmers were unwilling to invest in livestock rearing as a strategy to diversify livelihoods and compensate for lower crop yields, as “animals can be easily stolen by the rebels.” In contrast, in the Itombwe Mountains (DRC), few farmers invested in soil conservation techniques or agroforestry, as they were likely to abandon their villages (and farms) during periods of violent conflict. Instead, they preferred livestock. “You can move your cows, not your crops, when the rebels arrive,” one Nyindu farmer told me.' },
+      { t: 'p', x: 'Adaptation research has long recognised that climate is one of multiple stressors and that local communities’ vulnerability is shaped by non-climatic drivers (such as conflict).' },
+      { t: 'p', x: 'Indeed, in some of the mountain areas we studied, there are other more urgent issues, such as safety, land rights, water rights, dispossession, and marginalisation. What may work in rural Kenya, where mobile phone infrastructure, weather forecast information, access to markets, agricultural inputs, and even crop and livestock insurance mechanisms exist, does not necessarily apply to eastern DRC. Wider social and historical circumstances must be considered.' },
+      { t: 'sub', x: 'Different realities, different possibilities' },
+      { t: 'p', x: 'And maybe even more importantly, everyday realities within one context can be very different, as the experiences of Batwa hunter-gatherers and Tembo farmers in eastern DRC demonstrate. They face the same climatic changes, but the impacts on their livelihoods, and their ability to respond, differ because of their distinct livelihood strategies and unequal access to land and other resources. There is still a great deal of work to do if adaptation approaches are to recognise these very different starting points and avoid assuming that the same options are available to everyone simply because they live in the same region.' },
+      { t: 'p', x: 'Over the past 25 years, mountain research has increasingly recognised the importance of understanding not only how climate change affects mountain communities but also how social, political, and historical circumstances shape their ability to respond. Historically, researchers, governments, and NGOs have tended to avoid working in these extremely complex, conflict-affected contexts. However, these are precisely the places, and the communities, where greater attention and support may be most urgently needed.' },
+      { t: 'note', x: 'Note: As of 2026, large parts of eastern DRC (including North Kivu and South Kivu, where about 16 million people live) are under the control of armed groups. At the time of our study, armed groups largely controlled certain rural areas, but their control now extends to major urban centres. The conflict in Anglophone Cameroon continues, with several villages we studied remaining deserted in 2026. Sadly, most Batwa in eastern DRC, as well as in parts of Rwanda, Burundi, and Uganda, remain landless.' }
+    ],
+    refs: [
+
+    ]
   },
   {
     // imported from "11. When the Mountains Stop Storing Water_FINAL - LOCKED.docx" by tools/import-stories.py: re-running it overwrites this entry
@@ -578,7 +606,7 @@ const STORIES = [
     label: 'Cultural landscapes & heritage',
     tags: ['Culture', 'Land Use', 'Knowledge'],
     authors: [
-      { name: 'Ahmed Shams', institution: '' }
+      { name: 'Ahmed Shams', institution: 'Henley Business School' }
     ],
     status: 'draft',
     image: { src: 'images/story-11-wadi-el-zuweitin.jpg', w: 1378, h: 918, alt: 'A stone-walled orchard of green trees in a rocky granite valley, with a bare peak behind under a blue sky.', caption: 'Figure 1. Historic orchards in Wadi El Zuweitin (1,870 m a.s.l.), dating back to the Nabataean (first century CE) and Byzantine (fourth–seventh centuries CE) periods and subsequently maintained and adapted by the Jabaliya Bedouin. The summit of Gebel Katharina (2,642 m a.s.l.), Egypt’s highest mountain, is visible in the background. Photo: Sinai Peninsula Research (SPR), 14 August 2015.' },
