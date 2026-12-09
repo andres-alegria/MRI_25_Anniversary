@@ -22,7 +22,7 @@ ZIP="$OUT/${NAME}_$(date +%F).zip"
 
 # What MRI gets. Keep in step with what the page loads (see ascent.js, embeds.js, figcards.js).
 list_files() {
-  git ls-files -- index.html ascent.css ascent.js embeds.js figcards.css figcards.js figures-data.js stories-data.js \
+  git ls-files -- index.html about-data.js about.css about.js ascent.css ascent.js embeds.js figcards.css figcards.js figures-data.js stories-data.js \
     'art/clips/*.webp' art/range-dark-bare.svg art/range-light-bare.svg art/route.json art/stations.json \
     figures fonts images stories 'vendor/*.js'
 }

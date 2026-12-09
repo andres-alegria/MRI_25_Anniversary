@@ -152,6 +152,11 @@ END_LOGO = ('    <div data-mri-logo-end="" role="img" '
 ABOUT_TEXT_OLD = '<div style="flex:2 1 380px">'
 ABOUT_TEXT_ALONE = '<div style="flex:1 1 380px;max-width:640px">'
 
+# The About text and the credits live in about-data.js; about.js draws them
+# into this host (see the About step in main()).
+ABOUT_PARA_RE = re.compile(r'<p style="[^"]*">For 25 years, the Mountain Research Initiative[^<]*</p>')
+ABOUT_HOST = '<div data-mri-about=""></div>'
+
 LABEL_OLD = ("white-space:nowrap;pointer-events:none;font:italic 600 15px 'Source Serif 4',Georgia,serif;color:#134e7f;background:rgba(250,246,236,.88);padding:1px 7px;border-bottom:1px solid #134e7f")
 LABEL_NEW = ("white-space:nowrap;pointer-events:none;font:600 15px 'Source Serif 4',Georgia,serif;color:#DCE8F1;background:rgba(6,26,41,.92);padding:2px 9px;border-radius:2px;border-bottom:1px solid #4FA3D9")
 
@@ -1162,6 +1167,13 @@ def patch_template(doc: str) -> str:
     # then the brand pass, on top of the neutral one
     doc = restyle_ui(doc, BRAND_RESTYLE)
 
+    # "About this publication": the export's one paragraph gives way to an
+    # empty host; about.js draws MRI's text (about-data.js) and the Credits
+    # link into it (9 Dec 2026)
+    doc, n = ABOUT_PARA_RE.subn(ABOUT_HOST, doc, count=1)
+    if n != 1:
+        sys.exit("Could not find the About paragraph to replace.")
+
     # The Mountain Journey is the ascent now: one climb through all 25
     # stories, drawn by ascent.js into an empty host. The export's section
     # (theme chips, the plate with its hotspots, the list of titles) goes.
@@ -1205,6 +1217,9 @@ def patch_template(doc: str) -> str:
                                       'art/range-light-bare.svg', 'art/stations.json'))
            + asset('figures/figure-thumbs.js')
            + asset('figcards.js', also=('figcards.css',))
+           # the About text and the Credits pop-up (about.js draws both)
+           + asset('about-data.js')
+           + asset('about.js', also=('about.css',))
            # embeds.js loads the two live figures itself, after the page has
            # drawn; its tag also covers their folders (see asset())
            + asset('embeds.js', also=('figures/globe', 'figures/timeline', 'figures/observatories', 'figures/hazards', 'figures/glaciers'))
