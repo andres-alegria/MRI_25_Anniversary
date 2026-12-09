@@ -95,6 +95,13 @@ MAIN_TAGS = """{start}
 # The page the script unpacks brings its own noindex tag, for search engines
 # that run the script; it goes when SEARCHABLE does.
 UNPACKED_NOINDEX = 'noIndexMeta + resourceScript'
+# ...and the line that defines it, which would then be dead code that still
+# reads "noindex" to a plain text search (make-zip.sh's check is one).
+UNPACKED_NOINDEX_DEF = '''      // Keeps the raw github.io URL out of search results while the canonical
+      // address is the embedded page on the main site. Remove this line to
+      // allow indexing of the direct URL.
+      const noIndexMeta = '<meta name="robots" content="noindex, nofollow">';
+'''
 
 
 def tool(name):
@@ -290,6 +297,9 @@ def main_tags():
     doc = doc.replace('</title>', '</title>\n' + tags, 1)
     if SEARCHABLE and doc.count(UNPACKED_NOINDEX):
         doc = doc.replace(UNPACKED_NOINDEX, 'resourceScript', 1)
+        if doc.count(UNPACKED_NOINDEX_DEF) != 1:
+            sys.exit('index.html: the unpacker\'s noindex line was not found where expected')
+        doc = doc.replace(UNPACKED_NOINDEX_DEF, '', 1)
     page.write_text(doc, encoding='utf-8')
     return text
 
