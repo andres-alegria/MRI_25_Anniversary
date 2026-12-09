@@ -1,5 +1,5 @@
 """
-Zoom clips for the third batch of final texts (December 2026).
+Zoom clips for the third batch of final texts (December 2026), and the last one (stop 10).
 
 As in storyclips2.py, each clip shapes its own ground inside its window and
 draws what its story is about. Numbers are the stories' own; the stop on the
@@ -29,6 +29,11 @@ journey follows in brackets.
                                                outlet cut to lower it, the warning siren in
                                                the village below, a meeting on the knoll
                                                under prayer flags
+     8 (stop 10)  Beyond mainstream adaptation the national park's broadleaf forest behind
+                                               its straight boundary, the Tembo farming every
+                                               slope below with their village, and on the
+                                               leftover strip at the forest edge the Batwa's
+                                               dome huts and the interview (9 Dec 2026)
 
     python3 storyclips3.py 25 OUT.svg [--light]
     python3 storyclips3.py all OUTDIR [--light]     story-NN-theme.svg
@@ -636,6 +641,26 @@ def carpathians(rng):
     return doc, sc
 
 
+def dome_hut(sc, x, y, k=1.0):
+    """A Batwa hut: a low dome of bent sticks thatched with leaves, sitting on the
+    ground, a dark doorway on its lit side. Drawn, as the clips' buildings are."""
+    q = at(sc.H, x, y)
+    r, h = 7.2 * ICON * k, 5.4 * ICON * k                      # half-width and height, px — adjust size here
+    lit, shade = P['thatch'], F.mix(P['thatch'], P['shade'], 0.42)   # adjust the hut's colours here
+    g = (f'<path d="M{f1(q[0] - r)} {f1(q[1])}A{f1(r)} {f1(h)} 0 0 1 {f1(q[0] + r)} {f1(q[1])}Z" fill="{lit}" '
+         f'stroke="{P["shade"]}" stroke-width="0.8" stroke-opacity="0.7"/>'
+         f'<path d="M{f1(q[0] + r * 0.18)} {f1(q[1] - h * 0.98)}A{f1(r)} {f1(h)} 0 0 1 {f1(q[0] + r)} {f1(q[1])}'
+         f'L{f1(q[0] + r * 0.18)} {f1(q[1])}Z" fill="{shade}" fill-opacity="0.55"/>')
+    for t in (0.35, 0.62):                                     # two rings of thatch
+        g += (f'<path d="M{f1(q[0] - r * (1 - t * 0.35))} {f1(q[1] - h * t)}Q{f1(q[0])} {f1(q[1] - h * t - h * 0.10)} '
+              f'{f1(q[0] + r * (1 - t * 0.35))} {f1(q[1] - h * t)}" fill="none" stroke="{P["shade"]}" stroke-width="0.7" stroke-opacity="0.45"/>')
+    dw, dh = r * 0.30, h * 0.48                                # the doorway
+    g += (f'<path d="M{f1(q[0] - r * 0.55)} {f1(q[1])}l0 {f1(-dh * 0.55)}a{f1(dw / 2)} {f1(dh * 0.45)} 0 0 1 {f1(dw)} 0'
+          f'l0 {f1(dh * 0.55)}Z" fill="{F.mix(lit, P["shade"], 0.8)}"/>')
+    sc.doc.layer('Settlements').append(g)
+    sc.claim((q[0] - r, q[1] - h, q[0] + r, q[1]), 'hut', x, y, *q)
+
+
 def woodpile(sc, x, y):
     """Firewood stacked for the winter: a low pile of split logs, their ends showing."""
     q = at(sc.H, x, y)
@@ -809,7 +834,72 @@ def siren(sc, x, y):
     sc.claim((q[0] - 34, q[1] - h - 18, q[0] + 34, q[1]), 'siren', x, y, *q)
 
 
-STORIES = {16: landslides, 11: sinai, 25: blatten, 24: snow, 15: carpathians, 20: un_regime}
+# ===========================================================================
+# 8 (stop 10) · "This doesn't work here": beyond mainstream adaptation
+# (the last text, 9 Dec 2026). Eastern DRC: the forest the Batwa were expelled
+# from is a national park now; below its boundary the Tembo farm every slope;
+# the Batwa live on the leftover strip at the forest edge, with no fields.
+# ===========================================================================
+PARK_8 = 0.80                                               # depth of the park boundary — adjust here
+STRIP_8 = (-0.42, 0.10, 0.095)                              # the Batwa strip: from, to (across), its depth below the boundary
+HUTS_8 = [(-0.34, 0.755), (-0.27, 0.770), (-0.21, 0.745)]  # dome huts of sticks and leaves
+TALK_8 = [(-0.12, 0.745, 'notes', False), (-0.06, 0.745, 'walker', True), (0.00, 0.745, 'elder', True)]
+#        the interview: the researcher writing, the translator, the old man facing them — adjust here
+TEMBO_8 = [(0.22, 0.34), (0.31, 0.31), (0.40, 0.35), (0.27, 0.42), (0.37, 0.44), (0.47, 0.40)]
+S.CLIPS.update({8: dict(x0=0.190, y0=0.220, size=0.22, ve=0.85, title='Beyond mainstream adaptation')})
+
+
+def beyond_adaptation(rng):
+    hold = {}
+    size = S.CLIPS[8]['size']
+
+    def cover(wc, Lc):
+        X, Y = wc['X'], wc['Y']
+        a, d = V.to_view(X, Y)
+        roll = T.fbm(X * 2.4 + 5, Y * 2.4, 3, seed=81)
+        spurs = T.ridged(X * 3.2 + 1, Y * 3.2, 4, seed=82)
+        # steep rounded hills climbing from the stream at the front to the park's ridge behind
+        rise = np.clip(d - 0.12, 0, None)
+        H = 1500 + 1150 * rise ** 1.15 * (0.75 + 0.45 * spurs) + 260 * roll
+        H = shape(wc, Lc, H, size, rough=0.45, seed=8)
+        noise = T.fbm(X * 6, Y * 6, 3, seed=83)
+        edge = PARK_8 + 0.008 * np.sin(9 * a)                      # an administrative line, nearly straight
+        cls = np.full(H.shape, LC.FIELD, np.int8)                  # the Tembo farm right up to it
+        cls[d > edge] = LC.FOREST                                  # the park: closed broadleaf forest
+        strip = (a > STRIP_8[0]) & (a < STRIP_8[1]) & (d > edge - STRIP_8[2] - 0.01 * noise) & (d <= edge)
+        cls[strip] = LC.ALPINE                                     # the leftover ground the Batwa live on: no fields
+        hold.update(a=a, d=d, strip=strip)
+        return cls
+
+    cfg, wc, Lc, H, G, doc, sc = block(8, rng, cover)
+    cls, sl = Lc['cls'], Lc['slope']
+    F.fields(doc, G, H, Lc, P, rng, k=1 / cfg['size'] * 0.62, v_range=(-0.3, 1.3))
+    tree_items(sc, {LC.FOREST: 0.95}, step=0.026, conifer=lambda z: False)     # montane forest: no conifers
+    tree_items(sc, {LC.FIELD: 0.10}, step=0.030, scale=1.8, conifer=lambda z: False)   # banana and shade trees
+    # no stream and no markers: the story has no water in it, and the park's boundary is the forest's straight edge
+    # the Tembo village: earth walls, iron and thatch roofs
+    earth = dict(wallLit=F.mix(P['soil'], P['wallLit'], 0.5), wallShade=F.mix(P['soil'], P['wallShade'], 0.5))
+    for i, (aa, dd) in enumerate(TEMBO_8):
+        x, y = from_view(aa, dd)
+        house(sc, x, y, 5.6, 4.4, 3.4, 'gable', dict(earth, roof=P['metalRoof'] if i % 2 else P['thatch']))
+    # the Batwa huts on the strip, small domes of sticks and leaves — adjust their colour here
+    for (aa, dd) in HUTS_8:
+        dome_hut(sc, *from_view(aa, dd))
+    # the interview beside the huts, on the strip
+    strip = hold['strip']
+    for (aa, dd, role, fl) in TALK_8:
+        x, y = from_view(aa, dd)
+        mark_near(sc, role, x, y, spread=0.004, flip=fl, cond=strip)
+    # the Tembo at work in their fields
+    for (aa, dd, role, fl) in ((0.48, 0.58, 'grower', False), (0.62, 0.52, 'digger', True),
+                               (0.12, 0.52, 'woman', False)):
+        x, y = from_view(aa, dd)
+        mark_near(sc, role, x, y, spread=0.008, flip=fl, cond=cls == LC.FIELD)
+    emit_trees(sc)
+    return doc, sc
+
+
+STORIES = {16: landslides, 11: sinai, 25: blatten, 24: snow, 15: carpathians, 20: un_regime, 8: beyond_adaptation}
 
 
 def make(num, out):

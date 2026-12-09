@@ -85,6 +85,7 @@ ROLES = {
     'fodder': (('fodder',), 1.05, 'figure'),
     'photographer': (('taking-picture',), 0.72, 'figure'),
     'notes': (('notes',), 1.0, 'figure'),
+    'elder': (('elder',), 0.92, 'figure'),          # bent over a cane (story 8, stop 10) — adjust size here
     'mapreader': (('mapreader',), 1.0, 'figure'),
     'picker': (('picker',), 1.04, 'figure'),
     'spade': (('spade',), 1.0, 'figure'),
