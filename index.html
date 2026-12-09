@@ -5,7 +5,6 @@
   <title>Stories from our changing mountains | MRI 25th anniversary</title>
 <!-- __SHARE_START__ -->
 <!-- made by tools/make-story-pages.py: edit it there. The networks read these, never the page the script unpacks -->
-<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Twenty-five stories from a quarter-century of mountain research. Journey from the lowlands to the highest peaks to discover how our mountains are changing, what we have learned, and what lies ahead.">
 <link rel="canonical" href="https://mountainresearchinitiative.org/MRI_25_Anniversary/">
 <meta property="og:type" content="website">
@@ -232,7 +231,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       // address is the embedded page on the main site. Remove this line to
       // allow indexing of the direct URL.
       const noIndexMeta = '<meta name="robots" content="noindex, nofollow">';
-      template = template.slice(0, i) + noIndexMeta + resourceScript + template.slice(i);
+      template = template.slice(0, i) + resourceScript + template.slice(i);
     }
 
     // Parse the template and swap the root element. Scripts inserted via

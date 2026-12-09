@@ -44,7 +44,7 @@ OUT = ROOT / 'stories'
 # it whole to find the picture; the links themselves work at any address.
 BASE = 'https://mountainresearchinitiative.org/MRI_25_Anniversary/'   # the site's final address (7 Dec 2026), case-sensitive, ends in /
 # False keeps the story pages and the main page out of search engines.
-SEARCHABLE = False
+SEARCHABLE = True    # go-live build, 9 Dec 2026
 
 SITE = 'Stories from our changing mountains'               # adjust the publication's name here
 OWNER = 'Mountain Research Initiative'
